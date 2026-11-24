@@ -985,7 +985,7 @@
                     <div id="measureNumbers" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.5rem;margin-bottom:.9rem"></div>
                     <div id="measureTiers" style="margin-bottom:.9rem"></div>
                     <ul id="measureNotes" style="font-size:.82rem;color:rgba(255,255,255,.6);margin:0 0 .9rem 1.1rem;padding:0"></ul>
-                    <button type="button" onclick="applyMeasure()" style="background:rgba(46,204,113,.15);border:1px solid rgba(46,204,113,.4);color:#2ecc71;padding:9px 18px;border-radius:10px;cursor:pointer;font-size:.9rem;font-family:inherit;font-weight:700">✓ Looks right: fill the estimate</button>
+                    <button type="button" id="measureFillBtn" onclick="applyMeasure()" style="background:rgba(46,204,113,.15);border:1px solid rgba(46,204,113,.4);color:#2ecc71;padding:9px 18px;border-radius:10px;cursor:pointer;font-size:.9rem;font-family:inherit;font-weight:700">✓ Looks right: fill the estimate</button>
                 </div>
             </div>
 
@@ -1507,21 +1507,9 @@
             if (fill.window) nums.append(measureTile('Windows (est.)', '~' + fill.window.count + (m.frontWindows ? ' (' + m.frontWindows + ' in front)' : '')));
             if (m.deckSqft) nums.append(measureTile('Deck', Math.round(m.deckSqft) + ' sq ft'));
             if (m.interlockSqft) nums.append(measureTile(m.interlockName || 'Interlock', Math.round(m.interlockSqft) + ' sq ft'));
-            const tiers = document.getElementById('measureTiers');
-            tiers.replaceChildren();
             const pricing = res.pricing || {};
-            (pricing.tiers || []).forEach(t => {
-                const row = document.createElement('div');
-                row.style.cssText = 'display:flex;justify-content:space-between;gap:1rem;padding:.45rem .7rem;border-radius:8px;margin-bottom:.3rem;background:' + (t.mostPopular ? 'rgba(201,168,76,.15);border:1px solid rgba(201,168,76,.45)' : 'rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)');
-                const left = document.createElement('div');
-                left.style.cssText = 'font-size:.85rem;color:#fff';
-                left.textContent = t.name + (t.mostPopular ? ' ★' : '') + ': ' + (t.items || []).join(' · ');
-                const right = document.createElement('div');
-                right.style.cssText = 'font-size:.85rem;font-weight:700;color:#2ecc71;white-space:nowrap';
-                right.textContent = t.headline;
-                row.append(left, right);
-                tiers.append(row);
-            });
+            measureTierKey = null;
+            renderMeasureTiers(pricing);
             const notes = document.getElementById('measureNotes');
             notes.replaceChildren();
             [...(res.notes || []), ...(pricing.error ? ['Pricing: ' + pricing.error] : [])].forEach(n => {
@@ -1530,44 +1518,165 @@
             document.getElementById('measureResult').style.display = 'block';
         }
 
+        // Good / Better / Best cards. Jobs measured before 2026-11-24 evening have no blocks: shown, not pickable.
+        let measureTierKey = null;
+        function measureTiers() {
+            return (measureJob?.result?.pricing?.tiers || []).filter(t => Array.isArray(t.blocks));
+        }
+        function renderMeasureTiers(pricing) {
+            const box = document.getElementById('measureTiers');
+            box.replaceChildren();
+            const all = pricing.tiers || [];
+            const pickable = all.length > 0 && all.every(t => Array.isArray(t.blocks));
+            if (pickable && !all.some(t => t.key === measureTierKey)) measureTierKey = (all.find(t => t.mostPopular) || all[0]).key;
+            if (pickable) {
+                const hint = document.createElement('div');
+                hint.style.cssText = 'font-size:.78rem;color:rgba(255,255,255,.55);margin-bottom:.4rem';
+                hint.textContent = 'Tap the option the customer picks, then fill the estimate.';
+                box.append(hint);
+            }
+            all.forEach(t => {
+                const selected = pickable && t.key === measureTierKey;
+                const row = document.createElement(pickable ? 'button' : 'div');
+                row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:1rem;width:100%;text-align:left;font-family:inherit;padding:.6rem .75rem;border-radius:10px;margin-bottom:.4rem;' +
+                    (pickable ? 'cursor:pointer;' : '') +
+                    (selected ? 'background:rgba(201,168,76,.2);border:2px solid #C9A84C'
+                        : t.mostPopular && !pickable ? 'background:rgba(201,168,76,.15);border:1px solid rgba(201,168,76,.45)'
+                        : 'background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12)');
+                if (pickable) {
+                    row.type = 'button';
+                    row.setAttribute('aria-pressed', String(selected));
+                    row.onclick = () => { measureTierKey = t.key; renderMeasureTiers(pricing); };
+                }
+                const left = document.createElement('div');
+                left.style.cssText = 'font-size:.85rem;color:#fff';
+                const name = document.createElement('strong');
+                name.textContent = (pickable ? (selected ? '◉ ' : '○ ') : '') + t.name + (t.mostPopular ? ' ★ Most popular' : '');
+                const items = document.createElement('div');
+                items.style.cssText = 'font-size:.78rem;color:rgba(255,255,255,.65);margin-top:.15rem';
+                items.textContent = (t.items || []).join(' · ');
+                left.append(name, items);
+                const right = document.createElement('div');
+                right.style.cssText = 'font-size:.85rem;font-weight:700;color:#2ecc71;text-align:right;max-width:45%';
+                right.textContent = t.headline;
+                row.append(left, right);
+                box.append(row);
+            });
+            const chosen = all.find(t => t.key === measureTierKey);
+            document.getElementById('measureFillBtn').textContent = pickable && chosen
+                ? '✓ Fill the estimate with ' + chosen.name
+                : '✓ Looks right: fill the estimate';
+        }
+
         function setVal(el, v) { if (el) { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); } }
         function ensureService(svc) {
             const box = document.getElementById('svc_' + svc);
             if (!box.checked) { box.checked = true; toggleService(svc); }
         }
+        function unsetService(svc) {
+            const box = document.getElementById('svc_' + svc);
+            if (box.checked) { box.checked = false; toggleService(svc); }
+        }
+        // An "Other" line the measure fill owns (removed and re-added each time it fills).
+        function addMeasureLine(name, price) {
+            ensureService('other');
+            let row = [...document.querySelectorAll('.other-item-row')].find(r =>
+                !r.dataset.measure && !r.querySelector('.other-item-name').value && !r.querySelector('.other-item-price').value);
+            if (!row) { addOtherItem(); row = document.getElementById('otherItem_' + otherItemCounter); }
+            row.dataset.measure = '1';
+            row.querySelector('.other-item-name').value = name;
+            row.querySelector('.other-item-price').value = price ? price.toFixed(2) : '';
+        }
+        const MEASURE_SVC = { gutters: 'gutter', window: 'window', siding: 'siding', 'deck-restoration': 'deck', interlock: 'interlock' };
+        const MEASURE_RELEVEL = { good: '8.60', better: '9.00', best: '10.25' };
+        const money = n => '$' + Number(n).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        let measureDiscount = 0;
 
-        // Puts the measured numbers into the calculator fields (first entry of each card).
+        // Puts the measured numbers into the calculator (first entry of each card), shaped by the option
+        // the rep tapped: one-time services are filled, services on a CORE Care plan come off the
+        // one-time estimate and get their own "billed monthly" line, and the bundle discount is applied.
         function applyMeasure() {
             const fill = measureJob?.result?.fill || {};
+            const tier = measureTiers().find(t => t.key === measureTierKey) || null;
+            const block = svc => tier ? tier.blocks.find(b => MEASURE_SVC[b.service] === svc) : null;
+            const onPlan = svc => Boolean(block(svc)?.plan);
+            const opts = svc => block(svc)?.options || [];
+
+            document.querySelectorAll('.other-item-row[data-measure]').forEach(r => r.remove());
             if (fill.gutter) {
-                ensureService('gutter');
-                const g = document.querySelector('[id^="gutterEntry_"]');
-                g.querySelector('input[name^="gstories_"][value="' + fill.gutter.stories + '"]').checked = true;
-                setVal(g.querySelector('.gutter-lf'), fill.gutter.linearFt);
+                if (onPlan('gutter')) unsetService('gutter');
+                else {
+                    ensureService('gutter');
+                    const g = document.querySelector('[id^="gutterEntry_"]');
+                    g.querySelector('input[name^="gstories_"][value="' + fill.gutter.stories + '"]').checked = true;
+                    if (tier) g.querySelector('input[name^="gtype_"][value="' + (opts('gutter').includes('face-wash') ? 'exterior' : 'interior') + '"]').checked = true;
+                    setVal(g.querySelector('.gutter-lf'), fill.gutter.linearFt);
+                }
             }
             if (fill.siding) {
-                ensureService('siding');
-                const radio = document.querySelector('input[name="siding_stories"][value="' + fill.siding.stories + '"]');
-                if (radio) radio.checked = true;
-                setVal(document.getElementById('siding_footprint'), fill.siding.footprint);
+                if (onPlan('siding')) unsetService('siding');
+                else {
+                    ensureService('siding');
+                    const radio = document.querySelector('input[name="siding_stories"][value="' + fill.siding.stories + '"]');
+                    if (radio) radio.checked = true;
+                    setVal(document.getElementById('siding_footprint'), fill.siding.footprint);
+                }
             }
             if (fill.window) {
-                ensureService('window');
-                setVal(document.getElementById('window_count'), fill.window.count);
+                if (onPlan('window')) unsetService('window');
+                else {
+                    ensureService('window');
+                    setVal(document.getElementById('window_count'), fill.window.count);
+                }
             }
             if (fill.deck) {
-                ensureService('deck');
-                const d = document.querySelector('[id^="deckArea_"]');
-                setVal(d.querySelector('.deck-pw-sqft'), fill.deck.sqft);
+                if (onPlan('deck')) unsetService('deck');
+                else {
+                    ensureService('deck');
+                    const d = document.querySelector('[id^="deckArea_"]');
+                    const o = opts('deck');
+                    setVal(d.querySelector('.deck-pw-sqft'), fill.deck.sqft);
+                    if (tier) {
+                        setVal(d.querySelector('.deck-sand-sqft'), o.includes('wash-sand-stain') ? fill.deck.sqft : '');
+                        setVal(d.querySelector('.deck-stain-sqft'), o.includes('stain') || o.includes('wash-sand-stain') ? fill.deck.sqft : '');
+                    }
+                }
             }
             if (fill.interlock) {
                 ensureService('interlock');
                 const a = document.querySelector('[id^="interlockArea_"]');
                 if (!a.querySelector('.interlock-area-name').value) setVal(a.querySelector('.interlock-area-name'), fill.interlock.name);
                 setVal(a.querySelector('.interlock-relevel-sqft'), fill.interlock.sqft);
+                const sel = a.querySelector('.interlock-relevel-tier');
+                if (tier && sel && MEASURE_RELEVEL[tier.key]) sel.value = MEASURE_RELEVEL[tier.key];
+            }
+
+            if (tier) {
+                tier.blocks.filter(b => b.plan && b.monthly).forEach(b =>
+                    addMeasureLine(b.title + ': ' + money(b.monthly) + '/mo + HST, billed monthly (not in today\'s total)', 0));
+                if (document.querySelectorAll('.other-item-row').length === 0) unsetService('other');
+                // The fill owns the discount only if it set it (or none was set); a rep's own discount stays.
+                if (getDiscount() === 0 || getDiscount() === measureDiscount) {
+                    measureDiscount = tier.bundleDiscount ? Math.abs(tier.bundleDiscount.amount) : 0;
+                    setDiscount(measureDiscount);
+                }
+                const notes = document.getElementById('estNotes');
+                const kept = notes.value.split('\n').filter(l => !l.startsWith('Option chosen:')).join('\n').trim();
+                let line = 'Option chosen: ' + tier.name + '.';
+                if (tier.bundleDiscount) line += ' ' + tier.bundleDiscount.title + ' (' + money(Math.abs(tier.bundleDiscount.amount)) + ').';
+                if (tier.plan) line += ' CORE Care billed monthly: ' + money(tier.plan.monthly) + ' + HST = ' + money(tier.plan.monthlyTotal) + '/mo (' + money(tier.plan.annual) + '/yr + HST).';
+                notes.value = (kept ? kept + '\n' : '') + line;
             }
             calcAll();
-            measureSay('✅ Filled in. Adjust anything that looks off (face wash, staining, relevel package).', '#2ecc71');
+
+            const sub = parseFloat(document.getElementById('footerSubtotal').textContent.replace(/[$,]/g, '')) || 0;
+            if (tier && tier.oneTime && Math.abs(sub - tier.oneTime.subtotal) > 1) {
+                measureSay('⚠️ Filled with ' + tier.name + ', but the estimate subtotal (' + money(sub) + ') doesn\'t match the option (' + money(tier.oneTime.subtotal) + '). Check the lines before sending.', '#f1c40f');
+            } else if (tier) {
+                measureSay('✅ Filled with ' + tier.name + ': ' + tier.headline + '. Check the lines, then send.', '#2ecc71');
+            } else {
+                measureSay('✅ Filled in. Adjust anything that looks off (face wash, staining, relevel package).', '#2ecc71');
+            }
         }
 
         function showEstimator() {
@@ -1667,7 +1776,7 @@
             const item = document.getElementById('discountItem');
             if (val > 0) {
                 item.style.display = 'flex';
-                document.getElementById('footerDiscount').textContent = '-$' + val + '.00';
+                document.getElementById('footerDiscount').textContent = '-$' + Number(val).toFixed(2);
             } else {
                 item.style.display = 'none';
             }
