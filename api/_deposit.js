@@ -19,7 +19,7 @@ function depositSentence(est) {
 // The CORE Care term, word for word as on the quote brochure and the signing page. Empty when no line is a plan.
 function planSentence(est) {
     const plan = ((est && Array.isArray(est.services) && est.services) || []).some(l => /core care/i.test((l && l.name) || ''));
-    return plan ? 'CORE Care is a 12-month plan, billed monthly to a card on file. If you end it early, you pay the regular price for visits already done, less what you\'ve paid.' : '';
+    return plan ? 'CORE Care is a 12-month plan, billed monthly to a card on file. If you end it early, you pay the regular price for visits already done, less what you\'ve paid. Your CORE Care deposit comes off your first payments. The plan renews for another 12 months at the same price unless you tell us not to before then.' : '';
 }
 
 module.exports = { depositOf, depositSentence, planSentence };
