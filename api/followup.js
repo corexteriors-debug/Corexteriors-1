@@ -77,7 +77,7 @@ module.exports = async (req, res) => {
                                 <p style="color:#555;line-height:1.6">We'd love to help you get started and make sure you're completely satisfied. If you have any questions about the estimate or would like to discuss any changes, we're here for you!</p>
                                 <p style="color:#555;line-height:1.6">Feel free to reach us anytime:</p>
                                 <ul style="color:#555;line-height:1.8;list-style:none;padding:0">
-                                    <li>📞 <strong>(606) 616 2026</strong></li>
+                                    <li>📞 <strong>519-712-1431</strong></li>
                                     <li>📧 <strong>corexteriors@gmail.com</strong></li>
                                 </ul>
                                 <p style="color:#555;line-height:1.6">Looking forward to hearing from you!</p>

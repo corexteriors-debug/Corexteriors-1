@@ -3,6 +3,7 @@ const { put } = require('@vercel/blob');
 const nodemailer = require('nodemailer');
 const { createPayLink } = require('./_paylink');
 const { generateEstimatePDF } = require('./_estimatePdf');
+const { depositSentence } = require('./_deposit');
 const { buildBrochureAttachments } = require('./_brochures');
 
 module.exports = async function handler(req, res) {
@@ -138,7 +139,7 @@ async function sendDocEmail(est, pdfBytes, docType, checkoutUrl, paymentRequest,
         return `
            <div style="margin:24px 0;text-align:center">
              <p style="font-size:14px;color:#555;margin-bottom:12px">
-               ${isDeposit ? 'To confirm your booking, a <strong>25% deposit</strong> is required:' : 'Complete your payment securely below:'}
+               ${isDeposit ? 'Pay your deposit below to confirm your booking:' : 'Complete your payment securely below:'}
              </p>
              <a href="${checkoutUrl}"
                 style="display:inline-block;background:#F5B800;color:#1A1A1A;font-size:16px;font-weight:700;padding:14px 36px;border-radius:50px;text-decoration:none;letter-spacing:.3px">
@@ -156,7 +157,7 @@ async function sendDocEmail(est, pdfBytes, docType, checkoutUrl, paymentRequest,
            </div>`}`
         : `<p>Please find your estimate attached. This estimate is valid for 30 days.</p>
            ${paymentBlock || `<div style="background:#e8f5e9;border:1px solid #27ae60;border-radius:8px;padding:14px;font-size:13px;color:#1b5e20;margin:16px 0">
-             <strong>To confirm your booking:</strong> A 25% deposit is required. E-transfer to <strong>corexteriors@gmail.com</strong> or call us. Credit card payments include a 5% processing fee.
+             <strong>To confirm your booking:</strong> ${depositSentence(est)} Reply to this email or call us to book. E-transfer goes to <strong>corexteriors@gmail.com</strong>. Credit card payments include a 5% processing fee.
            </div>`}`;
 
     const brochureLabels = (brochures && brochures.labels) || [];

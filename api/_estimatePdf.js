@@ -3,6 +3,7 @@ const { PDFDocument, rgb, StandardFonts } = require('pdf-lib');
 const path = require('path');
 const fs   = require('fs');
 const { kv } = require('@vercel/kv');
+const { depositSentence } = require('./_deposit');
 
 // ── Latin-1 safe string helper ────────────────────────────────────────────────
 function s(text) {
@@ -76,7 +77,7 @@ async function buildEstimate(est) {
 
     function drawFooter(pg) {
         pg.drawRectangle({ x: 0, y: 0, width: W, height: 38, color: navy });
-        const footerTxt = 'Core Exteriors  |  203 Cambridge St, London, ON, N6H 1N6  |  606 616 2026  |  corexteriors.ca';
+        const footerTxt = 'Core Exteriors  |  203 Cambridge St, London, ON, N6H 1N6  |  519-712-1431  |  corexteriors.ca';
         const ftw = font.widthOfTextAtSize(footerTxt, 8);
         pg.drawText(footerTxt, { x: (W - ftw) / 2, y: 14, size: 8, font, color: rgb(0.55, 0.63, 0.74) });
     }
@@ -169,7 +170,12 @@ async function buildEstimate(est) {
     }
 
     y -= 12;
-    newPageIfNeeded(160, false); // covers Subtotal+HST+TOTAL (~70pt) + Terms & Conditions (~88pt), always drawn together
+    // Shown only when the service lines are before the discount, so the column adds up.
+    const dollars = v => parseFloat(String(v || '0').replace(/[$,]/g, '')) || 0;
+    const discAmt = dollars(est.discount);
+    const lineSum = services.reduce((t, sv) => t + dollars(sv.price), 0);
+    const showDisc = discAmt > 0 && Math.abs(lineSum - discAmt - dollars(est.subtotal)) < 0.02;
+    newPageIfNeeded(160 + (showDisc ? 18 : 0), false); // covers Subtotal+HST+TOTAL (~70pt) + Terms & Conditions (~88pt), always drawn together
 
     // ── TOTALS (right-aligned block) ─────────────────────────────────────────
     const totW = 220, totX = W - MR - totW;
@@ -187,6 +193,7 @@ async function buildEstimate(est) {
         y -= 18;
     }
 
+    if (showDisc) simpleRow('Discount:', '-$' + discAmt.toFixed(2), null, green);
     simpleRow('Subtotal:', '$' + subtotalVal);
     simpleRow('HST (13%):', '$' + hstVal);
 
@@ -209,7 +216,7 @@ async function buildEstimate(est) {
 
     const terms = [
         'This estimate is valid for 30 days from the date of issue.',
-        'A 25% deposit is required to confirm the booking.',
+        depositSentence(est),
         '10 day cooling off period applies as per Ontario consumer protection.',
         'Core Exteriors is fully insured and WSIB covered.',
     ];

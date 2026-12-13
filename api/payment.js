@@ -164,7 +164,7 @@ async function sendPaymentEmail({ clientName, clientEmail, amount, feeAmount, ch
       </a>
     </div>
     <div style="background:#fff8e8;border:1px solid #F5B800;border-radius:8px;padding:14px;font-size:13px;color:#7a5500;margin:16px 0">
-      <strong>Reminder:</strong> A 25% deposit is due at signing. Your 10-day cooling off period is in effect from today.
+      <strong>Reminder:</strong> ${isDeposit ? 'This deposit confirms your booking. ' : ''}Your 10-day cooling off period is in effect from today.
     </div>
     <div style="background:#fff8e8;border:1px solid #F5B800;border-radius:8px;padding:14px;font-size:13px;color:#7a5500;margin:16px 0">
       <strong>Card payment note:</strong> Credit card payments include a 5% processing fee (${feeStr}), already included in the ${totalStr} total above. E-transfer, cash, and cheque have no fee.

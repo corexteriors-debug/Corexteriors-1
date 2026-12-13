@@ -1185,7 +1185,7 @@
                 <div class="legal-item" id="legal2wrap"><input type="checkbox" id="legal_wsib"><label
                         for="legal_wsib">WSIB/Insurance disclosure provided to client</label></div>
                 <div class="legal-item" id="legal3wrap"><input type="checkbox" id="legal_deposit"><label
-                        for="legal_deposit">25% Deposit Received</label></div>
+                        for="legal_deposit">Deposit received, or none needed</label></div>
             </div>
 
             <!-- SIGNATURE -->
@@ -1216,7 +1216,7 @@
                         <label>Payment Type</label>
                         <select id="paymentType" onchange="updatePaymentAmount()">
                             <option value="none">No Payment Now</option>
-                            <option value="deposit">25% Deposit</option>
+                            <option value="deposit">Deposit</option>
                             <option value="full">Full Payment</option>
                             <option value="custom">Custom Amount</option>
                         </select>
@@ -1578,12 +1578,13 @@
             if (box.checked) { box.checked = false; toggleService(svc); }
         }
         // An "Other" line the measure fill owns (removed and re-added each time it fills).
-        function addMeasureLine(name, price) {
+        function addMeasureLine(name, price, firstVisit) {
             ensureService('other');
             let row = [...document.querySelectorAll('.other-item-row')].find(r =>
                 !r.dataset.measure && !r.querySelector('.other-item-name').value && !r.querySelector('.other-item-price').value);
             if (!row) { addOtherItem(); row = document.getElementById('otherItem_' + otherItemCounter); }
             row.dataset.measure = '1';
+            row.dataset.firstVisit = firstVisit || '';
             row.querySelector('.other-item-name').value = name;
             row.querySelector('.other-item-price').value = price ? price.toFixed(2) : '';
         }
@@ -1679,7 +1680,7 @@
 
             if (tier) {
                 tier.blocks.filter(b => b.plan && b.monthly).forEach(b =>
-                    addMeasureLine(b.title + ': ' + money(b.monthly) + '/mo + HST, billed monthly (not in today\'s total)', 0));
+                    addMeasureLine(b.title + ': ' + money(b.monthly) + '/mo + HST, billed monthly (not in today\'s total)', 0, b.firstVisit));
                 if (document.querySelectorAll('.other-item-row').length === 0) unsetService('other');
                 // The fill owns the discount only if it set it (or none was set); a rep's own discount stays.
                 if (getDiscount() === 0 || getDiscount() === measureDiscount) {
@@ -2149,6 +2150,7 @@
             document.getElementById('footerHST').textContent = '$' + hst.toFixed(2);
             document.getElementById('footerTotal').textContent = '$' + total.toFixed(2);
 
+            if (document.getElementById('paymentType').value !== 'none') updatePaymentAmount(); // keep the amount in step with the lines
             saveDraft();
         }
 
@@ -2324,6 +2326,35 @@
         });
 
         // PAYMENT COLLECTION
+        // Deposit rules (Luke, 2026-12-12), all on the price with HST: relevel 40%, new patio or hardscape 50%,
+        // CORE Care 30% of the spring visit or $150 (the higher), other one-time jobs none.
+        // { amount, why }. amount null = a plan measured before the visit price was kept, so Luke confirms it.
+        function depositDue() {
+            const num = id => parseFloat(document.getElementById(id).textContent.replace(/[$,]/g, '')) || 0;
+            const ticked = svc => document.getElementById('svc_' + svc).checked;
+            const before = num('footerSubtotal') + getDiscount();
+            // The bundle discount came off one service. A discount the rep picked comes off everything evenly.
+            const tier = measureTiers().find(t => t.key === measureTierKey);
+            const bundle = getDiscount() > 0 && getDiscount() === measureDiscount && tier?.bundleDiscount ? MEASURE_SVC[tier.bundleDiscount.service] : null;
+            const net = (svc, price) => !getDiscount() || !before ? price
+                : bundle ? price - (svc === bundle ? getDiscount() : 0) : price * (1 - getDiscount() / before);
+            const parts = [];
+            if (ticked('interlock') && [...document.querySelectorAll('.interlock-relevel-sqft')].some(el => parseFloat(el.value) > 0)) {
+                parts.push([net('interlock', num('price_interlock')) * 1.13 * 0.4, '40% of the relevel']);
+            }
+            if (ticked('other')) {
+                const hard = getOtherItems().filter(i => /hardscap|new patio/i.test(i.name)).reduce((t, i) => t + i.price, 0);
+                if (hard > 0) parts.push([net('other', hard) * 1.13 * 0.5, '50% of the new hardscape']);
+                const plans = [...document.querySelectorAll('.other-item-row')].filter(r => /core care/i.test(r.querySelector('.other-item-name').value));
+                if (plans.length) {
+                    if (plans.some(r => !r.dataset.firstVisit)) return { amount: null, why: '' };
+                    const spring = plans.reduce((t, r) => t + parseFloat(r.dataset.firstVisit), 0) * 1.13 * 0.3;
+                    parts.push(spring > 150 ? [spring, '30% of the CORE Care spring visit'] : [150, 'the $150 CORE Care minimum']);
+                }
+            }
+            return { amount: Math.round(parts.reduce((t, p) => t + p[0], 0) * 100) / 100, why: parts.map(p => p[1]).join(' + ') };
+        }
+
         function getTotal() {
             const txt = document.getElementById('footerTotal').textContent || '$0.00';
             return parseFloat(txt.replace(/[$,]/g, '')) || 0;
@@ -2367,11 +2398,13 @@
 
             const total = getTotal();
             let amount = 0;
-            if (type === 'deposit') amount = total * 0.25;
+            if (type === 'deposit') amount = depositDue().amount || 0;
             else if (type === 'full') amount = total;
             else if (type === 'custom') amount = parseFloat(document.getElementById('customPayAmount').value) || 0;
 
-            document.getElementById('payAmountDisplay').textContent = '$' + amount.toFixed(2);
+            const due = type === 'deposit' ? depositDue() : null;
+            document.getElementById('payAmountDisplay').textContent = !due ? '$' + amount.toFixed(2)
+                : due.amount === null ? 'Ask Luke for the deposit' : due.amount ? '$' + amount.toFixed(2) + ' (' + due.why + ')' : 'No deposit needed';
             updatePaymentButton();
         }
 
@@ -2386,11 +2419,11 @@
             const method = document.getElementById('paymentMethod').value;
             const total = getTotal();
             let amount = 0;
-            if (type === 'deposit') amount = total * 0.25;
+            if (type === 'deposit') amount = depositDue().amount || 0;
             else if (type === 'full') amount = total;
             else if (type === 'custom') amount = parseFloat(document.getElementById('customPayAmount').value) || 0;
 
-            if (amount < 0.50) { alert('Amount must be at least $0.50'); return; }
+            if (amount < 0.50) { alert(type === 'deposit' ? 'There is no deposit to collect on this job. Pick another payment type, or use a custom amount.' : 'Amount must be at least $0.50'); return; }
 
             const clientName = document.getElementById('clientName').value;
             const clientEmail = document.getElementById('clientEmail').value;
@@ -2661,7 +2694,7 @@
             if (method !== 'card' || type === 'none') return null;
             const total = getTotal();
             let amount = 0;
-            if (type === 'deposit')     amount = total * 0.25;
+            if (type === 'deposit')     amount = depositDue().amount || 0;
             else if (type === 'full')   amount = total;
             else if (type === 'custom') amount = parseFloat(document.getElementById('customPayAmount').value) || 0;
             if (amount < 0.50) return null;
@@ -2778,6 +2811,7 @@
                 estimateNumber,
                 services,
                 discount: getDiscount(),
+                deposit: depositDue(),
                 subtotal: document.getElementById('footerSubtotal').textContent,
                 hst: document.getElementById('footerHST').textContent,
                 total: document.getElementById('footerTotal').textContent,
@@ -2896,7 +2930,7 @@ Sales Rep: ${document.getElementById('salesRep').value}
 ================================
 Core Exteriors
 203 Cambridge St, London, ON, N6H 1N6
-606 616 2026
+519-712-1431
 corexteriors.ca
     `.trim();
 
