@@ -1,6 +1,7 @@
 const { kv } = require('@vercel/kv');
 const Stripe = require('stripe');
 const { markPaid } = require('./_paylink');
+const { onCardSaved } = require('./_plan');
 
 // Disable body parsing so we can verify Stripe signature
 module.exports.config = { api: { bodyParser: false } };
@@ -36,6 +37,15 @@ module.exports = async function handler(req, res) {
 
     if (event.type === 'checkout.session.completed') {
         const session = event.data.object;
+        if (session.mode === 'setup') {
+            // A CORE Care card was saved. If this fails, the page and the watcher both check again.
+            try {
+                await onCardSaved(kv, session.metadata?.planCode);
+            } catch (err) {
+                console.error('Stripe webhook plan error:', err.message);
+            }
+            return res.status(200).json({ received: true });
+        }
         try {
             const link = await markPaid(kv, session);
             if (link) console.log(`Pay link ${link.code} paid ($${link.amountPaidCents / 100})`);
