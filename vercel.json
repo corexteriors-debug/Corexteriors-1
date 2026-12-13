@@ -95,7 +95,7 @@
             ]
         },
         {
-            "source": "/api/build-status",
+            "source": "/api/auth",
             "headers": [
                 {
                     "key": "Cache-Control",

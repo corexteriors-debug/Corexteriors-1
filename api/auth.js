@@ -1,16 +1,24 @@
+const fs = require('fs');
+const path = require('path');
 const { kv } = require('@vercel/kv');
+
+function readBoard() {
+    const file = path.join(__dirname, '_build-status.json');
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
+}
 
 module.exports = async function handler(req, res) {
     // CORS headers
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    res.setHeader('Cache-Control', 'no-store');
 
     if (req.method === 'OPTIONS') {
         return res.status(200).end();
     }
 
-    // GET — verify token and return role
+    // GET — verify token; optional ?board=1 returns the encrypted/gated build board
     if (req.method === 'GET') {
         const authHeader = req.headers.authorization;
         if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -19,6 +27,20 @@ module.exports = async function handler(req, res) {
         const token = authHeader.split(' ')[1];
         const tokenData = await kv.get(`token:${token}`);
         if (!tokenData) return res.status(401).json({ error: 'Invalid or expired token' });
+
+        const wantBoard = String(req.query?.board || '') === '1';
+        if (wantBoard) {
+            if (tokenData.role !== 'admin' && tokenData.role !== 'agentic') {
+                return res.status(403).json({ error: 'Agentic or admin access required' });
+            }
+            try {
+                return res.status(200).json(readBoard());
+            } catch (err) {
+                console.error('build board read error:', err);
+                return res.status(500).json({ error: 'Could not load build board' });
+            }
+        }
+
         return res.status(200).json({ success: true, role: tokenData.role, repName: tokenData.repName || '' });
     }
 

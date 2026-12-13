@@ -910,7 +910,7 @@
       }
 
       async function loadBoard() {
-        const r = await fetch(API_BASE + "/build-status?v=" + Date.now(), {
+        const r = await fetch(API_BASE + "/auth?board=1&v=" + Date.now(), {
           cache: "no-store",
           headers: { Authorization: "Bearer " + authToken }
         });
