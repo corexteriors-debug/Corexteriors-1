@@ -1591,16 +1591,42 @@
         const MEASURE_RELEVEL = { good: '8.60', better: '9.00', best: '10.25' };
         const money = n => '$' + Number(n).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         let measureDiscount = 0;
+        let measureAdded = new Set(); // services the fill ticked itself, because the option includes an extra
+
+        // The numbers to fill for this option. An option can include a service the rep didn't tick
+        // (a house wash bundled with gutters or windows), so those come from the same measurements.
+        function measureFillFor(tier) {
+            const res = measureJob?.result || {}, m = res.measurements || {};
+            const fill = { ...(res.fill || {}) };
+            const once = svc => tier?.blocks.find(b => MEASURE_SVC[b.service] === svc && !b.plan);
+            if (once('gutter') && !fill.gutter && m.gutterFt && m.storeys) {
+                fill.gutter = { linearFt: Math.round(m.gutterFt), stories: m.storeys >= 1.5 ? '2' : '1' };
+            }
+            const win = once('window');
+            if (win) {
+                // Above the $200 minimum, the option's price gives the exact window count it was priced on.
+                const count = win.amount > 200 ? Math.round(win.amount / 7.5)
+                    : fill.window?.count || Math.max(Math.round((m.frontWindows || 0) * 2.5), Math.round((m.footprintSqft || 0) * (m.storeys || 0) / 120));
+                if (count) fill.window = { ...fill.window, count };
+            }
+            return fill;
+        }
 
         // Puts the measured numbers into the calculator (first entry of each card), shaped by the option
         // the rep tapped: one-time services are filled, services on a CORE Care plan come off the
         // one-time estimate and get their own "billed monthly" line, and the bundle discount is applied.
         function applyMeasure() {
-            const fill = measureJob?.result?.fill || {};
             const tier = measureTiers().find(t => t.key === measureTierKey) || null;
+            const fill = measureFillFor(tier);
             const block = svc => tier ? tier.blocks.find(b => MEASURE_SVC[b.service] === svc) : null;
             const onPlan = svc => Boolean(block(svc)?.plan);
             const opts = svc => block(svc)?.options || [];
+
+            // Extras an earlier option added come off when this option doesn't include them.
+            measureAdded.forEach(svc => { if (!fill[svc]) { unsetService(svc); measureAdded.delete(svc); } });
+            ['gutter', 'window'].forEach(svc => {
+                if (fill[svc] && !measureJob?.result?.fill?.[svc] && !document.getElementById('svc_' + svc).checked) measureAdded.add(svc);
+            });
 
             document.querySelectorAll('.other-item-row[data-measure]').forEach(r => r.remove());
             if (fill.gutter) {
@@ -2472,6 +2498,8 @@
             document.getElementById('interlockAreasList').innerHTML = '';
             document.getElementById('otherItemsList').innerHTML = '';
             uploadedPhotos = [];
+            measureAdded.clear();
+            measureDiscount = 0;
             setDiscount(0);
             document.getElementById('submitMsg').className = 'msg'; document.getElementById('submitMsg').style.display = 'none';
             ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -2842,7 +2870,7 @@
             }
 
             const discAmt = getDiscount();
-            const discount = discAmt > 0 ? `Discount: (-$${discAmt}.00)\n` : '';
+            const discount = discAmt > 0 ? `Discount: (-$${discAmt.toFixed(2)})\n` : '';
 
             const text = `
 CORE EXTERIORS — ESTIMATE
