@@ -3,12 +3,17 @@ const nodemailer = require('nodemailer');
 const { generateEstimatePDF } = require('./_estimatePdf');
 
 const { createPayLink, publicView, getLink, startCheckout, voidLink } = require('./_paylink');
+const plans = require('./_plan');
+const { isWorker } = require('./_measure');
 
 // Routes (one function — the Hobby plan caps us at 12):
 //   GET  /api/payment?action=link&code=…      public: what the /pay/<code> page shows
 //   POST /api/payment?action=checkout {code}  public: open a fresh Stripe Checkout for that link
 //   POST /api/payment?action=link             signed in: create a pay link, return its URL (no email)
 //   POST /api/payment?action=void {code}      signed in: switch a link off
+//   GET  /api/payment?action=plan&code=…      public: what the /plan/<code> page shows (CORE Care)
+//   POST /api/payment?action=plan-card {code, agree}  public: open Stripe's page to save a card
+//   POST /api/payment?action=plan-create | plan-sync | plan-void  the watcher on Luke's Mac only
 //   POST /api/payment                         signed in: portal flow — create a link and email it with the invoice
 module.exports = async (req, res) => {
     res.setHeader('Access-Control-Allow-Origin', 'https://corexteriors.ca');
@@ -31,6 +36,32 @@ module.exports = async (req, res) => {
         if (action === 'checkout' && req.method === 'POST') {
             const url = await startCheckout(kv, (req.body || {}).code);
             return res.status(200).json({ success: true, url });
+        }
+        if (action === 'plan' && req.method === 'GET') {
+            res.setHeader('Cache-Control', 'no-store');
+            const plan = await plans.viewPlan(kv, req.query.code);
+            if (!plan) return res.status(404).json({ success: false, error: 'This plan link was not found.' });
+            return res.status(200).json({ success: true, plan });
+        }
+        if (action === 'plan-card' && req.method === 'POST') {
+            const { code, agree } = req.body || {};
+            try {
+                return res.status(200).json({ success: true, url: await plans.startCardSetup(kv, code, agree) });
+            } catch (err) {
+                if (err.status) throw err;
+                console.error('CORE Care card page:', err); // Stripe's own wording stays in the log
+                return res.status(502).json({ success: false, error: 'We couldn\'t open the card page. Please try again.' });
+            }
+        }
+        if (action.startsWith('plan-')) {
+            if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+            if (!isWorker(req)) return res.status(401).json({ error: 'Unauthorized' });
+            const body = req.body || {};
+            const run = { 'plan-create': () => plans.createPlan(kv, body), 'plan-sync': () => plans.syncPlan(kv, body.code, body), 'plan-void': () => plans.voidPlan(kv, body.code) }[action];
+            if (!run) return res.status(400).json({ error: 'Unknown action' });
+            const plan = await run();
+            if (!plan) return res.status(404).json({ success: false, error: 'Plan not found.' });
+            return res.status(200).json({ success: true, plan: plans.workerView(plan) });
         }
     } catch (err) {
         return fail(err);
