@@ -99,6 +99,25 @@
             display: none
         }
 
+        .staff-links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem 1.35rem;
+            margin-top: 1.5rem
+        }
+
+        .staff-links a {
+            color: rgba(15, 23, 42, .4);
+            font-size: .8rem;
+            text-decoration: none;
+            transition: color .2s
+        }
+
+        .staff-links a:hover {
+            color: #002147
+        }
+
         /* DASHBOARD */
         .dashboard-wrapper {
             min-height: 100vh;
@@ -1113,6 +1132,14 @@
                 <button type="submit" class="login-btn">Sign In</button>
             </form>
             <p class="login-error" id="loginError">Invalid password. Please try again.</p>
+            <div class="staff-links">
+                <a href="/sales">Sales →</a>
+                <a href="/labour">Worker →</a>
+                <a href="/build">Agentic progress →</a>
+            </div>
+            <div class="staff-links" style="margin-top:.65rem">
+                <a href="/portals">All portals →</a>
+            </div>
         </div>
     </div>
 

@@ -24,6 +24,9 @@
         .num-btn.empty { background: transparent; pointer-events: none; }
         .pin-error { color: #ef5350; font-size: .9rem; text-align: center; min-height: 1.2em; }
         .pin-label { color: #aaa; font-size: .95rem; }
+        .staff-links { display: flex; flex-wrap: wrap; justify-content: center; gap: .85rem 1.25rem; margin-top: .5rem; max-width: 320px; }
+        .staff-links a { color: #546e8a; font-size: .78rem; text-decoration: none; }
+        .staff-links a:active { color: #4fc3f7; }
 
         /* Home */
         #screen-home { padding: 0; }
@@ -204,6 +207,12 @@
         <button class="num-btn del" onclick="pinDel()">&#x232B;</button>
     </div>
     <div class="pin-error" id="pinError"></div>
+    <div class="staff-links">
+        <a href="/admin">Manager</a>
+        <a href="/sales">Sales</a>
+        <a href="/build">Agentic progress</a>
+        <a href="/portals">All portals</a>
+    </div>
 </div>
 
 <!-- SCREEN 2: HOME -->
