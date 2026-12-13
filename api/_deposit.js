@@ -16,4 +16,10 @@ function depositSentence(est) {
     return `A deposit of ${dollars(d.amount)}${d.why ? ` (${d.why})` : ''} confirms your booking.`;
 }
 
-module.exports = { depositOf, depositSentence };
+// The CORE Care term, word for word as on the quote brochure and the signing page. Empty when no line is a plan.
+function planSentence(est) {
+    const plan = ((est && Array.isArray(est.services) && est.services) || []).some(l => /core care/i.test((l && l.name) || ''));
+    return plan ? 'CORE Care is a 12-month plan, billed monthly to a card on file. If you end it early, you pay the regular price for visits already done, less what you\'ve paid.' : '';
+}
+
+module.exports = { depositOf, depositSentence, planSentence };

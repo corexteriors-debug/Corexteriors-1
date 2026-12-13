@@ -2924,7 +2924,7 @@ ${discount}
 Subtotal: ${document.getElementById('footerSubtotal').textContent}
 HST (13%): ${document.getElementById('footerHST').textContent}
 TOTAL: ${document.getElementById('footerTotal').textContent}
-
+${services.some(l => /core care/i.test(l)) ? '\nCORE Care is a 12-month plan, billed monthly to a card on file. If you end it early, you pay the regular price for visits already done, less what you\'ve paid.\n' : ''}
 Sales Rep: ${document.getElementById('salesRep').value}
 
 ================================

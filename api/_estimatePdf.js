@@ -3,7 +3,7 @@ const { PDFDocument, rgb, StandardFonts } = require('pdf-lib');
 const path = require('path');
 const fs   = require('fs');
 const { kv } = require('@vercel/kv');
-const { depositSentence } = require('./_deposit');
+const { depositSentence, planSentence } = require('./_deposit');
 
 // ── Latin-1 safe string helper ────────────────────────────────────────────────
 function s(text) {
@@ -175,7 +175,7 @@ async function buildEstimate(est) {
     const discAmt = dollars(est.discount);
     const lineSum = services.reduce((t, sv) => t + dollars(sv.price), 0);
     const showDisc = discAmt > 0 && Math.abs(lineSum - discAmt - dollars(est.subtotal)) < 0.02;
-    newPageIfNeeded(160 + (showDisc ? 18 : 0), false); // covers Subtotal+HST+TOTAL (~70pt) + Terms & Conditions (~88pt), always drawn together
+    newPageIfNeeded(160 + (showDisc ? 18 : 0) + (planSentence(est) ? 24 : 0), false); // covers Subtotal+HST+TOTAL (~70pt) + Terms & Conditions (~88pt), always drawn together
 
     // ── TOTALS (right-aligned block) ─────────────────────────────────────────
     const totW = 220, totX = W - MR - totW;
@@ -217,11 +217,15 @@ async function buildEstimate(est) {
     const terms = [
         'This estimate is valid for 30 days from the date of issue.',
         depositSentence(est),
+        planSentence(est),
         '10 day cooling off period applies as per Ontario consumer protection.',
         'Core Exteriors is fully insured and WSIB covered.',
-    ];
+    ].filter(Boolean);
     terms.forEach(t => {
-        page.drawText('\u2022 ' + t, { x: ML + 6, y, size: 8, font, color: darkGray });
+        wrapText('\u2022 ' + t, font, 8, CW - 12).forEach((line, i) => {
+            if (i) y -= 11;
+            page.drawText(line, { x: ML + (i ? 11 : 6), y, size: 8, font, color: darkGray });
+        });
         y -= 13;
     });
 
