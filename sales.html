@@ -1535,10 +1535,11 @@
                 hint.textContent = 'Tap the option the customer picks, then fill the estimate.';
                 box.append(hint);
             }
-            all.forEach(t => {
+            all.forEach((t, i) => {
+                const below = new Set((all[i - 1]?.blocks || []).flatMap(b => b.includes || []));
                 const selected = pickable && t.key === measureTierKey;
                 const row = document.createElement(pickable ? 'button' : 'div');
-                row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:1rem;width:100%;text-align:left;font-family:inherit;padding:.6rem .75rem;border-radius:10px;margin-bottom:.4rem;' +
+                row.style.cssText = 'display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;width:100%;text-align:left;font-family:inherit;padding:.6rem .75rem;border-radius:10px;margin-bottom:.4rem;' +
                     (pickable ? 'cursor:pointer;' : '') +
                     (selected ? 'background:rgba(201,168,76,.2);border:2px solid #C9A84C'
                         : t.mostPopular && !pickable ? 'background:rgba(201,168,76,.15);border:1px solid rgba(201,168,76,.45)'
@@ -1554,7 +1555,23 @@
                 name.textContent = (pickable ? (selected ? '◉ ' : '○ ') : '') + t.name + (t.mostPopular ? ' ★ Most popular' : '');
                 const items = document.createElement('div');
                 items.style.cssText = 'font-size:.78rem;color:rgba(255,255,255,.65);margin-top:.15rem';
-                items.textContent = (t.items || []).join(' · ');
+                // What each service in the option includes. Gold + = not in the option above it.
+                // Jobs measured before this was added have no list, so they show the service names.
+                if ((t.blocks || []).some(b => (b.includes || []).length)) {
+                    t.blocks.forEach(b => {
+                        const title = document.createElement('div');
+                        title.style.cssText = 'font-weight:600;color:rgba(255,255,255,.9);margin-top:.35rem';
+                        title.textContent = b.title;
+                        items.append(title);
+                        (b.includes || []).forEach(text => {
+                            const added = i > 0 && !below.has(text);
+                            const line = document.createElement('div');
+                            line.style.cssText = 'padding-left:1.1rem;text-indent:-1.1rem;line-height:1.5' + (added ? ';color:#e0c36a;font-weight:600' : '');
+                            line.textContent = (added ? '+ ' : '✓ ') + text;
+                            items.append(line);
+                        });
+                    });
+                } else items.textContent = (t.items || []).join(' · ');
                 left.append(name, items);
                 const right = document.createElement('div');
                 right.style.cssText = 'font-size:.85rem;font-weight:700;color:#2ecc71;text-align:right;max-width:45%';
