@@ -284,14 +284,14 @@
     <p class="note" data-slot="to" style="grid-column:1/-1"></p>
     <label class="field full">Text<textarea name="body" rows="7" maxlength="480" required></textarea></label>
     <p class="note" data-slot="warn" style="grid-column:1/-1;font-weight:600"></p>
-    <p class="note" style="grid-column:1/-1">Goes out from your business number within a couple of minutes, or at 8am if it's after 9pm. The opt-out line is added to the first text someone gets.</p>
+    <p class="note" style="grid-column:1/-1">Goes out from your business number within a couple of minutes, or at 8am if it's after 9pm.</p>
     <div class="acts"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="ok">Approve and send</button></div>
   </form></dialog>
   <dialog data-dlg="write"><form method="dialog">
     <h2>Write a text</h2>
     <p class="note" data-slot="to" style="grid-column:1/-1"></p>
     <label class="field full">Text<textarea name="body" rows="7" maxlength="450" required></textarea></label>
-    <p class="note" style="grid-column:1/-1">Goes out from your business number within a couple of minutes, or at 8am if it's after 9pm. The opt-out line is added to the first text someone gets.</p>
+    <p class="note" style="grid-column:1/-1">Goes out from your business number within a couple of minutes, or at 8am if it's after 9pm.</p>
     <div class="acts"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="ok">Send</button></div>
   </form></dialog>
   <dialog data-dlg="value"><form method="dialog">
