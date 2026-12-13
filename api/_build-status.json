@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-13T18:25:00-05:00",
+  "updatedAt": "2026-12-13T18:56:00-05:00",
   "title": "Core Exteriors operating system",
-  "tagline": "Eight Claude agents, one always-on watcher, and the tools that replace a full office stack \u2014 drafts only until Luke approves.",
-  "intro": "Full build board for the Core Exteriors OS: the shared platform, every agent on the roster, and the client-facing systems they run. Surface-level only \u2014 live vs built vs still to finish.",
+  "tagline": "Eight Claude agents, one always-on watcher, and the tools that replace a full office stack — drafts only until Luke approves.",
+  "intro": "Full build board for the Core Exteriors OS: the shared platform, every agent on the roster, and the client-facing systems they run. Surface-level only — live vs built vs still to finish.",
   "overallPercent": 52,
   "counts": {
     "live": 20,
@@ -15,72 +15,87 @@
     {
       "id": "platform",
       "name": "Shared platform",
-      "summary": "Watcher, CRM, morning list, follow-ups, drafts \u2014 the spine every agent uses.",
+      "summary": "Watcher, CRM, morning list, follow-ups, drafts — the spine every agent uses.",
       "percent": 78,
-      "status": "live"
+      "status": "live",
+      "detail": "Shared spine: watcher, CRM, morning list, follow-ups, draft-only send, and the Claude Max runner every agent uses.",
+      "href": "/admin"
     },
     {
       "id": "chief",
       "name": "Chief",
-      "summary": "Luke\u2019s only conversation partner. Digests, delegates, never sends.",
+      "summary": "Luke’s only conversation partner. Digests, delegates, never sends.",
       "percent": 55,
-      "status": "live"
+      "status": "live",
+      "detail": "Luke's coordinator agent. Digests status and delegates; never sends to clients."
     },
     {
       "id": "sales",
       "name": "Sales",
       "summary": "Quotes, leads, outreach, tenders, booking replies.",
       "percent": 72,
-      "status": "live"
+      "status": "live",
+      "detail": "Quotes, pricing, signing, outreach, tenders, and measuring.",
+      "href": "/sales"
     },
     {
       "id": "books",
       "name": "Books",
       "summary": "Invoices, HST, Interac matching, deposits, card pay links.",
       "percent": 58,
-      "status": "live"
+      "status": "live",
+      "detail": "Invoices, HST, Interac matching, deposits, and card pay links."
     },
     {
       "id": "office",
       "name": "Office",
-      "summary": "General inbox, calendar, Drive \u2014 draft replies only.",
+      "summary": "General inbox, calendar, Drive — draft replies only.",
       "percent": 45,
-      "status": "live"
+      "status": "live",
+      "detail": "General inbox, calendar, and Drive — drafts only."
     },
     {
       "id": "crew",
       "name": "Crew",
       "summary": "Job scheduling and event proposals once a job is booked.",
       "percent": 35,
-      "status": "built"
+      "status": "built",
+      "detail": "Scheduling and field packs once a job is Booked.",
+      "href": "/labour"
     },
     {
       "id": "studio",
       "name": "Studio",
-      "summary": "Meta ads, campaigns, social planner, reels \u2014 always paused drafts.",
+      "summary": "Meta ads, campaigns, social planner, reels — always paused drafts.",
       "percent": 40,
-      "status": "built"
+      "status": "built",
+      "detail": "Ads, reels, social, and campaigns — always paused until Luke approves.",
+      "href": "/admin"
     },
     {
       "id": "presence",
       "name": "Presence",
       "summary": "Reviews, Google Business, website previews, reputation asks.",
       "percent": 50,
-      "status": "live"
+      "status": "live",
+      "detail": "Reviews, Google Business previews, and reputation loops."
     },
     {
       "id": "research",
       "name": "Research",
       "summary": "Weather, property, pricing answers for the other agents.",
       "percent": 30,
-      "status": "built"
+      "status": "built",
+      "detail": "Lookups other agents call for weather, property, and pricing."
     },
     {
       "id": "client-systems",
       "name": "Client systems",
       "summary": "Signing, CORE Care card-on-file, texting, calling.",
       "percent": 62,
-      "status": "built"
+      "status": "built",
+      "detail": "Signing, CORE Care card-on-file, texting, calling, and number keep.",
+      "href": "/portals"
     }
   ],
   "items": [
@@ -90,7 +105,9 @@
       "blurb": "IMAP every minute. Wakes the right agent only when mail matches. Retries; never drops a job.",
       "status": "live",
       "phase": "platform",
-      "progress": 100
+      "progress": 100,
+      "detail": "The Mac watcher polls mail about once a minute and only wakes an agent when a message matches a known pattern (quote reply, invoice, review, lead, etc.). Retries failed jobs; it never sends email itself.",
+      "cta": "Learn more"
     },
     {
       "id": "crm",
@@ -98,15 +115,20 @@
       "blurb": "Contacts, pipeline, tasks, campaigns, timeline. Admin tab + local board. Never sends on its own.",
       "status": "live",
       "phase": "platform",
-      "progress": 90
+      "progress": 90,
+      "detail": "The CRM tab on the manager dashboard is the operating record: contacts, pipeline stages, tasks, campaigns, and a timeline. Agents and the watcher write here; outbound still waits for Luke.",
+      "href": "/admin",
+      "cta": "Open live"
     },
     {
       "id": "morning-list",
       "title": "Morning approval list",
-      "blurb": "Weekday 8am email of drafts, todos, quiet leads, and outreach batch \u2014 plain code, no tokens.",
+      "blurb": "Weekday 8am email of drafts, todos, quiet leads, and outreach batch — plain code, no tokens.",
       "status": "live",
       "phase": "platform",
-      "progress": 100
+      "progress": 100,
+      "detail": "Weekday morning email listing drafts waiting to send, todos, quiet leads, and the day's outreach batch — plain code, no model tokens.",
+      "cta": "Learn more"
     },
     {
       "id": "followups",
@@ -114,7 +136,9 @@
       "blurb": "Quote, invoice, review, payment, outreach, and seasonal sequences driven by free watcher code.",
       "status": "live",
       "phase": "platform",
-      "progress": 85
+      "progress": 85,
+      "detail": "Rule-based sequences for quote chase, invoices, reviews, payments, outreach, and seasonal touches. The watcher advances them; Luke still sends.",
+      "cta": "Learn more"
     },
     {
       "id": "drafts-store",
@@ -122,7 +146,9 @@
       "blurb": "Every outbound sits in drafts until Luke sends. Hard rule across the fleet.",
       "status": "live",
       "phase": "platform",
-      "progress": 100
+      "progress": 100,
+      "detail": "Hard rule across the fleet: agents prepare Gmail drafts (and CRM text drafts). Nothing leaves the company until Luke hits send or approve.",
+      "cta": "Learn more"
     },
     {
       "id": "run-agent",
@@ -130,7 +156,9 @@
       "blurb": "run-agent.sh turns for chief / sales / books / office / crew / studio / presence / research.",
       "status": "live",
       "phase": "platform",
-      "progress": 100
+      "progress": 100,
+      "detail": "Shell runner that starts a Claude Max turn for chief, sales, books, office, crew, studio, presence, or research with the right skills and tools.",
+      "cta": "Learn more"
     },
     {
       "id": "past-customers",
@@ -138,7 +166,10 @@
       "blurb": "40 jobs + commercial contacts in CRM for reactivation. Confirm list still open for Luke.",
       "status": "live",
       "phase": "platform",
-      "progress": 80
+      "progress": 80,
+      "detail": "Historical jobs and commercial contacts loaded so reactivation and follow-up can run from the CRM instead of spreadsheets.",
+      "href": "/admin",
+      "cta": "Open live"
     },
     {
       "id": "past-confirm-tool",
@@ -146,23 +177,29 @@
       "blurb": "Checklist helper for which imported jobs actually happened. Built, not merged.",
       "status": "built",
       "phase": "platform",
-      "progress": 100
+      "progress": 100,
+      "detail": "Checklist helper so Luke can mark which imported jobs actually happened before outreach. Built on a branch; not merged to the live watcher yet.",
+      "cta": "Learn more"
     },
     {
       "id": "chief-digest",
       "title": "Chief digests & status",
-      "blurb": "Reports what\u2019s ready; delegates. Never emails clients itself.",
+      "blurb": "Reports what’s ready; delegates. Never emails clients itself.",
       "status": "live",
       "phase": "chief",
-      "progress": 70
+      "progress": 70,
+      "detail": "Chief summarizes what is ready and what needs a decision. It delegates to specialists and never emails clients itself.",
+      "cta": "Learn more"
     },
     {
       "id": "chief-routing",
-      "title": "Chief \u2192 specialist routing",
+      "title": "Chief → specialist routing",
       "blurb": "Clear handoffs to sales, books, office, crew, studio, presence, research every time.",
       "status": "progress",
       "phase": "chief",
-      "progress": 45
+      "progress": 45,
+      "detail": "Tighten handoffs so every turn lands with the right specialist (sales, books, office, crew, studio, presence, research) with clear context.",
+      "cta": "Learn more"
     },
     {
       "id": "sales-quotes",
@@ -170,7 +207,9 @@
       "blurb": "Size-based Good/Better/Best, CORE Care plans, deposits on the PDF.",
       "status": "live",
       "phase": "sales",
-      "progress": 95
+      "progress": 95,
+      "detail": "Size-based Good / Better / Best pricing from the price book, CORE Care plans, and deposits printed on the quote PDF.",
+      "cta": "Learn more"
     },
     {
       "id": "sales-sign",
@@ -178,7 +217,9 @@
       "blurb": "Client signs online; signed PDF emailed; CRM moves to Booked.",
       "status": "live",
       "phase": "sales",
-      "progress": 100
+      "progress": 100,
+      "detail": "Clients sign online; signed PDF emails out; CRM moves the job to Booked. Live on the signing app.",
+      "cta": "Learn more"
     },
     {
       "id": "sales-rep",
@@ -186,7 +227,10 @@
       "blurb": "Essential / Preferred / Premium fill from the price book on the sales page.",
       "status": "live",
       "phase": "sales",
-      "progress": 100
+      "progress": 100,
+      "detail": "On-site estimator: Essential / Preferred / Premium buttons fill from the price book.",
+      "href": "/sales",
+      "cta": "Open live"
     },
     {
       "id": "sales-outreach",
@@ -194,15 +238,19 @@
       "blurb": "Prospecting cards, watch-for-sent, day-5 follow-up, no cold calls.",
       "status": "live",
       "phase": "sales",
-      "progress": 75
+      "progress": 75,
+      "detail": "Prospecting cards and day-5 follow-ups by email only. No cold calls.",
+      "cta": "Learn more"
     },
     {
       "id": "sales-tenders",
       "title": "Tender scout & bid drafts",
-      "blurb": "Daily bid PDFs from open matches. Draft only \u2014 never submits.",
+      "blurb": "Daily bid PDFs from open matches. Draft only — never submits.",
       "status": "live",
       "phase": "sales",
-      "progress": 70
+      "progress": 70,
+      "detail": "Daily bid PDFs from open public matches. Drafts only — never submits a bid.",
+      "cta": "Learn more"
     },
     {
       "id": "sales-measure",
@@ -210,7 +258,9 @@
       "blurb": "House measure for quotes; driveway/pathway outline fixed for releveling.",
       "status": "live",
       "phase": "sales",
-      "progress": 85
+      "progress": 85,
+      "detail": "Aerial house measure for quotes, plus driveway/pathway outline for releveling jobs (Cambridge remeasure done).",
+      "cta": "Learn more"
     },
     {
       "id": "books-invoice",
@@ -218,15 +268,19 @@
       "blurb": "Invoice PDFs and slips as drafts. Interac watcher matches deposits.",
       "status": "live",
       "phase": "books",
-      "progress": 75
+      "progress": 75,
+      "detail": "Invoice PDFs and slips as drafts. Interac watcher matches deposits when they land.",
+      "cta": "Learn more"
     },
     {
       "id": "books-paylink",
       "title": "Card pay links",
-      "blurb": "corexteriors.ca/pay/\u2026 only when the client asks to pay by card.",
+      "blurb": "corexteriors.ca/pay/… only when the client asks to pay by card.",
       "status": "live",
       "phase": "books",
-      "progress": 80
+      "progress": 80,
+      "detail": "Branded card pay links (corexteriors.ca/pay/…) only when a client asks to pay by card.",
+      "cta": "Learn more"
     },
     {
       "id": "books-deposits",
@@ -234,7 +288,9 @@
       "blurb": "Deposit paid on the card; morning list until date is set.",
       "status": "live",
       "phase": "books",
-      "progress": 70
+      "progress": 70,
+      "detail": "Deposit recorded on the CRM card; morning list nags until a visit date is set.",
+      "cta": "Learn more"
     },
     {
       "id": "books-reporting",
@@ -242,23 +298,29 @@
       "blurb": "Richer HST / aging / month-end packs for Luke beyond basic slips.",
       "status": "next",
       "phase": "books",
-      "progress": 15
+      "progress": 15,
+      "detail": "Deeper HST, aging, and month-end packs beyond basic slips — roadmap.",
+      "cta": "Learn more"
     },
     {
       "id": "office-inbox",
       "title": "Office inbox drafts",
-      "blurb": "Primary inbox \u2192 draft replies. Watcher routes matching mail.",
+      "blurb": "Primary inbox → draft replies. Watcher routes matching mail.",
       "status": "live",
       "phase": "office",
-      "progress": 55
+      "progress": 55,
+      "detail": "General inbox → draft replies. Watcher wakes office when mail matches.",
+      "cta": "Learn more"
     },
     {
       "id": "office-calendar",
       "title": "Office calendar & Drive",
-      "blurb": "Calendar and Drive helpers without creating invites Luke didn\u2019t ask for.",
+      "blurb": "Calendar and Drive helpers without creating invites Luke didn’t ask for.",
       "status": "progress",
       "phase": "office",
-      "progress": 35
+      "progress": 35,
+      "detail": "Calendar and Drive helpers that never create invites Luke did not ask for.",
+      "cta": "Learn more"
     },
     {
       "id": "crew-schedule",
@@ -266,7 +328,9 @@
       "blurb": "Propose crew times from Booked cards. No calendar invites until Luke OKs.",
       "status": "built",
       "phase": "crew",
-      "progress": 40
+      "progress": 40,
+      "detail": "Propose crew times from Booked cards. Calendar invites wait for Luke's OK.",
+      "cta": "Learn more"
     },
     {
       "id": "crew-field",
@@ -274,7 +338,9 @@
       "blurb": "Day sheets, access notes, and close-out prompts for finished jobs.",
       "status": "next",
       "phase": "crew",
-      "progress": 10
+      "progress": 10,
+      "detail": "Day sheets, access notes, and close-out prompts for finished jobs — early.",
+      "cta": "Learn more"
     },
     {
       "id": "studio-ads",
@@ -282,15 +348,19 @@
       "blurb": "Paused Meta drafts only. Never publishes live ads.",
       "status": "built",
       "phase": "studio",
-      "progress": 50
+      "progress": 50,
+      "detail": "Paused Meta ad drafts only. Never publishes live ads.",
+      "cta": "Learn more"
     },
     {
       "id": "studio-reels",
       "title": "Studio reel editor",
-      "blurb": "Talking-head \u2192 finished reel draft. Skill + local render path.",
+      "blurb": "Talking-head → finished reel draft. Skill + local render path.",
       "status": "built",
       "phase": "studio",
-      "progress": 55
+      "progress": 55,
+      "detail": "Talking-head clip → finished reel draft via local render path.",
+      "cta": "Learn more"
     },
     {
       "id": "studio-social",
@@ -298,15 +368,20 @@
       "blurb": "CRM post planner for scheduled content Luke still approves.",
       "status": "built",
       "phase": "studio",
-      "progress": 45
+      "progress": 45,
+      "detail": "CRM social planner for scheduled posts Luke still approves.",
+      "href": "/admin",
+      "cta": "Open live"
     },
     {
       "id": "studio-campaigns",
       "title": "Email / SMS campaigns",
-      "blurb": "Segment \u2192 one unsent draft each, skips DND. Studio-owned.",
+      "blurb": "Segment → one unsent draft each, skips DND. Studio-owned.",
       "status": "built",
       "phase": "studio",
-      "progress": 50
+      "progress": 50,
+      "detail": "Segment → one unsent draft each; skips do-not-disturb. Studio-owned.",
+      "cta": "Learn more"
     },
     {
       "id": "presence-reviews",
@@ -314,15 +389,19 @@
       "blurb": "Google review mail wakes presence; review-ask links on client emails.",
       "status": "live",
       "phase": "presence",
-      "progress": 65
+      "progress": 65,
+      "detail": "Google review mail wakes presence; review-ask star links on client emails.",
+      "cta": "Learn more"
     },
     {
       "id": "presence-gbp",
       "title": "Google Business previews",
-      "blurb": "GBP and website change previews as drafts \u2014 never auto-post.",
+      "blurb": "GBP and website change previews as drafts — never auto-post.",
       "status": "built",
       "phase": "presence",
-      "progress": 40
+      "progress": 40,
+      "detail": "Google Business and website change previews as drafts — never auto-post.",
+      "cta": "Learn more"
     },
     {
       "id": "presence-referrals",
@@ -330,7 +409,9 @@
       "blurb": "Structured ask-after-job and referral follow-through.",
       "status": "next",
       "phase": "presence",
-      "progress": 20
+      "progress": 20,
+      "detail": "Structured ask-after-job and referral follow-through — roadmap.",
+      "cta": "Learn more"
     },
     {
       "id": "research-core",
@@ -338,7 +419,9 @@
       "blurb": "Weather, property, pricing lookups for the other agents.",
       "status": "built",
       "phase": "research",
-      "progress": 35
+      "progress": 35,
+      "detail": "Weather, property, and pricing lookups other agents call mid-turn.",
+      "cta": "Learn more"
     },
     {
       "id": "research-tooling",
@@ -346,15 +429,19 @@
       "blurb": "Deeper property and competitor tooling wired into run-agent turns.",
       "status": "next",
       "phase": "research",
-      "progress": 15
+      "progress": 15,
+      "detail": "Deeper property and competitor tooling wired into run-agent — roadmap.",
+      "cta": "Learn more"
     },
     {
       "id": "care-wording",
       "title": "CORE Care 12-month wording",
-      "blurb": "Live on quotes and emails. No \u201ccancel any time.\u201d",
+      "blurb": "Live on quotes and emails. No “cancel any time.”",
       "status": "live",
       "phase": "client-systems",
-      "progress": 100
+      "progress": 100,
+      "detail": "12-month CORE Care term, deposit credit, and renewal language live on quotes and emails. Never \"cancel any time.\"",
+      "cta": "Learn more"
     },
     {
       "id": "care-card",
@@ -362,15 +449,19 @@
       "blurb": "Stripe test-mode passed. Commit-ready. Not live until Luke OKs.",
       "status": "built",
       "phase": "client-systems",
-      "progress": 100
+      "progress": 100,
+      "detail": "Stripe setup for card-on-file. Real Stripe test mode passed; branches ready. Not live until Luke OKs deploy.",
+      "cta": "Learn more"
     },
     {
       "id": "care-golive",
       "title": "CORE Care go-live",
-      "blurb": "Deploy order: website \u2192 sign \u2192 agents + watcher. Then one live test card.",
+      "blurb": "Deploy order: website → sign → agents + watcher. Then one live test card.",
       "status": "waiting",
       "phase": "client-systems",
-      "progress": 0
+      "progress": 0,
+      "detail": "Ship order: website → signing app → agents + watcher restart, then one live card test Luke refunds.",
+      "cta": "Learn more"
     },
     {
       "id": "texting",
@@ -378,15 +469,20 @@
       "blurb": "Twilio approve-before-send. Built on branches. Needs save-texting.sh + Luke OK.",
       "status": "built",
       "phase": "client-systems",
-      "progress": 100
+      "progress": 100,
+      "detail": "Twilio approve-before-send texting. Built on branches. Needs credentials saved and go-live OK after card-on-file.",
+      "cta": "Learn more"
     },
     {
       "id": "compose-box",
       "title": "Write-your-own text",
-      "blurb": "CRM box for Luke\u2019s own texts, still through approve.",
+      "blurb": "CRM box for Luke’s own texts, still through approve.",
       "status": "built",
       "phase": "client-systems",
-      "progress": 100
+      "progress": 100,
+      "detail": "CRM \"Write a text\" box for Luke's own wording, still through the approve path.",
+      "href": "/admin",
+      "cta": "Open live"
     },
     {
       "id": "calling",
@@ -394,7 +490,9 @@
       "blurb": "Scaffold on feat/calling. Bridge from business number. No cold calls.",
       "status": "built",
       "phase": "client-systems",
-      "progress": 100
+      "progress": 100,
+      "detail": "Outbound call scaffold: Luke's cell rings from the business number, he presses 1, client is dialed. No cold calls. After texting.",
+      "cta": "Learn more"
     },
     {
       "id": "missed-call",
@@ -402,15 +500,19 @@
       "blurb": "Wording + switch when someone misses the business line.",
       "status": "progress",
       "phase": "client-systems",
-      "progress": 45
+      "progress": 45,
+      "detail": "Auto SMS when someone misses the business line. Wording and switch built; waits for the number on Twilio.",
+      "cta": "Learn more"
     },
     {
       "id": "texting-golive",
       "title": "Texting go-live",
-      "blurb": "Credentials, test text to Luke\u2019s cell, then ship after card-on-file.",
+      "blurb": "Credentials, test text to Luke’s cell, then ship after card-on-file.",
       "status": "waiting",
       "phase": "client-systems",
-      "progress": 0
+      "progress": 0,
+      "detail": "Save Twilio credentials, test SMS to Luke's cell, then merge after card-on-file. Nothing live yet.",
+      "cta": "Learn more"
     },
     {
       "id": "number-port",
@@ -418,7 +520,9 @@
       "blurb": "Port from TextNow once Twilio answers the proof ticket.",
       "status": "waiting",
       "phase": "client-systems",
-      "progress": 15
+      "progress": 15,
+      "detail": "Keep 519-712-1431 by moving it from TextNow to Twilio once the proof ticket is answered.",
+      "cta": "Learn more"
     },
     {
       "id": "crm-call-button",
@@ -426,7 +530,10 @@
       "blurb": "One-tap call from a contact once calling is live.",
       "status": "next",
       "phase": "client-systems",
-      "progress": 0
+      "progress": 0,
+      "detail": "One-tap Call on a CRM contact once outbound calling is live.",
+      "href": "/admin",
+      "cta": "Open live"
     },
     {
       "id": "admin-deposit",
@@ -434,7 +541,10 @@
       "blurb": "Stop flat 25%. Real rules by job type. Waiting ship OK.",
       "status": "waiting",
       "phase": "sales",
-      "progress": 95
+      "progress": 95,
+      "detail": "Replace flat 25% deposit with real rules by job type on the admin quote form. Waiting ship OK.",
+      "href": "/admin",
+      "cta": "Open live"
     },
     {
       "id": "cloud-wording",
@@ -442,15 +552,19 @@
       "blurb": "PR ready so cloud measuring matches Mac deposit / CORE Care wording.",
       "status": "waiting",
       "phase": "sales",
-      "progress": 95
+      "progress": 95,
+      "detail": "Open PR so the cloud measure worker uses the same deposit / CORE Care wording as the Mac.",
+      "cta": "Learn more"
     },
     {
       "id": "eval-harness",
       "title": "Agent eval harness",
-      "blurb": "Repeatable tests per agent so prompts don\u2019t regress when we extend skills.",
+      "blurb": "Repeatable tests per agent so prompts don’t regress when we extend skills.",
       "status": "next",
       "phase": "platform",
-      "progress": 20
+      "progress": 20,
+      "detail": "Repeatable tests per agent so prompt and skill changes do not regress quietly.",
+      "cta": "Learn more"
     },
     {
       "id": "playbooks",
@@ -458,7 +572,9 @@
       "blurb": "Every common job for books, office, crew, studio, presence, research as deep skills.",
       "status": "next",
       "phase": "chief",
-      "progress": 25
+      "progress": 25,
+      "detail": "Deep skills for every common job across books, office, crew, studio, presence, and research.",
+      "cta": "Learn more"
     },
     {
       "id": "voice-agent",
@@ -466,7 +582,9 @@
       "blurb": "Not in scope yet. Explicitly out until texting/calling basics are live.",
       "status": "next",
       "phase": "client-systems",
-      "progress": 0
+      "progress": 0,
+      "detail": "Out of scope until texting and calling basics are live.",
+      "cta": "Learn more"
     },
     {
       "id": "affiliate",
@@ -474,7 +592,9 @@
       "blurb": "Not built. Listed so the board shows the long-range OS, not only this month.",
       "status": "next",
       "phase": "platform",
-      "progress": 0
+      "progress": 0,
+      "detail": "Long-range partner portal. Not started — listed for OS completeness.",
+      "cta": "Learn more"
     },
     {
       "id": "funnels",
@@ -482,7 +602,10 @@
       "blurb": "Website already has lead forms. Extra membership/community funnels not built.",
       "status": "next",
       "phase": "platform",
-      "progress": 0
+      "progress": 0,
+      "detail": "Extra membership/community funnels. Lead forms already live on the site.",
+      "href": "/",
+      "cta": "Open live"
     }
   ],
   "legend": [

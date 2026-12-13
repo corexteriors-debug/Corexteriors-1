@@ -271,6 +271,8 @@
     .snap {
       background: var(--white);
       padding: 0.95rem 0.85rem 1.05rem;
+      border: 1px solid transparent;
+      transition: border-color 0.2s ease;
     }
     .snap-k {
       font-size: 0.68rem;
@@ -337,10 +339,28 @@
       border: 1px solid var(--line);
       opacity: 0;
       transform: translateY(10px);
-      transition: opacity 0.55s var(--ease), transform 0.55s var(--ease), border-color 0.25s ease;
+      transition: opacity 0.55s var(--ease), transform 0.55s var(--ease), border-color 0.25s ease, box-shadow 0.25s ease;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      font: inherit;
+      color: inherit;
     }
     .phase.in { opacity: 1; transform: none; }
     .phase:hover { border-color: rgba(201,168,76,0.55); }
+    .phase:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .phase.active {
+      border-color: rgba(201,168,76,0.85);
+      box-shadow: 0 0 0 1px rgba(201,168,76,0.35);
+    }
+    .phase-hint {
+      margin-top: 0.45rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
     .phase-main { min-width: 0; grid-column: 1 / 2; }
     .phase .bar { grid-column: 1 / -1; }
     .phase-name {
@@ -435,7 +455,12 @@
       border-left: 3px solid transparent;
       opacity: 0;
       transform: translateY(8px);
-      transition: opacity 0.55s var(--ease), transform 0.55s var(--ease), border-color 0.2s ease;
+      transition: opacity 0.55s var(--ease), transform 0.55s var(--ease), border-color 0.2s ease, box-shadow 0.2s ease;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      font: inherit;
+      color: inherit;
     }
     .item.in { opacity: 1; transform: none; }
     .item[data-status="live"] { border-left-color: var(--live); }
@@ -444,7 +469,13 @@
     .item[data-status="waiting"] { border-left-color: var(--waiting); }
     .item[data-status="next"] { border-left-color: #c5cad3; }
     .item.hidden { display: none; }
-    .item-body { min-width: 0; }
+    .item:hover { border-color: rgba(201,168,76,0.5); }
+    .item:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .item.open {
+      border-color: rgba(201,168,76,0.75);
+      box-shadow: 0 10px 28px rgba(0,33,71,0.08);
+    }
+    .item-body { min-width: 0; grid-column: 1; }
     .item-title {
       font-family: "Montserrat", sans-serif;
       font-weight: 700;
@@ -465,6 +496,63 @@
       text-align: right;
       white-space: nowrap;
       padding-top: 0.15rem;
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .item-chevron {
+      display: inline-block;
+      margin-top: 0.35rem;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .item-detail {
+      display: none;
+      grid-column: 1 / -1;
+      margin-top: 0.35rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--line);
+    }
+    .item.open .item-detail { display: block; }
+    .item-detail p {
+      color: var(--ink);
+      font-size: 0.92rem;
+      line-height: 1.55;
+      max-width: 62ch;
+      margin-bottom: 0.85rem;
+    }
+    .item-actions { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+    .item-actions a, .item-actions .detail-close {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.5rem 0.8rem;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      color: var(--navy);
+    }
+    .item-actions a.primary {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: var(--white);
+      box-shadow: inset 0 -2px 0 var(--gold);
+    }
+    .item-actions a:hover, .item-actions .detail-close:hover {
+      border-color: rgba(201,168,76,0.7);
+    }
+    .snap { cursor: pointer; }
+    .snap:hover { border-color: rgba(201,168,76,0.55); }
+    .snap:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .board-note {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin: -0.35rem 0 1rem;
     }
     .mini-bar {
       width: 88px;
@@ -681,14 +769,15 @@
   <main class="wrap" id="board">
     <div class="section-head">
       <h2>Build lanes</h2>
-      <p>Ten lanes: shared platform, all eight agents, and client systems.</p>
+      <p>Ten lanes: shared platform, all eight agents, and client systems. Click a lane to filter the checklist.</p>
     </div>
     <div class="phases" id="phases"></div>
 
     <div class="section-head">
       <h2>Checklist</h2>
-      <p>Filter by status. Investor-safe detail only — no keys, chats, or internals.</p>
+      <p>Click a task to learn more or open a live surface. Investor-safe detail only — no keys, chats, or internals.</p>
     </div>
+    <p class="board-note" id="board-note" hidden></p>
     <div class="filters" id="filters" role="tablist" aria-label="Filter by status"></div>
     <div class="items" id="items"></div>
 
@@ -764,22 +853,23 @@
           { k: "Up next", v: c.next || 0, s: "next" }
         ];
         $("snapshot").innerHTML = snaps.map((s) =>
-          `<div class="snap" data-status="${s.s}"><div class="snap-k">${s.k}</div><div class="snap-v">${s.v}</div></div>`
+          `<button type="button" class="snap" data-status="${s.s}" aria-label="Filter checklist by ${s.k}"><div class="snap-k">${s.k}</div><div class="snap-v">${s.v}</div></button>`
         ).join("");
 
         const phases = data.phases || [];
         $("phases").innerHTML = phases.map((p, i) => `
-          <article class="phase" style="transition-delay:${i * 60}ms" data-reveal>
+          <button type="button" class="phase" style="transition-delay:${i * 60}ms" data-reveal data-phase="${escapeHtml(p.id)}" aria-pressed="false">
             <div class="phase-main">
               <div class="phase-name">${escapeHtml(p.name)}</div>
               <div class="phase-summary">${escapeHtml(p.summary || "")}</div>
+              <div class="phase-hint">View tasks →</div>
             </div>
             <div class="phase-meta">
               <div class="phase-pct">${p.percent || 0}%</div>
               ${pill(p.status)}
             </div>
             <div class="bar" aria-hidden="true"><i data-w="${p.percent || 0}"></i></div>
-          </article>
+          </button>
         `).join("");
 
         const filterOrder = ["all", "live", "built", "progress", "waiting", "next"];
@@ -788,8 +878,18 @@
         ).join("");
 
         const items = data.items || [];
-        $("items").innerHTML = items.map((it, i) => `
-          <article class="item" data-status="${it.status}" data-reveal style="transition-delay:${(i % 8) * 40}ms">
+        $("items").innerHTML = items.map((it, i) => {
+          const detail = escapeHtml(it.detail || it.blurb || "");
+          const href = it.href ? String(it.href) : "";
+          const safeHref = href.startsWith("/") || href.startsWith("https://") ? href : "";
+          const actions = [
+            safeHref
+              ? `<a class="primary" href="${escapeHtml(safeHref)}" target="_blank" rel="noopener" data-stop="1">${escapeHtml(it.cta || "Open live")} →</a>`
+              : "",
+            `<button type="button" class="detail-close" data-stop="1">Close</button>`
+          ].filter(Boolean).join("");
+          return `
+          <article class="item" data-status="${escapeHtml(it.status)}" data-phase="${escapeHtml(it.phase || "")}" data-id="${escapeHtml(it.id || "")}" data-reveal style="transition-delay:${(i % 8) * 40}ms" tabindex="0" role="button" aria-expanded="false">
             <div class="item-body">
               ${pill(it.status)}
               <div class="item-title">${escapeHtml(it.title)}</div>
@@ -799,9 +899,14 @@
             <div class="item-side">
               <div class="phase-pct" style="font-size:1rem">${it.progress || 0}%</div>
               <div class="mini-bar" aria-hidden="true"><i data-w="${it.progress || 0}"></i></div>
+              <div class="item-chevron">Details</div>
             </div>
-          </article>
-        `).join("");
+            <div class="item-detail">
+              <p>${detail}</p>
+              <div class="item-actions">${actions}</div>
+            </div>
+          </article>`;
+        }).join("");
 
         $("legend").innerHTML = (data.legend || []).map((l) => `
           <div class="legend-item">
@@ -811,7 +916,7 @@
           </div>
         `).join("");
 
-        wireFilters();
+        wireBoard(data);
         observeReveal();
         fillBars();
       }
@@ -829,20 +934,111 @@
           .replace(/"/g, "&quot;");
       }
 
-      function wireFilters() {
-        const buttons = [...document.querySelectorAll(".filter")];
+      function wireBoard(data) {
+        const filterButtons = [...document.querySelectorAll(".filter")];
         const items = [...document.querySelectorAll(".item")];
-        buttons.forEach((btn) => {
-          btn.addEventListener("click", () => {
-            buttons.forEach((b) => {
-              b.classList.toggle("active", b === btn);
-              b.setAttribute("aria-selected", b === btn ? "true" : "false");
-            });
-            const f = btn.dataset.filter;
-            items.forEach((el) => {
-              const show = f === "all" || el.dataset.status === f;
-              el.classList.toggle("hidden", !show);
-            });
+        const phases = [...document.querySelectorAll(".phase")];
+        const note = $("board-note");
+        let statusFilter = "all";
+        let phaseFilter = "";
+
+        function setNote() {
+          if (!note) return;
+          if (phaseFilter) {
+            const p = (data.phases || []).find((x) => x.id === phaseFilter);
+            note.hidden = false;
+            note.textContent = p
+              ? `Showing ${p.name} tasks. Click the lane again or All to clear.`
+              : "";
+          } else {
+            note.hidden = true;
+            note.textContent = "";
+          }
+        }
+
+        function applyFilters() {
+          items.forEach((el) => {
+            const okStatus = statusFilter === "all" || el.dataset.status === statusFilter;
+            const okPhase = !phaseFilter || el.dataset.phase === phaseFilter;
+            el.classList.toggle("hidden", !(okStatus && okPhase));
+          });
+          setNote();
+        }
+
+        function setStatusFilter(f) {
+          statusFilter = f;
+          filterButtons.forEach((b) => {
+            const on = b.dataset.filter === f;
+            b.classList.toggle("active", on);
+            b.setAttribute("aria-selected", on ? "true" : "false");
+          });
+          applyFilters();
+        }
+
+        function setPhaseFilter(id) {
+          if (phaseFilter === id) phaseFilter = "";
+          else phaseFilter = id || "";
+          phases.forEach((p) => {
+            const on = p.dataset.phase === phaseFilter;
+            p.classList.toggle("active", on);
+            p.setAttribute("aria-pressed", on ? "true" : "false");
+          });
+          applyFilters();
+          if (phaseFilter) {
+            document.getElementById("board")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        }
+
+        function toggleItem(el) {
+          const opening = !el.classList.contains("open");
+          items.forEach((other) => {
+            other.classList.remove("open");
+            other.setAttribute("aria-expanded", "false");
+            const chev = other.querySelector(".item-chevron");
+            if (chev) chev.textContent = "Details";
+          });
+          if (opening) {
+            el.classList.add("open");
+            el.setAttribute("aria-expanded", "true");
+            const chev = el.querySelector(".item-chevron");
+            if (chev) chev.textContent = "Close";
+          }
+        }
+
+        filterButtons.forEach((btn) => {
+          btn.addEventListener("click", () => setStatusFilter(btn.dataset.filter));
+        });
+
+        document.querySelectorAll(".snap").forEach((snap) => {
+          snap.addEventListener("click", () => {
+            setStatusFilter(snap.dataset.status || "all");
+            document.getElementById("board")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+        });
+
+        phases.forEach((phase) => {
+          phase.addEventListener("click", () => setPhaseFilter(phase.dataset.phase));
+        });
+
+        items.forEach((el) => {
+          el.addEventListener("click", (e) => {
+            if (e.target.closest("[data-stop]")) {
+              if (e.target.closest(".detail-close")) {
+                e.preventDefault();
+                el.classList.remove("open");
+                el.setAttribute("aria-expanded", "false");
+                const chev = el.querySelector(".item-chevron");
+                if (chev) chev.textContent = "Details";
+              }
+              return;
+            }
+            toggleItem(el);
+          });
+          el.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              toggleItem(el);
+            }
           });
         });
       }
