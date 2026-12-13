@@ -1,122 +1,437 @@
 {
-  "updatedAt": "2026-12-13T23:15:00-05:00",
+  "updatedAt": "2026-12-13T18:25:00-05:00",
   "title": "Core Exteriors operating system",
-  "tagline": "Premium cleaning. Professional service. Built on reliability — and an agent fleet that runs the office.",
-  "intro": "This is the live build board for the Core Exteriors operating system: quoting, signing, CRM, recurring plans, and client messaging. Surface-level only — what is live, what is built and waiting, and what is in progress.",
-  "overallPercent": 72,
+  "tagline": "Eight Claude agents, one always-on watcher, and the tools that replace a full office stack \u2014 drafts only until Luke approves.",
+  "intro": "Full build board for the Core Exteriors OS: the shared platform, every agent on the roster, and the client-facing systems they run. Surface-level only \u2014 live vs built vs still to finish.",
+  "overallPercent": 52,
   "counts": {
-    "live": 8,
-    "built": 6,
-    "progress": 2,
-    "waiting": 3,
-    "next": 2
+    "live": 20,
+    "built": 12,
+    "progress": 3,
+    "waiting": 5,
+    "next": 10
   },
   "phases": [
     {
-      "id": "foundation",
-      "name": "Foundation",
-      "summary": "Reliable ops that never drop work.",
-      "percent": 100,
+      "id": "platform",
+      "name": "Shared platform",
+      "summary": "Watcher, CRM, morning list, follow-ups, drafts \u2014 the spine every agent uses.",
+      "percent": 78,
+      "status": "live"
+    },
+    {
+      "id": "chief",
+      "name": "Chief",
+      "summary": "Luke\u2019s only conversation partner. Digests, delegates, never sends.",
+      "percent": 55,
       "status": "live"
     },
     {
       "id": "sales",
-      "name": "Sales pipeline",
-      "summary": "Measure → quote → sign → book, without chasing paperwork.",
-      "percent": 95,
+      "name": "Sales",
+      "summary": "Quotes, leads, outreach, tenders, booking replies.",
+      "percent": 72,
       "status": "live"
     },
     {
-      "id": "care",
-      "name": "CORE Care billing",
-      "summary": "Card on file, monthly plans, deposit credit.",
-      "percent": 85,
-      "status": "built"
-    },
-    {
-      "id": "messaging",
-      "name": "Client messaging",
-      "summary": "Texts and calls from the business number, with Luke in control.",
-      "percent": 70,
-      "status": "built"
-    },
-    {
-      "id": "measure",
-      "name": "Field measurement",
-      "summary": "Aerial tracing that matches the real driveway and walks.",
-      "percent": 90,
+      "id": "books",
+      "name": "Books",
+      "summary": "Invoices, HST, Interac matching, deposits, card pay links.",
+      "percent": 58,
       "status": "live"
+    },
+    {
+      "id": "office",
+      "name": "Office",
+      "summary": "General inbox, calendar, Drive \u2014 draft replies only.",
+      "percent": 45,
+      "status": "live"
+    },
+    {
+      "id": "crew",
+      "name": "Crew",
+      "summary": "Job scheduling and event proposals once a job is booked.",
+      "percent": 35,
+      "status": "built"
+    },
+    {
+      "id": "studio",
+      "name": "Studio",
+      "summary": "Meta ads, campaigns, social planner, reels \u2014 always paused drafts.",
+      "percent": 40,
+      "status": "built"
+    },
+    {
+      "id": "presence",
+      "name": "Presence",
+      "summary": "Reviews, Google Business, website previews, reputation asks.",
+      "percent": 50,
+      "status": "live"
+    },
+    {
+      "id": "research",
+      "name": "Research",
+      "summary": "Weather, property, pricing answers for the other agents.",
+      "percent": 30,
+      "status": "built"
+    },
+    {
+      "id": "client-systems",
+      "name": "Client systems",
+      "summary": "Signing, CORE Care card-on-file, texting, calling.",
+      "percent": 62,
+      "status": "built"
     }
   ],
   "items": [
     {
       "id": "watcher",
-      "title": "Safe office watcher",
-      "blurb": "Checks email and jobs every minute. Retries safely. Never drops work.",
+      "title": "Always-on watcher",
+      "blurb": "IMAP every minute. Wakes the right agent only when mail matches. Retries; never drops a job.",
       "status": "live",
-      "phase": "foundation",
+      "phase": "platform",
       "progress": 100
+    },
+    {
+      "id": "crm",
+      "title": "CRM (GHL replacement)",
+      "blurb": "Contacts, pipeline, tasks, campaigns, timeline. Admin tab + local board. Never sends on its own.",
+      "status": "live",
+      "phase": "platform",
+      "progress": 90
     },
     {
       "id": "morning-list",
       "title": "Morning approval list",
-      "blurb": "Weekday 8am digest of what needs Luke’s eye before anything goes out.",
+      "blurb": "Weekday 8am email of drafts, todos, quiet leads, and outreach batch \u2014 plain code, no tokens.",
       "status": "live",
-      "phase": "foundation",
+      "phase": "platform",
+      "progress": 100
+    },
+    {
+      "id": "followups",
+      "title": "Follow-up workflows",
+      "blurb": "Quote, invoice, review, payment, outreach, and seasonal sequences driven by free watcher code.",
+      "status": "live",
+      "phase": "platform",
+      "progress": 85
+    },
+    {
+      "id": "drafts-store",
+      "title": "Draft-only send path",
+      "blurb": "Every outbound sits in drafts until Luke sends. Hard rule across the fleet.",
+      "status": "live",
+      "phase": "platform",
+      "progress": 100
+    },
+    {
+      "id": "run-agent",
+      "title": "Claude Max runner",
+      "blurb": "run-agent.sh turns for chief / sales / books / office / crew / studio / presence / research.",
+      "status": "live",
+      "phase": "platform",
       "progress": 100
     },
     {
       "id": "past-customers",
-      "title": "Past customers in CRM",
-      "blurb": "40 jobs and commercial contacts loaded for reactivation campaigns.",
+      "title": "Past customers loaded",
+      "blurb": "40 jobs + commercial contacts in CRM for reactivation. Confirm list still open for Luke.",
       "status": "live",
-      "phase": "foundation",
-      "progress": 100
+      "phase": "platform",
+      "progress": 80
     },
     {
-      "id": "past-confirm",
-      "title": "Past-job confirm checklist",
-      "blurb": "Helper so Luke can mark which imported jobs actually happened.",
+      "id": "past-confirm-tool",
+      "title": "Past-job confirm tool",
+      "blurb": "Checklist helper for which imported jobs actually happened. Built, not merged.",
       "status": "built",
-      "phase": "foundation",
+      "phase": "platform",
       "progress": 100
     },
     {
-      "id": "quote-sign",
+      "id": "chief-digest",
+      "title": "Chief digests & status",
+      "blurb": "Reports what\u2019s ready; delegates. Never emails clients itself.",
+      "status": "live",
+      "phase": "chief",
+      "progress": 70
+    },
+    {
+      "id": "chief-routing",
+      "title": "Chief \u2192 specialist routing",
+      "blurb": "Clear handoffs to sales, books, office, crew, studio, presence, research every time.",
+      "status": "progress",
+      "phase": "chief",
+      "progress": 45
+    },
+    {
+      "id": "sales-quotes",
+      "title": "Sales quotes & price book",
+      "blurb": "Size-based Good/Better/Best, CORE Care plans, deposits on the PDF.",
+      "status": "live",
+      "phase": "sales",
+      "progress": 95
+    },
+    {
+      "id": "sales-sign",
       "title": "Quote to signature",
-      "blurb": "Client picks an option, signs online, gets a branded signed PDF by email.",
+      "blurb": "Client signs online; signed PDF emailed; CRM moves to Booked.",
       "status": "live",
       "phase": "sales",
       "progress": 100
     },
     {
-      "id": "rep-pricing",
-      "title": "Rep price buttons",
+      "id": "sales-rep",
+      "title": "Rep tier buttons",
       "blurb": "Essential / Preferred / Premium fill from the price book on the sales page.",
       "status": "live",
       "phase": "sales",
       "progress": 100
     },
     {
-      "id": "deposits",
-      "title": "Deposit line everywhere",
-      "blurb": "Quote, signing page, and booking reply show the same deposit rules.",
+      "id": "sales-outreach",
+      "title": "Cold outreach (email)",
+      "blurb": "Prospecting cards, watch-for-sent, day-5 follow-up, no cold calls.",
       "status": "live",
       "phase": "sales",
-      "progress": 100
+      "progress": 75
+    },
+    {
+      "id": "sales-tenders",
+      "title": "Tender scout & bid drafts",
+      "blurb": "Daily bid PDFs from open matches. Draft only \u2014 never submits.",
+      "status": "live",
+      "phase": "sales",
+      "progress": 70
+    },
+    {
+      "id": "sales-measure",
+      "title": "Aerial measure + driveway tracer",
+      "blurb": "House measure for quotes; driveway/pathway outline fixed for releveling.",
+      "status": "live",
+      "phase": "sales",
+      "progress": 85
+    },
+    {
+      "id": "books-invoice",
+      "title": "Books invoices & HST",
+      "blurb": "Invoice PDFs and slips as drafts. Interac watcher matches deposits.",
+      "status": "live",
+      "phase": "books",
+      "progress": 75
+    },
+    {
+      "id": "books-paylink",
+      "title": "Card pay links",
+      "blurb": "corexteriors.ca/pay/\u2026 only when the client asks to pay by card.",
+      "status": "live",
+      "phase": "books",
+      "progress": 80
+    },
+    {
+      "id": "books-deposits",
+      "title": "Deposit recording",
+      "blurb": "Deposit paid on the card; morning list until date is set.",
+      "status": "live",
+      "phase": "books",
+      "progress": 70
+    },
+    {
+      "id": "books-reporting",
+      "title": "Books reporting depth",
+      "blurb": "Richer HST / aging / month-end packs for Luke beyond basic slips.",
+      "status": "next",
+      "phase": "books",
+      "progress": 15
+    },
+    {
+      "id": "office-inbox",
+      "title": "Office inbox drafts",
+      "blurb": "Primary inbox \u2192 draft replies. Watcher routes matching mail.",
+      "status": "live",
+      "phase": "office",
+      "progress": 55
+    },
+    {
+      "id": "office-calendar",
+      "title": "Office calendar & Drive",
+      "blurb": "Calendar and Drive helpers without creating invites Luke didn\u2019t ask for.",
+      "status": "progress",
+      "phase": "office",
+      "progress": 35
+    },
+    {
+      "id": "crew-schedule",
+      "title": "Crew job scheduling",
+      "blurb": "Propose crew times from Booked cards. No calendar invites until Luke OKs.",
+      "status": "built",
+      "phase": "crew",
+      "progress": 40
+    },
+    {
+      "id": "crew-field",
+      "title": "Crew field pack",
+      "blurb": "Day sheets, access notes, and close-out prompts for finished jobs.",
+      "status": "next",
+      "phase": "crew",
+      "progress": 10
+    },
+    {
+      "id": "studio-ads",
+      "title": "Studio Meta ad drafts",
+      "blurb": "Paused Meta drafts only. Never publishes live ads.",
+      "status": "built",
+      "phase": "studio",
+      "progress": 50
+    },
+    {
+      "id": "studio-reels",
+      "title": "Studio reel editor",
+      "blurb": "Talking-head \u2192 finished reel draft. Skill + local render path.",
+      "status": "built",
+      "phase": "studio",
+      "progress": 55
+    },
+    {
+      "id": "studio-social",
+      "title": "Studio social planner",
+      "blurb": "CRM post planner for scheduled content Luke still approves.",
+      "status": "built",
+      "phase": "studio",
+      "progress": 45
+    },
+    {
+      "id": "studio-campaigns",
+      "title": "Email / SMS campaigns",
+      "blurb": "Segment \u2192 one unsent draft each, skips DND. Studio-owned.",
+      "status": "built",
+      "phase": "studio",
+      "progress": 50
+    },
+    {
+      "id": "presence-reviews",
+      "title": "Presence review handling",
+      "blurb": "Google review mail wakes presence; review-ask links on client emails.",
+      "status": "live",
+      "phase": "presence",
+      "progress": 65
+    },
+    {
+      "id": "presence-gbp",
+      "title": "Google Business previews",
+      "blurb": "GBP and website change previews as drafts \u2014 never auto-post.",
+      "status": "built",
+      "phase": "presence",
+      "progress": 40
+    },
+    {
+      "id": "presence-referrals",
+      "title": "Referral & reputation loops",
+      "blurb": "Structured ask-after-job and referral follow-through.",
+      "status": "next",
+      "phase": "presence",
+      "progress": 20
+    },
+    {
+      "id": "research-core",
+      "title": "Research answers",
+      "blurb": "Weather, property, pricing lookups for the other agents.",
+      "status": "built",
+      "phase": "research",
+      "progress": 35
+    },
+    {
+      "id": "research-tooling",
+      "title": "Research tool pack",
+      "blurb": "Deeper property and competitor tooling wired into run-agent turns.",
+      "status": "next",
+      "phase": "research",
+      "progress": 15
     },
     {
       "id": "care-wording",
       "title": "CORE Care 12-month wording",
-      "blurb": "No “cancel any time.” Deposit credit and renewal language on quotes and emails.",
+      "blurb": "Live on quotes and emails. No \u201ccancel any time.\u201d",
       "status": "live",
-      "phase": "sales",
+      "phase": "client-systems",
       "progress": 100
     },
     {
+      "id": "care-card",
+      "title": "CORE Care card on file",
+      "blurb": "Stripe test-mode passed. Commit-ready. Not live until Luke OKs.",
+      "status": "built",
+      "phase": "client-systems",
+      "progress": 100
+    },
+    {
+      "id": "care-golive",
+      "title": "CORE Care go-live",
+      "blurb": "Deploy order: website \u2192 sign \u2192 agents + watcher. Then one live test card.",
+      "status": "waiting",
+      "phase": "client-systems",
+      "progress": 0
+    },
+    {
+      "id": "texting",
+      "title": "Business texting",
+      "blurb": "Twilio approve-before-send. Built on branches. Needs save-texting.sh + Luke OK.",
+      "status": "built",
+      "phase": "client-systems",
+      "progress": 100
+    },
+    {
+      "id": "compose-box",
+      "title": "Write-your-own text",
+      "blurb": "CRM box for Luke\u2019s own texts, still through approve.",
+      "status": "built",
+      "phase": "client-systems",
+      "progress": 100
+    },
+    {
+      "id": "calling",
+      "title": "Outbound calling",
+      "blurb": "Scaffold on feat/calling. Bridge from business number. No cold calls.",
+      "status": "built",
+      "phase": "client-systems",
+      "progress": 100
+    },
+    {
+      "id": "missed-call",
+      "title": "Missed-call SMS",
+      "blurb": "Wording + switch when someone misses the business line.",
+      "status": "progress",
+      "phase": "client-systems",
+      "progress": 45
+    },
+    {
+      "id": "texting-golive",
+      "title": "Texting go-live",
+      "blurb": "Credentials, test text to Luke\u2019s cell, then ship after card-on-file.",
+      "status": "waiting",
+      "phase": "client-systems",
+      "progress": 0
+    },
+    {
+      "id": "number-port",
+      "title": "Keep 519-712-1431",
+      "blurb": "Port from TextNow once Twilio answers the proof ticket.",
+      "status": "waiting",
+      "phase": "client-systems",
+      "progress": 15
+    },
+    {
+      "id": "crm-call-button",
+      "title": "CRM Call button",
+      "blurb": "One-tap call from a contact once calling is live.",
+      "status": "next",
+      "phase": "client-systems",
+      "progress": 0
+    },
+    {
       "id": "admin-deposit",
-      "title": "Admin deposit prefill fix",
-      "blurb": "Admin stops suggesting a flat 25%. Uses real deposit rules by job type.",
+      "title": "Admin deposit prefill",
+      "blurb": "Stop flat 25%. Real rules by job type. Waiting ship OK.",
       "status": "waiting",
       "phase": "sales",
       "progress": 95
@@ -124,114 +439,78 @@
     {
       "id": "cloud-wording",
       "title": "Cloud measure wording sync",
-      "blurb": "Pull request ready so cloud measuring matches the Mac on deposits and CORE Care.",
+      "blurb": "PR ready so cloud measuring matches Mac deposit / CORE Care wording.",
       "status": "waiting",
       "phase": "sales",
       "progress": 95
     },
     {
-      "id": "care-card",
-      "title": "CORE Care card on file",
-      "blurb": "Client saves a card once. Stripe bills monthly. Tested in Stripe test mode.",
-      "status": "built",
-      "phase": "care",
-      "progress": 100
+      "id": "eval-harness",
+      "title": "Agent eval harness",
+      "blurb": "Repeatable tests per agent so prompts don\u2019t regress when we extend skills.",
+      "status": "next",
+      "phase": "platform",
+      "progress": 20
     },
     {
-      "id": "care-golive",
-      "title": "CORE Care go-live",
-      "blurb": "Flip to production when Luke OKs the live Stripe check and deploy order.",
-      "status": "waiting",
-      "phase": "care",
+      "id": "playbooks",
+      "title": "Full playbooks per agent",
+      "blurb": "Every common job for books, office, crew, studio, presence, research as deep skills.",
+      "status": "next",
+      "phase": "chief",
+      "progress": 25
+    },
+    {
+      "id": "voice-agent",
+      "title": "AI voice agent",
+      "blurb": "Not in scope yet. Explicitly out until texting/calling basics are live.",
+      "status": "next",
+      "phase": "client-systems",
       "progress": 0
     },
     {
-      "id": "texting",
-      "title": "Business texting",
-      "blurb": "Twilio texts with approve-before-send. Built and tested with fake traffic.",
-      "status": "built",
-      "phase": "messaging",
-      "progress": 100
-    },
-    {
-      "id": "compose-box",
-      "title": "Write-your-own text box",
-      "blurb": "CRM box so Luke can draft a text himself; still goes through approve.",
-      "status": "built",
-      "phase": "messaging",
-      "progress": 100
-    },
-    {
-      "id": "calling",
-      "title": "Outbound calling scaffold",
-      "blurb": "Call from the business number with Luke on the bridge. No cold calls.",
-      "status": "built",
-      "phase": "messaging",
-      "progress": 100
-    },
-    {
-      "id": "missed-call",
-      "title": "Missed-call SMS wording",
-      "blurb": "Auto reply copy and switch when someone misses a call to the business line.",
-      "status": "progress",
-      "phase": "messaging",
-      "progress": 45
-    },
-    {
-      "id": "texting-golive",
-      "title": "Texting go-live",
-      "blurb": "Save Twilio credentials, one test text to Luke’s cell, then ship.",
-      "status": "waiting",
-      "phase": "messaging",
+      "id": "affiliate",
+      "title": "Affiliate / partner portal",
+      "blurb": "Not built. Listed so the board shows the long-range OS, not only this month.",
+      "status": "next",
+      "phase": "platform",
       "progress": 0
     },
     {
-      "id": "number-port",
-      "title": "Keep 519-712-1431 on Twilio",
-      "blurb": "Port the business number from TextNow once Twilio answers the proof ticket.",
+      "id": "funnels",
+      "title": "Extra funnels & forms",
+      "blurb": "Website already has lead forms. Extra membership/community funnels not built.",
       "status": "next",
-      "phase": "messaging",
-      "progress": 15
-    },
-    {
-      "id": "driveway-tracer",
-      "title": "Driveway + pathway tracer",
-      "blurb": "Aerial outline follows driveway, link, and front walk — not the grass.",
-      "status": "live",
-      "phase": "measure",
-      "progress": 100
-    },
-    {
-      "id": "review-ask",
-      "title": "Review-ask Google link coverage",
-      "blurb": "Confirm every client touch asks for a review the plain way.",
-      "status": "progress",
-      "phase": "sales",
-      "progress": 40
-    },
-    {
-      "id": "docusign-git",
-      "title": "DocuSign quote generator in git",
-      "blurb": "Deposit-aware acceptance page source is versioned and ready to reuse.",
-      "status": "built",
-      "phase": "sales",
-      "progress": 100
-    },
-    {
-      "id": "crm-call-button",
-      "title": "CRM Call button",
-      "blurb": "One-tap call from a contact card once calling is live.",
-      "status": "next",
-      "phase": "messaging",
+      "phase": "platform",
       "progress": 0
     }
   ],
   "legend": [
-    { "status": "live", "label": "Live", "meaning": "In production for real clients." },
-    { "status": "built", "label": "Built", "meaning": "Finished and tested. Waiting on a deliberate go-live." },
-    { "status": "progress", "label": "In progress", "meaning": "Actively being built right now." },
-    { "status": "waiting", "label": "Waiting", "meaning": "Ready for a decision or approval." },
-    { "status": "next", "label": "Up next", "meaning": "Queued after the current lane clears." }
+    {
+      "status": "live",
+      "label": "Live",
+      "meaning": "In production for real work."
+    },
+    {
+      "status": "built",
+      "label": "Built",
+      "meaning": "Finished enough to use; may wait go-live or deeper skills."
+    },
+    {
+      "status": "progress",
+      "label": "In progress",
+      "meaning": "Actively being built right now."
+    },
+    {
+      "status": "waiting",
+      "label": "Waiting",
+      "meaning": "Blocked on a decision, secret, or explicit OK."
+    },
+    {
+      "status": "next",
+      "label": "Up next",
+      "meaning": "On the roadmap; not started or only sketched."
+    }
   ],
-  "footnote": "Updated from the Core Exteriors agent build board. No credentials, keys, or internal chat are shown here."
+  "footnote": "Roster: chief + sales, books, office, crew, studio, presence, research. Updated from the Core Exteriors agent fleet board. No credentials or internals shown."
 }
