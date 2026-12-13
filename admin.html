@@ -1117,6 +1117,7 @@
     <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
     <!-- Bump ?v= on every change: vercel.json caches .js for a year. -->
     <script src="/crm-app.js?v=3"></script>
+    <script src="/deposit-rules.js?v=1"></script>
 </head>
 
 <body>
@@ -1644,7 +1645,7 @@ Tasks:
                 </div>
                 <div style="grid-column:1/-1">
                     <label style="font-size:.75rem;color:rgba(15, 23, 42,.4);font-weight:600;text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:.3rem">Service(s)</label>
-                    <input id="ns_service" type="text" placeholder="e.g. Deck Restoration, Gutter Cleaning" style="width:100%;background:rgba(15, 23, 42,.07);border:1px solid rgba(15, 23, 42,.12);border-radius:8px;padding:.6rem .85rem;color: #111827;font-size:.9rem;outline:none">
+                    <input id="ns_service" type="text" oninput="if (document.getElementById('ns_pay_status').value === 'Deposit') onNSPayStatusChange()" placeholder="e.g. Deck Restoration, Gutter Cleaning" style="width:100%;background:rgba(15, 23, 42,.07);border:1px solid rgba(15, 23, 42,.12);border-radius:8px;padding:.6rem .85rem;color: #111827;font-size:.9rem;outline:none">
                 </div>
                 <div>
                     <label style="font-size:.75rem;color:rgba(15, 23, 42,.4);font-weight:600;text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:.3rem">Subtotal ($)</label>
@@ -2447,7 +2448,12 @@ Tasks:
                 methodField.value = '';
                 methodField.disabled = true;
             } else if (status === 'Deposit') {
-                amtField.value = (t * 0.25).toFixed(2);
+                // Relevel 40%, new hardscape 50%, CORE Care 30% of the spring visit or $150, others none (deposit-rules.js).
+                const service = document.getElementById('ns_service').value.trim();
+                const d = depositFromLines([{ name: service, price: t }], t);
+                amtField.value = d.amount === null ? '' : d.amount.toFixed(2);
+                amtField.placeholder = d.amount === null ? 'Type the deposit' : '0.00';
+                amtField.title = d.amount === null ? (service ? d.why : 'Fill in the service to work the deposit out') : d.amount ? d.why : 'No deposit needed on this job';
                 amtField.disabled = false;
                 methodField.disabled = false;
             } else { // Paid
@@ -3083,8 +3089,18 @@ Tasks:
             const totalNum = parseFloat(String((l?.total || l?.estimatedValue || '0')).replace(/[$,]/g, '')) || 0;
             let paymentAmount = parseFloat(l?.paymentAmount) || 0;
             if (paymentStatus === 'Paid') paymentAmount = totalNum;
-            else if (paymentStatus === 'Deposit') paymentAmount = paymentAmount > 0 ? paymentAmount : Math.round(totalNum * 0.25 * 100) / 100;
-            else paymentAmount = 0;
+            else if (paymentStatus === 'Deposit' && !(paymentAmount > 0)) {
+                // Relevel 40%, new hardscape 50%, CORE Care 30% of the spring visit or $150, others none (deposit-rules.js).
+                const d = leadDeposit(l);
+                const ask = d.amount === null ? `Deposit received (${d.why || 'the sale does not say what kind of job it is'}):`
+                    : d.amount === 0 ? 'This job needs no deposit. Amount received, if any:'
+                    : `Deposit received (${d.why}):`;
+                const typed = prompt(ask, d.amount ? d.amount.toFixed(2) : '');
+                if (typed === null) return;
+                paymentAmount = Math.round((parseFloat(String(typed).replace(/[$,]/g, '')) || 0) * 100) / 100;
+                if (!(paymentAmount > 0)) { toast('No deposit amount, payment not changed', 'error'); return; }
+            }
+            else if (paymentStatus !== 'Deposit') paymentAmount = 0;
             try {
                 const r = await fetch(`${API_BASE}/leads`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${authToken}` }, body: JSON.stringify({ id, paymentStatus, paymentMethod, paymentAmount }) });
                 if (r.ok) {
