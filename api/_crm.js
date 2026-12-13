@@ -4,7 +4,7 @@
 // watcher pushes a read-only snapshot here every few minutes, pulls the changes Luke made in the
 // dashboard, applies them through crm.mjs, and pushes again. "Ask an agent" questions queue the
 // same way and run on the Mac. Nothing here posts or charges anything. 'text-approve' is Luke's OK on
-// one text; the Mac checks it again and sends it.
+// one text and 'text-write' is one he wrote himself; the Mac checks it again and sends it.
 //
 // Routed from api/quick-leads.js (?kind=crm) so the Vercel function count stays at 12.
 //
@@ -17,7 +17,7 @@
 // Auth: the admin dashboard token, or the Mac worker secret (MEASURE_WORKER_SECRET).
 const { isWorker } = require('./_measure');
 
-const OPS = ['move', 'lead', 'contact-upsert', 'opp-set', 'note', 'task-add', 'task-done', 'post-add', 'post-set', 'tag', 'dnd', 'text-approve', 'text-cancel'];
+const OPS = ['move', 'lead', 'contact-upsert', 'opp-set', 'note', 'task-add', 'task-done', 'post-add', 'post-set', 'tag', 'dnd', 'text-approve', 'text-write', 'text-cancel'];
 const AGENTS = ['chief', 'sales', 'books', 'office', 'crew', 'studio', 'presence', 'research'];
 const MAX_SNAPSHOT = 900_000;
 const MAX_ASKS = 40;
