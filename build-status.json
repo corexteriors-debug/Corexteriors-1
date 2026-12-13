@@ -1,0 +1,237 @@
+{
+  "updatedAt": "2026-12-13T23:15:00-05:00",
+  "title": "Core Exteriors operating system",
+  "tagline": "Premium cleaning. Professional service. Built on reliability — and an agent fleet that runs the office.",
+  "intro": "This is the live build board for the Core Exteriors operating system: quoting, signing, CRM, recurring plans, and client messaging. Surface-level only — what is live, what is built and waiting, and what is in progress.",
+  "overallPercent": 72,
+  "counts": {
+    "live": 8,
+    "built": 6,
+    "progress": 2,
+    "waiting": 3,
+    "next": 2
+  },
+  "phases": [
+    {
+      "id": "foundation",
+      "name": "Foundation",
+      "summary": "Reliable ops that never drop work.",
+      "percent": 100,
+      "status": "live"
+    },
+    {
+      "id": "sales",
+      "name": "Sales pipeline",
+      "summary": "Measure → quote → sign → book, without chasing paperwork.",
+      "percent": 95,
+      "status": "live"
+    },
+    {
+      "id": "care",
+      "name": "CORE Care billing",
+      "summary": "Card on file, monthly plans, deposit credit.",
+      "percent": 85,
+      "status": "built"
+    },
+    {
+      "id": "messaging",
+      "name": "Client messaging",
+      "summary": "Texts and calls from the business number, with Luke in control.",
+      "percent": 70,
+      "status": "built"
+    },
+    {
+      "id": "measure",
+      "name": "Field measurement",
+      "summary": "Aerial tracing that matches the real driveway and walks.",
+      "percent": 90,
+      "status": "live"
+    }
+  ],
+  "items": [
+    {
+      "id": "watcher",
+      "title": "Safe office watcher",
+      "blurb": "Checks email and jobs every minute. Retries safely. Never drops work.",
+      "status": "live",
+      "phase": "foundation",
+      "progress": 100
+    },
+    {
+      "id": "morning-list",
+      "title": "Morning approval list",
+      "blurb": "Weekday 8am digest of what needs Luke’s eye before anything goes out.",
+      "status": "live",
+      "phase": "foundation",
+      "progress": 100
+    },
+    {
+      "id": "past-customers",
+      "title": "Past customers in CRM",
+      "blurb": "40 jobs and commercial contacts loaded for reactivation campaigns.",
+      "status": "live",
+      "phase": "foundation",
+      "progress": 100
+    },
+    {
+      "id": "past-confirm",
+      "title": "Past-job confirm checklist",
+      "blurb": "Helper so Luke can mark which imported jobs actually happened.",
+      "status": "built",
+      "phase": "foundation",
+      "progress": 100
+    },
+    {
+      "id": "quote-sign",
+      "title": "Quote to signature",
+      "blurb": "Client picks an option, signs online, gets a branded signed PDF by email.",
+      "status": "live",
+      "phase": "sales",
+      "progress": 100
+    },
+    {
+      "id": "rep-pricing",
+      "title": "Rep price buttons",
+      "blurb": "Essential / Preferred / Premium fill from the price book on the sales page.",
+      "status": "live",
+      "phase": "sales",
+      "progress": 100
+    },
+    {
+      "id": "deposits",
+      "title": "Deposit line everywhere",
+      "blurb": "Quote, signing page, and booking reply show the same deposit rules.",
+      "status": "live",
+      "phase": "sales",
+      "progress": 100
+    },
+    {
+      "id": "care-wording",
+      "title": "CORE Care 12-month wording",
+      "blurb": "No “cancel any time.” Deposit credit and renewal language on quotes and emails.",
+      "status": "live",
+      "phase": "sales",
+      "progress": 100
+    },
+    {
+      "id": "admin-deposit",
+      "title": "Admin deposit prefill fix",
+      "blurb": "Admin stops suggesting a flat 25%. Uses real deposit rules by job type.",
+      "status": "waiting",
+      "phase": "sales",
+      "progress": 95
+    },
+    {
+      "id": "cloud-wording",
+      "title": "Cloud measure wording sync",
+      "blurb": "Pull request ready so cloud measuring matches the Mac on deposits and CORE Care.",
+      "status": "waiting",
+      "phase": "sales",
+      "progress": 95
+    },
+    {
+      "id": "care-card",
+      "title": "CORE Care card on file",
+      "blurb": "Client saves a card once. Stripe bills monthly. Tested in Stripe test mode.",
+      "status": "built",
+      "phase": "care",
+      "progress": 100
+    },
+    {
+      "id": "care-golive",
+      "title": "CORE Care go-live",
+      "blurb": "Flip to production when Luke OKs the live Stripe check and deploy order.",
+      "status": "waiting",
+      "phase": "care",
+      "progress": 0
+    },
+    {
+      "id": "texting",
+      "title": "Business texting",
+      "blurb": "Twilio texts with approve-before-send. Built and tested with fake traffic.",
+      "status": "built",
+      "phase": "messaging",
+      "progress": 100
+    },
+    {
+      "id": "compose-box",
+      "title": "Write-your-own text box",
+      "blurb": "CRM box so Luke can draft a text himself; still goes through approve.",
+      "status": "built",
+      "phase": "messaging",
+      "progress": 100
+    },
+    {
+      "id": "calling",
+      "title": "Outbound calling scaffold",
+      "blurb": "Call from the business number with Luke on the bridge. No cold calls.",
+      "status": "built",
+      "phase": "messaging",
+      "progress": 100
+    },
+    {
+      "id": "missed-call",
+      "title": "Missed-call SMS wording",
+      "blurb": "Auto reply copy and switch when someone misses a call to the business line.",
+      "status": "progress",
+      "phase": "messaging",
+      "progress": 45
+    },
+    {
+      "id": "texting-golive",
+      "title": "Texting go-live",
+      "blurb": "Save Twilio credentials, one test text to Luke’s cell, then ship.",
+      "status": "waiting",
+      "phase": "messaging",
+      "progress": 0
+    },
+    {
+      "id": "number-port",
+      "title": "Keep 519-712-1431 on Twilio",
+      "blurb": "Port the business number from TextNow once Twilio answers the proof ticket.",
+      "status": "next",
+      "phase": "messaging",
+      "progress": 15
+    },
+    {
+      "id": "driveway-tracer",
+      "title": "Driveway + pathway tracer",
+      "blurb": "Aerial outline follows driveway, link, and front walk — not the grass.",
+      "status": "live",
+      "phase": "measure",
+      "progress": 100
+    },
+    {
+      "id": "review-ask",
+      "title": "Review-ask Google link coverage",
+      "blurb": "Confirm every client touch asks for a review the plain way.",
+      "status": "progress",
+      "phase": "sales",
+      "progress": 40
+    },
+    {
+      "id": "docusign-git",
+      "title": "DocuSign quote generator in git",
+      "blurb": "Deposit-aware acceptance page source is versioned and ready to reuse.",
+      "status": "built",
+      "phase": "sales",
+      "progress": 100
+    },
+    {
+      "id": "crm-call-button",
+      "title": "CRM Call button",
+      "blurb": "One-tap call from a contact card once calling is live.",
+      "status": "next",
+      "phase": "messaging",
+      "progress": 0
+    }
+  ],
+  "legend": [
+    { "status": "live", "label": "Live", "meaning": "In production for real clients." },
+    { "status": "built", "label": "Built", "meaning": "Finished and tested. Waiting on a deliberate go-live." },
+    { "status": "progress", "label": "In progress", "meaning": "Actively being built right now." },
+    { "status": "waiting", "label": "Waiting", "meaning": "Ready for a decision or approval." },
+    { "status": "next", "label": "Up next", "meaning": "Queued after the current lane clears." }
+  ],
+  "footnote": "Updated from the Core Exteriors agent build board. No credentials, keys, or internal chat are shown here."
+}
