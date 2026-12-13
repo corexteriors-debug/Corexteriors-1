@@ -95,11 +95,11 @@
             ]
         },
         {
-            "source": "/build-status.json",
+            "source": "/api/build-status",
             "headers": [
                 {
                     "key": "Cache-Control",
-                    "value": "public, max-age=0, must-revalidate"
+                    "value": "no-store"
                 }
             ]
         }
@@ -121,6 +121,11 @@
         }
     ],
     "redirects": [
+        {
+            "source": "/build-status.json",
+            "destination": "/portals",
+            "permanent": false
+        },
         {
             "source": "/:path(.*)",
             "has": [

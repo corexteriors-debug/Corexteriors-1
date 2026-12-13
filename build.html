@@ -3,17 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Build board | Core Exteriors operating system</title>
-  <meta name="description" content="Live build board for the Core Exteriors operating system — what is live, built, in progress, and next.">
-  <meta name="robots" content="index, follow">
-  <link rel="canonical" href="https://corexteriors.ca/build">
+  <title>Agentic progress | Core Exteriors</title>
+  <meta name="description" content="Password-protected operating system build board for Core Exteriors.">
+  <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#002147">
   <link rel="icon" type="image/png" href="https://pub-0c3adb3379354c6ca30653364ff800d8.r2.dev/logo-mark.png">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://corexteriors.ca/build">
-  <meta property="og:title" content="Core Exteriors — operating system build board">
-  <meta property="og:description" content="What is live, built, in progress, and next for the Core Exteriors agent-powered office.">
-  <meta property="og:image" content="https://corexteriors.ca/images/gallery/og-logo.jpg?v=1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
@@ -532,16 +526,118 @@
       color: var(--waiting);
       display: none;
     }
+
+    #loginScreen {
+      display: none;
+      min-height: 100vh;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.25rem;
+      background:
+        radial-gradient(900px 480px at 100% -10%, rgba(201,168,76,0.16), transparent 55%),
+        linear-gradient(165deg, var(--navy-deep), var(--navy) 55%, #0a2f5c);
+    }
+    #loginScreen.visible { display: flex; }
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--white);
+      border-top: 3px solid var(--gold);
+      padding: 2.25rem 1.75rem 1.75rem;
+      box-shadow: 0 18px 44px rgba(0,0,0,0.28);
+      text-align: center;
+    }
+    .login-card .eyebrow {
+      justify-content: center;
+      margin-bottom: 0.65rem;
+    }
+    .login-card h1 {
+      font-family: "Montserrat", sans-serif;
+      font-size: 1.45rem;
+      color: var(--navy);
+      letter-spacing: -0.02em;
+      margin-bottom: 0.4rem;
+    }
+    .login-card .subtitle {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 1.5rem;
+      line-height: 1.45;
+    }
+    .login-card input[type="password"] {
+      width: 100%;
+      padding: 0.9rem 1rem;
+      border: 1px solid var(--line);
+      font: inherit;
+      font-size: 1rem;
+      color: var(--ink);
+      outline: none;
+    }
+    .login-card input:focus { border-color: var(--navy); }
+    .login-btn {
+      width: 100%;
+      margin-top: 0.85rem;
+      padding: 0.95rem 1rem;
+      background: var(--navy);
+      color: var(--white);
+      font-weight: 700;
+      box-shadow: inset 0 -2px 0 var(--gold);
+    }
+    .login-btn:hover { background: var(--navy-mid); }
+    .login-error {
+      display: none;
+      color: #b42318;
+      font-size: 0.88rem;
+      margin-top: 0.85rem;
+    }
+    .login-error.visible { display: block; }
+    .login-foot {
+      margin-top: 1.25rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .login-foot a { border-bottom: 1px solid rgba(201,168,76,0.55); }
+    #app { display: none; }
+    #app.visible { display: block; }
+    .top-actions { display: flex; align-items: center; gap: 0.85rem; }
+    .signout {
+      color: rgba(255,255,255,0.7);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .signout:hover { color: var(--gold-soft); }
   </style>
 </head>
 <body>
+  <div id="loginScreen" class="visible" role="dialog" aria-labelledby="loginTitle" aria-modal="true">
+    <div class="login-card">
+      <div class="eyebrow"><i></i> Protected</div>
+      <h1 id="loginTitle">Agentic progress</h1>
+      <p class="subtitle">Password required. Board data is served only over an authenticated, encrypted connection.</p>
+      <form id="loginForm">
+        <input type="password" id="agenticPassword" placeholder="Enter password" autocomplete="current-password" required>
+        <button type="submit" class="login-btn">Sign In</button>
+      </form>
+      <p class="login-error" id="loginError">Invalid password. Please try again.</p>
+      <div class="login-foot">
+        <a href="/portals">All portals</a> · <a href="/">corexteriors.ca</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="app">
   <div class="top">
     <div class="top-inner">
-      <a class="brand" href="/">
+      <a class="brand" href="/portals">
         <img src="https://pub-0c3adb3379354c6ca30653364ff800d8.r2.dev/logo-mark.png" alt="" width="28" height="28">
         <div class="brand-mark">CORE <span>EXTERIORS</span></div>
       </a>
-      <div class="updated" id="updated">Loading board…</div>
+      <div class="top-actions">
+        <div class="updated" id="updated">Loading board…</div>
+        <button type="button" class="signout" id="signOutBtn">Sign out</button>
+      </div>
     </div>
   </div>
 
@@ -606,10 +702,14 @@
       <p><a href="mailto:corexteriors@gmail.com">corexteriors@gmail.com</a> · 519-712-1431</p>
     </div>
   </main>
+  </div>
 
   <script>
     (function () {
       const CIRC = 2 * Math.PI * 85;
+      const API_BASE = "/api";
+      const TOKEN_KEY = "agentic_token";
+      let authToken = localStorage.getItem(TOKEN_KEY) || localStorage.getItem("admin_token") || "";
 
       const statusLabel = {
         live: "Live",
@@ -778,16 +878,102 @@
         el.textContent = msg;
       }
 
-      fetch("build-status.json?v=" + Date.now(), { cache: "no-store" })
-        .then((r) => {
-          if (!r.ok) throw new Error("Could not load build-status.json");
-          return r.json();
-        })
-        .then(render)
-        .catch((err) => {
-          showError("Build board data could not load. " + err.message);
-          $("updated").textContent = "Unavailable";
+      function showLogin(errMsg) {
+        $("app").classList.remove("visible");
+        $("loginScreen").classList.add("visible");
+        const err = $("loginError");
+        if (errMsg) {
+          err.textContent = errMsg;
+          err.classList.add("visible");
+        } else {
+          err.classList.remove("visible");
+        }
+      }
+
+      function showApp() {
+        $("loginScreen").classList.remove("visible");
+        $("app").classList.add("visible");
+      }
+
+      function clearSession() {
+        authToken = "";
+        localStorage.removeItem(TOKEN_KEY);
+      }
+
+      async function verifyToken(token) {
+        const r = await fetch(API_BASE + "/auth", {
+          headers: { Authorization: "Bearer " + token }
         });
+        if (!r.ok) return false;
+        const d = await r.json();
+        return d.success && (d.role === "admin" || d.role === "agentic");
+      }
+
+      async function loadBoard() {
+        const r = await fetch(API_BASE + "/build-status?v=" + Date.now(), {
+          cache: "no-store",
+          headers: { Authorization: "Bearer " + authToken }
+        });
+        if (r.status === 401) {
+          clearSession();
+          showLogin("Session expired. Enter the password again.");
+          return;
+        }
+        if (!r.ok) throw new Error("Could not load build board");
+        render(await r.json());
+      }
+
+      async function boot() {
+        if (authToken) {
+          const ok = await verifyToken(authToken).catch(() => false);
+          if (ok) {
+            showApp();
+            try { await loadBoard(); } catch (err) {
+              showError("Build board data could not load. " + err.message);
+              $("updated").textContent = "Unavailable";
+            }
+            return;
+          }
+          clearSession();
+        }
+        showLogin();
+      }
+
+      $("loginForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const pw = $("agenticPassword").value;
+        const err = $("loginError");
+        err.classList.remove("visible");
+        try {
+          const r = await fetch(API_BASE + "/auth", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ password: pw, role: "agentic" })
+          });
+          const d = await r.json().catch(() => ({}));
+          if (!r.ok || !d.success) {
+            err.textContent = "Invalid password. Please try again.";
+            err.classList.add("visible");
+            return;
+          }
+          authToken = d.token;
+          localStorage.setItem(TOKEN_KEY, authToken);
+          if (d.role === "admin") localStorage.setItem("admin_token", authToken);
+          $("agenticPassword").value = "";
+          showApp();
+          await loadBoard();
+        } catch {
+          err.textContent = "Could not sign in. Check your connection.";
+          err.classList.add("visible");
+        }
+      });
+
+      $("signOutBtn").addEventListener("click", () => {
+        clearSession();
+        showLogin();
+      });
+
+      boot();
     })();
   </script>
 </body>

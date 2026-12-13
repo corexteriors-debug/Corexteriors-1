@@ -35,9 +35,12 @@ module.exports = async function handler(req, res) {
 
         const SALES_PASSWORD = process.env.SALES_PASSWORD || 'coresales2026';
         const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'coreadmin2026';
+        // Dedicated investor/agentic password when set; otherwise manager password unlocks it.
+        const AGENTIC_PASSWORD = (process.env.AGENTIC_PASSWORD || '').trim();
 
         let authenticated = false;
         let token = '';
+        let issuedRole = role;
 
         if (role === 'sales' && password === SALES_PASSWORD) {
             authenticated = true;
@@ -47,10 +50,20 @@ module.exports = async function handler(req, res) {
             authenticated = true;
             token = 'admin_' + Buffer.from(Date.now().toString() + '_admin').toString('base64');
             await kv.set(`token:${token}`, { role: 'admin', created: Date.now() }, { ex: 604800 });
+        } else if (role === 'agentic') {
+            const ok =
+                (AGENTIC_PASSWORD && password === AGENTIC_PASSWORD) ||
+                password === ADMIN_PASSWORD;
+            if (ok) {
+                authenticated = true;
+                issuedRole = AGENTIC_PASSWORD && password === AGENTIC_PASSWORD ? 'agentic' : 'admin';
+                token = issuedRole + '_' + Buffer.from(Date.now().toString() + '_' + issuedRole).toString('base64');
+                await kv.set(`token:${token}`, { role: issuedRole, created: Date.now() }, { ex: 604800 });
+            }
         }
 
         if (authenticated) {
-            return res.status(200).json({ success: true, token, role });
+            return res.status(200).json({ success: true, token, role: issuedRole });
         } else {
             return res.status(401).json({ error: 'Invalid password' });
         }
