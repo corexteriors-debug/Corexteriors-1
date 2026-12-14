@@ -1,13 +1,13 @@
 {
-  "updatedAt": "2026-12-13T19:15:49-05:00",
+  "updatedAt": "2026-12-13T19:20:58-05:00",
   "title": "Core Exteriors operating system",
   "tagline": "Eight Claude agents, one always-on watcher, and the tools that replace a full office stack \u2014 drafts only until Luke approves.",
   "intro": "Full build board for the Core Exteriors OS: the shared platform, every agent on the roster, and the client-facing systems they run. Surface-level only \u2014 live vs built vs still to finish.",
-  "overallPercent": 61,
+  "overallPercent": 62,
   "counts": {
     "live": 21,
-    "built": 11,
-    "progress": 5,
+    "built": 12,
+    "progress": 4,
     "waiting": 3,
     "next": 10
   },
@@ -460,8 +460,8 @@
       "blurb": "Code live. Luke still does one live test card, then cancel/refund.",
       "status": "progress",
       "phase": "client-systems",
-      "progress": 80,
-      "detail": "Website \u2192 signing \u2192 agents + watcher done. Remaining: Luke live card test + Ontario wording check. Active Claude bg workers: 7 (deposit-percent-admin-prefill, stripe-receipts-check, twilio-ticket-recheck, crm-missed-call-button, portal-review-stars, ontario-care-wording, crm-call-button).",
+      "progress": 85,
+      "detail": "Website \u2192 signing \u2192 agents + watcher done. Remaining: Luke live card test + Ontario wording check. Active Claude bg workers: 1 (deposit-percent-admin-prefill).",
       "cta": "Learn more"
     },
     {
@@ -488,21 +488,21 @@
     {
       "id": "calling",
       "title": "Outbound calling",
-      "blurb": "Scaffold on feat/calling. Bridge from business number. No cold calls.",
+      "blurb": "Scaffold + CRM Call button built (branches). Not live until after texting.",
       "status": "built",
       "phase": "client-systems",
       "progress": 100,
-      "detail": "Outbound call scaffold: Luke's cell rings from the business number, he presses 1, client is dialed. No cold calls. After texting.",
+      "detail": "Outbound call scaffold on feat/calling; CRM Call button on website feat/crm-call-button (b41d1bd) + agents feat/calling-cloud-guard (2443178). Unmerged; after texting.",
       "cta": "Learn more"
     },
     {
       "id": "missed-call",
       "title": "Missed-call SMS",
-      "blurb": "Wording + switch when someone misses the business line.",
-      "status": "progress",
+      "blurb": "Wording B + CRM toggle built on branches. Off until number on Twilio.",
+      "status": "built",
       "phase": "client-systems",
-      "progress": 45,
-      "detail": "Auto SMS when someone misses the business line. Wording and switch built; waits for the number on Twilio.",
+      "progress": 90,
+      "detail": "Missed-call SMS switch + wording B; CRM Automations toggle on feat/crm-missed-call-switch (local). Left off. Ships with/after texting once 519 is on Twilio.",
       "cta": "Learn more"
     },
     {
@@ -518,11 +518,11 @@
     {
       "id": "number-port",
       "title": "Keep 519-712-1431",
-      "blurb": "Port from TextNow once Twilio answers the proof ticket.",
+      "blurb": "Twilio ticket 30689581 still unanswered. Recheck Monday.",
       "status": "waiting",
       "phase": "client-systems",
       "progress": 15,
-      "detail": "Keep 519-712-1431 by moving it from TextNow to Twilio once the proof ticket is answered.",
+      "detail": "Port 519-712-1431 waits on Twilio support reply. Rechecked 2026-12-13 evening: only Request Opened email. Recheck Monday. No port started.",
       "cta": "Learn more"
     },
     {
