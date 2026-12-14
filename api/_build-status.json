@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-13T19:22:58-05:00",
+  "updatedAt": "2026-12-13T19:23:06-05:00",
   "title": "Core Exteriors operating system",
   "tagline": "Eight Claude agents, one always-on watcher, and the tools that replace a full office stack \u2014 drafts only until Luke approves.",
   "intro": "Full build board for the Core Exteriors OS: the shared platform, every agent on the roster, and the client-facing systems they run. Surface-level only \u2014 live vs built vs still to finish.",
@@ -498,11 +498,11 @@
     {
       "id": "missed-call",
       "title": "Missed-call SMS",
-      "blurb": "Wording B + CRM toggle built on branches. Off until number on Twilio.",
+      "blurb": "Wording B pushed + CRM toggle on GitHub. Off until number on Twilio.",
       "status": "built",
       "phase": "client-systems",
-      "progress": 90,
-      "detail": "Missed-call SMS switch + wording B; CRM Automations toggle on feat/crm-missed-call-switch (local). Left off. Ships with/after texting once 519 is on Twilio.",
+      "progress": 95,
+      "detail": "feat/missed-call-text 9190eeb (wording B) + website feat/crm-missed-call-switch 8f29b64 on origin. Left off. After texting + 519 port.",
       "cta": "Learn more"
     },
     {
