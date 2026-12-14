@@ -27,6 +27,10 @@
   ];
   const TEST_EMAILS = ["luke@niccai.com", "corexteriors@gmail.com"];
   const AGENTS = ["chief", "sales", "books", "office", "crew", "studio", "presence", "research"];
+  // Luke's missed-call wording (B), as in core-exteriors-agents scripts/tools/lib/missed-call.mjs. Shown before he
+  // turns it on; once on, the Mac sends the words it froze when he did (D.texting.missedCall.body), not this copy.
+  const MISSED_B = "Hey{name}, this is Luke at Core Exteriors. Sorry we missed your call{when}, we were out on a job. How can we help? If you'd prefer I give you a call, please let me know. Thanks a ton!";
+  const missedSample = (body) => String(body || "").replace(/\{name\}/g, " Sam").replace(/\{when\}/g, "");
 
   const CSS = `
   :host { display: block; }
@@ -634,12 +638,36 @@
         ];
         return `<section class="panel"><h2>Due now <small>runs hourly 8am–9pm through the watcher on your Mac</small></h2><div class="rows">${due.map((x) => `<div class="r"><div class="grow">${esc(x)}</div></div>`).join("") || `<p class="empty">Nothing due right now.</p>`}${D.automations?.error ? `<p class="empty">Could not read the workflow: ${esc(D.automations.error)}</p>` : ""}</div></section>
           <section class="panel tablewrap"><h2>Coming up</h2><table><thead><tr><th>When</th><th>Client</th><th>Step</th></tr></thead><tbody>${up.map((u) => `<tr class="clickable" data-contact="${u.c.id}"><td class="num">${esc(fdate(u.when, { weekday: "short", month: "short", day: "numeric" }))}</td><td><span class="name" style="font-weight:600">${esc(u.c.name)}</span></td><td>${esc(u.what)}</td></tr>`).join("")}</tbody></table>${up.length ? "" : `<p class="empty">No steps scheduled.</p>`}</section>
+          ${missedPanel()}
           <div class="grid2">
             <section class="panel"><h2>Workflows</h2><div class="rows">${RULES.map(([t, s]) => `<div class="r"><div class="grow"><div class="t">${esc(t)}</div><div class="s">${esc(s)}</div></div></div>`).join("")}</div></section>
             <section class="panel"><h2>Recent runs</h2><div class="rows">${ran.map(feedRow).join("") || `<p class="empty">No workflow steps have run yet.</p>`}</div></section></div>`;
       },
     };
 
+    // Luke's switch for the text a caller gets when he misses their call. Off until he turns it on here or with
+    // `texts.mjs missed on B` on the Mac. The button only shows once the Mac's snapshot carries texting (D.texting).
+    function missedPanel() {
+      const tx = D.texting;
+      const head = `<h2>Missed-call text <small>one text back when you miss a call</small></h2>`;
+      if (!tx) return `<section class="panel">${head}<p class="empty">Comes with texting. Your Mac isn't running the texting update yet.</p></section>`;
+      const m = tx.missedCall || { on: false };
+      const words = m.on && m.body ? m.body : MISSED_B;
+      const state = m._pending ? `<span class="st warn">${m.on ? "Turning on" : "Turning off"}, waiting for your Mac</span>`
+        : m.on ? `<span class="st good">On${m.wording === "B" ? " · your wording (B)" : m.wording ? ` · wording ${esc(m.wording)}` : ""}</span>`
+        : `<span class="st">Off</span>`;
+      const since = m.at && !m._pending ? ` · since ${esc(ftime(m.at))}` : "";
+      const notes = [
+        !tx.on ? "Texting isn't set up on your Mac yet. The switch is kept and takes effect once it is." : "",
+        "Only works once 519-712-1431 has moved to Twilio and forwards to your cell.",
+        "Every missed call still gets a call-back task, on or off. One text per caller a day, 10 a day in all, sent 8am to 9pm.",
+      ].filter(Boolean);
+      return `<section class="panel">${head}<div class="rows"><div class="r"><div class="grow">
+          <div class="t">${state}${since}</div>
+          <div class="s">${m.on ? "What callers get" : "What callers would get"} (Sam calling at noon):</div><pre>${esc(missedSample(words))}</pre>
+          ${notes.map((n) => `<div class="s">${esc(n)}</div>`).join("")}</div>
+        <div class="acts">${m._pending ? "" : m.on ? `<button class="btn sm" data-missed="off">Turn off</button>` : `<button class="btn sm primary" data-missed="on">Turn on with this wording</button>`}</div></div></div></section>`;
+    }
     function taskRow(t) {
       const c = contactById(t.contactId) || {};
       const late = !t.done && t.due < today();
@@ -857,6 +885,13 @@
       if (a.convo) { convoKey = a.convo; return render(); }
       if (a.cal) { const b = calMonth || new Date(new Date().getFullYear(), new Date().getMonth(), 1); calMonth = a.cal === "0" ? null : new Date(b.getFullYear(), b.getMonth() + Number(a.cal), 1); return render(); }
       if (a.paid) return moveCard(a.paid, "Paid");
+      if (a.missed) {
+        const on = a.missed === "on";
+        if (on && !confirm(`Turn on the missed-call text?\n\nWhen you miss a call, the caller gets this text once:\n\n${missedSample(MISSED_B)}`)) return;
+        const out = await act("missed-call", on ? { on: true, wording: "B" } : { on: false });
+        if (out && !out.queued) toast(on ? "Missed-call text is on" : "Missed-call text is off");
+        return;
+      }
       if (a.post) { const out = await act("post-set", { post: a.post, status: a.status }); if (out && !out.queued) toast(`Post ${a.status}`); return; }
       if (a.act === "new-post") { const v = await ask("post", (f) => (f.when.value = today())); if (v) await act("post-add", { data: v }); return; }
       if (a.act === "save-note") { const text = el("noteBox").value.trim(); if (!text) return; const out = await act("note", { ref: openContact, text }); if (out && !out.queued) toast("Note saved"); return; }
@@ -965,6 +1000,7 @@
         if (p.op === "task-done") { const t = D.tasks.find((x) => x.id === b.task); if (t) { t.done = true; t.doneAt = p.at; } }
         if (p.op === "post-set") { const x = D.posts.find((y) => y.id === b.post); if (x) x.status = b.status; }
         if (p.op === "dnd" && c) c.dnd = Boolean(b.on);
+        if (p.op === "missed-call" && D.texting) D.texting.missedCall = { ...(D.texting.missedCall || {}), on: Boolean(b.on), ...(b.on ? { wording: "B", body: MISSED_B } : {}), _pending: true };
         if (p.op === "tag" && c) { const rm = new Set(String(b.remove || "").split(",").map((s) => s.trim().toLowerCase())); c.tags = [...new Set([...(c.tags || []), ...String(b.add || "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean)])].filter((t) => !rm.has(t)); }
         if (p.op === "note" && c) D.activity.push({ id: p.id, at: p.at, contactId: c.id, kind: "note", text: `${b.text} (waiting for your Mac)`, by: "luke" });
         if (p.op === "task-add") { const d = b.data || {}; D.tasks.push({ id: p.id, type: d.type || "todo", title: `${d.title} (waiting for your Mac)`, due: d.due || now.slice(0, 10), contactId: d.contact || null, done: false, script: d.script || "" }); }

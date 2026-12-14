@@ -3,7 +3,8 @@
 // The CRM itself lives on Luke's Mac (core-exteriors-agents, scripts/tools/crm.mjs). The Mac's
 // watcher pushes a read-only snapshot here every few minutes, pulls the changes Luke made in the
 // dashboard, applies them through crm.mjs, and pushes again. "Ask an agent" questions queue the
-// same way and run on the Mac. Nothing here sends, posts or charges anything.
+// same way and run on the Mac. Nothing here sends, posts or charges anything. 'missed-call' is Luke's
+// on/off switch for the missed-call text (wording B only); the Mac's texts.mjs keeps it and only it texts.
 //
 // Routed from api/quick-leads.js (?kind=crm) so the Vercel function count stays at 12.
 //
@@ -16,7 +17,7 @@
 // Auth: the admin dashboard token, or the Mac worker secret (MEASURE_WORKER_SECRET).
 const { isWorker } = require('./_measure');
 
-const OPS = ['move', 'lead', 'contact-upsert', 'opp-set', 'note', 'task-add', 'task-done', 'post-add', 'post-set', 'tag', 'dnd'];
+const OPS = ['move', 'lead', 'contact-upsert', 'opp-set', 'note', 'task-add', 'task-done', 'post-add', 'post-set', 'tag', 'dnd', 'missed-call'];
 const AGENTS = ['chief', 'sales', 'books', 'office', 'crew', 'studio', 'presence', 'research'];
 const MAX_SNAPSHOT = 900_000;
 const MAX_ASKS = 40;
@@ -105,8 +106,14 @@ async function handleCrm(req, res, { kv }) {
     }
     if (req.method === 'POST' && action === 'queue') {
         const op = String(req.body?.op || '');
-        const body = req.body?.body && typeof req.body.body === 'object' ? req.body.body : {};
+        let body = req.body?.body && typeof req.body.body === 'object' ? req.body.body : {};
         if (!OPS.includes(op)) return res.status(400).json({ error: 'Unknown change' });
+        // The missed-call switch takes exactly on + Luke's wording B, or off.
+        if (op === 'missed-call') {
+            if (body.on === true && body.wording === 'B') body = { on: true, wording: 'B' };
+            else if (body.on === false) body = { on: false };
+            else return res.status(400).json({ error: 'The missed-call switch is on with wording B, or off.' });
+        }
         if (JSON.stringify(body).length > 20000) return res.status(413).json({ error: 'Too large' });
         const entry = { id: rid('op'), op, body, at: new Date().toISOString() };
         await kv.hset('crm:ops', { [entry.id]: entry });
