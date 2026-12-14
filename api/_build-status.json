@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-13T19:20:30-05:00",
+  "updatedAt": "2026-12-13T19:20:58-05:00",
   "title": "Core Exteriors operating system",
   "tagline": "Eight Claude agents, one always-on watcher, and the tools that replace a full office stack \u2014 drafts only until Luke approves.",
   "intro": "Full build board for the Core Exteriors OS: the shared platform, every agent on the roster, and the client-facing systems they run. Surface-level only \u2014 live vs built vs still to finish.",
@@ -457,11 +457,11 @@
     {
       "id": "care-golive",
       "title": "CORE Care go-live",
-      "blurb": "Code live. Turn on Stripe receipt emails; then Luke live test card.",
+      "blurb": "Code live. Luke still does one live test card, then cancel/refund.",
       "status": "progress",
       "phase": "client-systems",
       "progress": 85,
-      "detail": "Card code live. Stripe customer receipt emails almost certainly OFF \u2014 turn on Successful payments in Settings \u2192 Customer emails before real clients. Ontario memo: docs/core-care-ontario-wording-check.md (silent renewal / 30d notice gaps). Then Luke live signup/cancel.",
+      "detail": "Website \u2192 signing \u2192 agents + watcher done. Remaining: Luke live card test + Ontario wording check. Active Claude bg workers: 1 (deposit-percent-admin-prefill).",
       "cta": "Learn more"
     },
     {
