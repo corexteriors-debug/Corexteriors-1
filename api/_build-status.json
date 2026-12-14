@@ -1,14 +1,14 @@
 {
-  "updatedAt": "2026-12-13T18:56:00-05:00",
+  "updatedAt": "2026-12-13T19:15:00-05:00",
   "title": "Core Exteriors operating system",
   "tagline": "Eight Claude agents, one always-on watcher, and the tools that replace a full office stack — drafts only until Luke approves.",
   "intro": "Full build board for the Core Exteriors OS: the shared platform, every agent on the roster, and the client-facing systems they run. Surface-level only — live vs built vs still to finish.",
-  "overallPercent": 52,
+  "overallPercent": 55,
   "counts": {
-    "live": 20,
-    "built": 12,
-    "progress": 3,
-    "waiting": 5,
+    "live": 21,
+    "built": 11,
+    "progress": 4,
+    "waiting": 4,
     "next": 10
   },
   "phases": [
@@ -92,9 +92,9 @@
       "id": "client-systems",
       "name": "Client systems",
       "summary": "Signing, CORE Care card-on-file, texting, calling.",
-      "percent": 62,
-      "status": "built",
-      "detail": "Signing, CORE Care card-on-file, texting, calling, and number keep.",
+      "percent": 70,
+      "status": "live",
+      "detail": "Signing live; CORE Care card-on-file live; texting/calling built, not shipped.",
       "href": "/portals"
     }
   ],
@@ -446,31 +446,32 @@
     {
       "id": "care-card",
       "title": "CORE Care card on file",
-      "blurb": "Stripe test-mode passed. Commit-ready. Not live until Luke OKs.",
-      "status": "built",
+      "blurb": "Live: plan links, Stripe sync, renewal reminders. Watcher checking plans.",
+      "status": "live",
       "phase": "client-systems",
       "progress": 100,
-      "detail": "Stripe setup for card-on-file. Real Stripe test mode passed; branches ready. Not live until Luke OKs deploy.",
-      "cta": "Learn more"
+      "detail": "Shipped 2026-12-13 evening: website main, sign.corexteriors.ca wording, agents + watcher plan sync. /plan/<code> for card save.",
+      "href": "/plan/x",
+      "cta": "Open live"
     },
     {
       "id": "care-golive",
       "title": "CORE Care go-live",
-      "blurb": "Deploy order: website → sign → agents + watcher. Then one live test card.",
-      "status": "waiting",
+      "blurb": "Code live. Luke still does one live test card, then cancel/refund.",
+      "status": "progress",
       "phase": "client-systems",
-      "progress": 0,
-      "detail": "Ship order: website → signing app → agents + watcher restart, then one live card test Luke refunds.",
+      "progress": 80,
+      "detail": "Website → signing app → agents + watcher done. Remaining: Luke's live card test (cancel/refund) and Ontario wording check before a real client.",
       "cta": "Learn more"
     },
     {
       "id": "texting",
       "title": "Business texting",
-      "blurb": "Twilio approve-before-send. Built on branches. Needs save-texting.sh + Luke OK.",
+      "blurb": "Twilio approve-before-send. Built on branches. text.env + test SMS done.",
       "status": "built",
       "phase": "client-systems",
       "progress": 100,
-      "detail": "Twilio approve-before-send texting. Built on branches. Needs credentials saved and go-live OK after card-on-file.",
+      "detail": "Twilio approve-before-send texting. Built on branches. text.env saved and test SMS delivered; still needs trial upgrade + merge OK.",
       "cta": "Learn more"
     },
     {
@@ -507,11 +508,11 @@
     {
       "id": "texting-golive",
       "title": "Texting go-live",
-      "blurb": "Credentials, test text to Luke’s cell, then ship after card-on-file.",
-      "status": "waiting",
+      "blurb": "Env + test SMS done. Next: upgrade Twilio trial, then ship crm-texts + feat/texting.",
+      "status": "progress",
       "phase": "client-systems",
-      "progress": 0,
-      "detail": "Save Twilio credentials, test SMS to Luke's cell, then merge after card-on-file. Nothing live yet.",
+      "progress": 55,
+      "detail": "text.env saved and test SMS delivered. Card-on-file is live. Still needs Twilio trial upgrade, then merge crm-texts + feat/texting + watcher restart on Luke's OK.",
       "cta": "Learn more"
     },
     {
