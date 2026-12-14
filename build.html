@@ -550,10 +550,25 @@
     .snap:hover { border-color: rgba(201,168,76,0.55); }
     .snap:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
     .board-note {
-      color: var(--muted);
-      font-size: 0.85rem;
-      margin: -0.35rem 0 1rem;
+      display: none;
+      color: var(--navy);
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin: 0 0 1rem;
+      padding: 0.75rem 0.9rem;
+      background: #fff8e8;
+      border: 1px solid rgba(201,168,76,0.55);
     }
+    .board-note.show { display: block; }
+    .items-empty {
+      display: none;
+      padding: 1.25rem 1rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+      border: 1px dashed var(--line);
+      background: var(--white);
+    }
+    .items-empty.show { display: block; }
     .mini-bar {
       width: 88px;
       height: 4px;
@@ -777,8 +792,9 @@
       <h2>Checklist</h2>
       <p>Click a task to learn more or open a live surface. Investor-safe detail only — no keys, chats, or internals.</p>
     </div>
-    <p class="board-note" id="board-note" hidden></p>
+    <p class="board-note" id="board-note"></p>
     <div class="filters" id="filters" role="tablist" aria-label="Filter by status"></div>
+    <div class="items-empty" id="items-empty">No tasks in this view. Clear the lane filter or choose All.</div>
     <div class="items" id="items"></div>
 
     <section class="legend" aria-label="Status legend">
@@ -918,6 +934,8 @@
 
         wireBoard(data);
         observeReveal();
+        // Ensure lanes/tasks are visible even if IntersectionObserver is delayed.
+        document.querySelectorAll("[data-reveal]").forEach((n) => n.classList.add("in"));
         fillBars();
       }
 
@@ -939,54 +957,73 @@
         const items = [...document.querySelectorAll(".item")];
         const phases = [...document.querySelectorAll(".phase")];
         const note = $("board-note");
+        const empty = $("items-empty");
         let statusFilter = "all";
         let phaseFilter = "";
 
-        function setNote() {
+        function setNote(visibleCount) {
           if (!note) return;
           if (phaseFilter) {
             const p = (data.phases || []).find((x) => x.id === phaseFilter);
-            note.hidden = false;
-            note.textContent = p
-              ? `Showing ${p.name} tasks. Click the lane again or All to clear.`
-              : "";
+            const label = p ? p.name : "Selected";
+            note.textContent = `${label}: ${visibleCount} task${visibleCount === 1 ? "" : "s"}. Click the lane again to clear.`;
+            note.classList.add("show");
+          } else if (statusFilter !== "all") {
+            note.textContent = `Filtered by ${statusLabel[statusFilter] || statusFilter}. Choose All to clear.`;
+            note.classList.add("show");
           } else {
-            note.hidden = true;
             note.textContent = "";
+            note.classList.remove("show");
           }
+          if (empty) empty.classList.toggle("show", visibleCount === 0);
         }
 
         function applyFilters() {
+          let visibleCount = 0;
           items.forEach((el) => {
             const okStatus = statusFilter === "all" || el.dataset.status === statusFilter;
             const okPhase = !phaseFilter || el.dataset.phase === phaseFilter;
-            el.classList.toggle("hidden", !(okStatus && okPhase));
+            const show = okStatus && okPhase;
+            el.classList.toggle("hidden", !show);
+            if (show) visibleCount += 1;
           });
-          setNote();
+          setNote(visibleCount);
         }
 
         function setStatusFilter(f) {
-          statusFilter = f;
+          statusFilter = f || "all";
           filterButtons.forEach((b) => {
-            const on = b.dataset.filter === f;
+            const on = b.dataset.filter === statusFilter;
             b.classList.toggle("active", on);
             b.setAttribute("aria-selected", on ? "true" : "false");
           });
           applyFilters();
         }
 
+        function scrollToChecklist() {
+          const target = document.getElementById("filters") || document.getElementById("items");
+          if (!target) return;
+          const top = target.getBoundingClientRect().top + window.scrollY - 72;
+          window.scrollTo({ top, behavior: "smooth" });
+        }
+
         function setPhaseFilter(id) {
           if (phaseFilter === id) phaseFilter = "";
           else phaseFilter = id || "";
+          // Lane clicks always show every status in that lane (avoids empty combined filters).
+          if (phaseFilter) statusFilter = "all";
+          filterButtons.forEach((b) => {
+            const on = b.dataset.filter === statusFilter;
+            b.classList.toggle("active", on);
+            b.setAttribute("aria-selected", on ? "true" : "false");
+          });
           phases.forEach((p) => {
             const on = p.dataset.phase === phaseFilter;
             p.classList.toggle("active", on);
             p.setAttribute("aria-pressed", on ? "true" : "false");
           });
           applyFilters();
-          if (phaseFilter) {
-            document.getElementById("board")?.scrollIntoView({ behavior: "smooth", block: "start" });
-          }
+          scrollToChecklist();
         }
 
         function toggleItem(el) {
@@ -1011,13 +1048,21 @@
 
         document.querySelectorAll(".snap").forEach((snap) => {
           snap.addEventListener("click", () => {
+            phaseFilter = "";
+            phases.forEach((p) => {
+              p.classList.remove("active");
+              p.setAttribute("aria-pressed", "false");
+            });
             setStatusFilter(snap.dataset.status || "all");
-            document.getElementById("board")?.scrollIntoView({ behavior: "smooth", block: "start" });
+            scrollToChecklist();
           });
         });
 
         phases.forEach((phase) => {
-          phase.addEventListener("click", () => setPhaseFilter(phase.dataset.phase));
+          phase.addEventListener("click", (e) => {
+            e.preventDefault();
+            setPhaseFilter(phase.dataset.phase);
+          });
         });
 
         items.forEach((el) => {
