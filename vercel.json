@@ -118,6 +118,10 @@
         {
             "source": "/pay/:code",
             "destination": "/pay"
+        },
+        {
+            "source": "/plan/:code",
+            "destination": "/plan"
         }
     ],
     "redirects": [

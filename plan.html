@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your CORE Care plan | Core Exteriors</title>
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" type="image/png" href="https://pub-0c3adb3379354c6ca30653364ff800d8.r2.dev/logo-mark.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #002147;
+            --gold: #C9A84C;
+            --gold-hover: #B8973D;
+            --ink: #1A1A1A;
+            --muted: #6C757D;
+            --line: #E6E8EC;
+            --bg: #F4F5F7;
+            --card: #FFFFFF;
+            --ok: #1E7F4F;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+        }
+        header {
+            background: var(--navy);
+            padding: 18px 16px;
+        }
+        .brand {
+            max-width: 520px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #fff;
+            text-decoration: none;
+        }
+        .brand img { width: 36px; height: 36px; border-radius: 8px; background: #fff; }
+        .brand b { font-family: 'Montserrat', sans-serif; font-size: 18px; letter-spacing: .3px; }
+        .brand small { display: block; color: #AEB9C8; font-size: 12px; font-weight: 500; margin-top: 2px; }
+        main {
+            flex: 1;
+            width: 100%;
+            max-width: 520px;
+            margin: 0 auto;
+            padding: 28px 16px 40px;
+        }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(0, 33, 71, .06);
+            overflow: hidden;
+        }
+        .card-top { padding: 26px 24px 8px; }
+        .eyebrow {
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: var(--gold-hover);
+        }
+        h1 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 24px;
+            line-height: 1.25;
+            color: var(--navy);
+            margin: 8px 0 6px;
+        }
+        .sub { color: var(--muted); font-size: 15px; line-height: 1.5; }
+        .lines { margin: 18px 24px 0; border-top: 1px solid var(--line); }
+        .row {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 12px 0;
+            font-size: 15px;
+            border-bottom: 1px solid var(--line);
+        }
+        .row span:first-child { color: var(--muted); }
+        .row span:last-child { font-variant-numeric: tabular-nums; font-weight: 500; text-align: right; }
+        .row.total { border-bottom: none; padding-top: 14px; }
+        .row.total span { color: var(--navy); font-weight: 700; font-size: 18px; }
+        .actions { padding: 18px 24px 24px; }
+        button.pay {
+            width: 100%;
+            border: none;
+            border-radius: 12px;
+            background: var(--gold);
+            color: var(--ink);
+            font: 700 17px 'Inter', sans-serif;
+            padding: 16px 20px;
+            cursor: pointer;
+            transition: background .15s ease, transform .15s ease;
+        }
+        button.pay:hover { background: var(--gold-hover); }
+        button.pay:active { transform: scale(.99); }
+        button.pay:disabled { opacity: .65; cursor: wait; }
+        .secure {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 12px;
+            color: var(--muted);
+            font-size: 12.5px;
+        }
+        .alt {
+            margin: 0 24px 24px;
+            padding: 14px 16px;
+            border-radius: 10px;
+            background: #F8F6EF;
+            border: 1px solid #ECE3C8;
+            font-size: 13.5px;
+            line-height: 1.5;
+            color: #5B4B1E;
+        }
+        .alt b { color: var(--ink); }
+        .plan { margin: 16px 24px 0; padding-left: 18px; font-size: 15px; line-height: 1.5; }
+        .plan li { margin-bottom: 8px; }
+        .plan small { display: block; color: var(--muted); font-size: 13.5px; }
+        .terms { margin: 18px 24px 0; padding: 14px 16px 14px 32px; border-radius: 10px; background: #F8F6EF; border: 1px solid #ECE3C8; font-size: 14px; line-height: 1.5; }
+        .terms li { margin-bottom: 6px; }
+        .agree { display: flex; gap: 12px; align-items: flex-start; font-size: 14.5px; line-height: 1.5; margin-bottom: 16px; cursor: pointer; }
+        .agree input { width: 22px; height: 22px; flex: none; margin-top: 1px; accent-color: var(--navy); }
+        button.pay:focus-visible, .agree input:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
+        .state { padding: 34px 24px; text-align: center; }
+        .state .icon {
+            width: 56px; height: 56px;
+            margin: 0 auto 14px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: #E7F4EC;
+            color: var(--ok);
+        }
+        .state.warn .icon { background: #FBEFE2; color: #A4570E; }
+        .state h1 { margin-top: 0; }
+        .state p { color: var(--muted); font-size: 15px; line-height: 1.55; margin-top: 6px; }
+        .error { color: #B3261E; font-size: 14px; margin-top: 10px; text-align: center; min-height: 1em; }
+        .skeleton { height: 220px; display: grid; place-items: center; color: var(--muted); font-size: 14px; }
+        footer {
+            text-align: center;
+            font-size: 12px;
+            color: var(--muted);
+            padding: 0 16px 28px;
+            line-height: 1.6;
+        }
+        footer a { color: var(--navy); }
+    </style>
+</head>
+<body>
+    <header>
+        <a class="brand" href="https://corexteriors.ca">
+            <img src="https://pub-0c3adb3379354c6ca30653364ff800d8.r2.dev/logo-mark.png" alt="">
+            <span><b>Core Exteriors</b><small>Exterior care · London, Ontario</small></span>
+        </a>
+    </header>
+
+    <main>
+        <div class="card" id="card" aria-live="polite">
+            <div class="skeleton">Loading your plan…</div>
+        </div>
+    </main>
+
+    <footer>
+        Core Exteriors Ltd. · 203 Cambridge St, London, ON N6H 1N6<br>
+        Questions? <a href="tel:+15197121431">519-712-1431</a> · <a href="mailto:corexteriors@gmail.com">corexteriors@gmail.com</a>
+    </footer>
+
+    <script>
+    (function () {
+        var card = document.getElementById('card');
+        var code = (location.pathname.split('/plan/')[1] || '').replace(/[^a-z2-9]/g, '');
+        var justSaved = new URLSearchParams(location.search).get('saved') === '1';
+        var money = function (n) {
+            return '$' + Number(n).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        };
+        var esc = function (s) {
+            return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+            });
+        };
+        var day = function (ymd) {
+            return new Date(ymd + 'T12:00:00').toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric' });
+        };
+        var check = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+        var bang = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 8v5M12 16.5v.5"/></svg>';
+        var lock = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+
+        function state(kind, title, body) {
+            card.innerHTML = '<div class="state' + (kind === 'warn' ? ' warn' : '') + '"><div class="icon">' +
+                (kind === 'warn' ? bang : check) + '</div><h1>' + title + '</h1><p>' + body + '</p></div>';
+        }
+        function openStripe(btn, label, agree) {
+            btn.disabled = true;
+            btn.textContent = 'Opening Stripe…';
+            fetch('/api/payment?action=plan-card', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ code: code, agree: agree })
+            }).then(function (r) { return r.json(); }).then(function (d) {
+                if (d.success && d.url) { location.href = d.url; return; }
+                if (/already saved/i.test(d.error || '')) { load(); return; }
+                throw new Error(d.error || 'We couldn’t open the card page.');
+            }).catch(function (e) {
+                btn.disabled = false;
+                btn.textContent = label;
+                document.getElementById('err').textContent = e.message + ' If it keeps happening, call 519-712-1431.';
+            });
+        }
+
+        function showSaved(p) {
+            var name = p.firstName ? ', ' + esc(p.firstName) : '';
+            var last = p.card ? ' Your ' + esc(p.card.brand.charAt(0).toUpperCase() + p.card.brand.slice(1)) + ' ending in ' + esc(p.card.last4) + ' is on file.' : '';
+            var when = p.status === 'active' ? 'Your plan is ' + money(p.total) + ' a month, HST included.' + (p.endsOn ? ' It ends on ' + day(p.endsOn) + '.' : '')
+                : p.startsOn ? 'Your ' + money(p.total) + ' monthly payments start on ' + day(p.startsOn) + '.'
+                : 'Nothing has been charged. Your ' + money(p.total) + ' monthly payments start on the 1st of the month of your first visit, and we’ll be in touch to set the date.';
+            state('ok', (p.status === 'active' ? 'You’re all set' : 'Your card is saved') + name + '!', when + last);
+        }
+
+        function showOwing(p) {
+            card.innerHTML =
+                '<div class="state warn"><div class="icon">' + bang + '</div><h1>Your last payment didn’t go through</h1>' +
+                '<p>Your bank declined the ' + money(p.total) + ' payment for your CORE Care plan. Add a new card and we’ll try it again right away.</p></div>' +
+                '<div class="actions"><button class="pay" id="go">Use a different card</button><div class="secure">' + lock + ' Secured by Stripe</div><div class="error" id="err" role="alert"></div></div>';
+            var btn = document.getElementById('go');
+            btn.addEventListener('click', function () { openStripe(btn, 'Use a different card', false); });
+        }
+
+        function showOpen(p) {
+            card.innerHTML =
+                '<div class="card-top"><div class="eyebrow">CORE Care' + (p.quoteNo ? ' · ' + esc(p.quoteNo) : '') + '</div>' +
+                    '<h1>Hi' + (p.firstName ? ' ' + esc(p.firstName) : '') + ', here’s your CORE Care plan</h1>' +
+                    '<p class="sub">Save your card and we’ll look after the rest. Nothing is charged today.</p></div>' +
+                '<ul class="plan">' + p.lines.map(function (l) { return '<li>' + esc(l.title) + (l.detail ? '<small>' + esc(l.detail) + '</small>' : '') + '</li>'; }).join('') + '</ul>' +
+                '<div class="lines">' +
+                    '<div class="row"><span>Monthly price</span><span>' + money(p.monthly) + '</span></div>' +
+                    '<div class="row"><span>HST (13%)</span><span>' + money(p.hst) + '</span></div>' +
+                    '<div class="row total"><span>Each month</span><span>' + money(p.total) + '</span></div>' +
+                '</div>' +
+                '<ul class="terms">' +
+                    '<li>Payments start on the 1st of the month of your first visit. If that day has passed, they start when we set your visit.</li>' +
+                    (p.credit > 0 ? '<li>Once we have your ' + money(p.credit) + ' CORE Care deposit, it comes off your first payments.</li>' : '') +
+                    '<li>It’s a 12-month plan. If you end it early, you pay the regular price for visits already done, less what you’ve paid.</li>' +
+                    '<li>It renews for another 12 months at the same price unless you tell us not to before the renewal date. We’ll email you a reminder about 30 days before.</li>' +
+                    '<li>You have a 10-day cooling-off period under Ontario consumer protection.</li>' +
+                '</ul>' +
+                '<div class="actions" style="padding-top:20px">' +
+                    '<label class="agree"><input type="checkbox" id="agree"><span>I agree to these terms, and Core Exteriors may charge my card ' + money(p.total) + ' each month for this plan.</span></label>' +
+                    '<button class="pay" id="go">Save my card</button>' +
+                    '<div class="secure">' + lock + ' Your card goes straight to Stripe. We never see the number.</div>' +
+                    '<div class="error" id="err" role="alert"></div>' +
+                '</div>';
+            var btn = document.getElementById('go');
+            btn.addEventListener('click', function () {
+                if (!document.getElementById('agree').checked) {
+                    document.getElementById('err').textContent = 'Please tick the box to agree first.';
+                    document.getElementById('agree').focus();
+                    return;
+                }
+                openStripe(btn, 'Save my card', true);
+            });
+        }
+
+        var tries = 0;
+        function load() {
+            if (!code) { state('warn', 'Link not found', 'This link looks incomplete. Please use the link from your email, or call 519-712-1431.'); return; }
+            fetch('/api/payment?action=plan&code=' + encodeURIComponent(code), { cache: 'no-store' })
+                .then(function (r) { return r.json(); })
+                .then(function (d) {
+                    if (!d.success) { state('warn', 'Link not found', 'We couldn’t find this plan. Please use the link from your email, or call 519-712-1431.'); return; }
+                    var p = d.plan;
+                    if (p.status === 'void' || p.status === 'ended') { state('warn', 'This plan isn’t active', 'Nothing will be charged through this link. If you think that’s wrong, call us at 519-712-1431.'); return; }
+                    if (justSaved && (p.status === 'open' || p.status === 'past_due') && tries++ < 6) {
+                        card.innerHTML = '<div class="skeleton">Saving your card…</div>';
+                        setTimeout(load, 1500);
+                        return;
+                    }
+                    if (p.status === 'open') showOpen(p);
+                    else if (p.status === 'past_due') showOwing(p);
+                    else showSaved(p);
+                })
+                .catch(function () {
+                    state('warn', 'Something went wrong', 'We couldn’t load your plan. Please refresh, or call 519-712-1431.');
+                });
+        }
+        load();
+    })();
+    </script>
+</body>
+</html>
