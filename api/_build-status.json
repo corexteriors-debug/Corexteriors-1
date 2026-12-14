@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-13T19:16:54-05:00",
+  "updatedAt": "2026-12-13T19:17:59-05:00",
   "title": "Core Exteriors operating system",
   "tagline": "Eight Claude agents, one always-on watcher, and the tools that replace a full office stack \u2014 drafts only until Luke approves.",
   "intro": "Full build board for the Core Exteriors OS: the shared platform, every agent on the roster, and the client-facing systems they run. Surface-level only \u2014 live vs built vs still to finish.",
@@ -461,7 +461,7 @@
       "status": "progress",
       "phase": "client-systems",
       "progress": 80,
-      "detail": "Website \u2192 signing \u2192 agents + watcher done. Remaining: Luke live card test + Ontario wording check. Active Claude bg workers: 5 (deposit-percent-admin-prefill, crm-missed-call-button, portal-review-stars, ontario-care-wording, crm-call-button).",
+      "detail": "Website \u2192 signing \u2192 agents + watcher done. Remaining: Luke live card test + Ontario wording check. Active Claude bg workers: 4 (deposit-percent-admin-prefill, crm-missed-call-button, ontario-care-wording, crm-call-button).",
       "cta": "Learn more"
     },
     {
