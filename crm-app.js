@@ -18,7 +18,8 @@
  *   crm.reload(); crm.openContact(id); crm.show(view); crm.data;
  *
  * Renders inside a shadow root so its styles and the host page's never touch.
- * Drafts only: nothing in here sends, posts or charges anything.
+ * Drafts only: nothing in here sends, posts or charges anything. The one exception is Call on a call task
+ * (op call-ring): it asks the Mac to ring Luke's own cell, and he presses 1 to connect to the client.
  */
 (function () {
   const NAV = [
@@ -645,7 +646,35 @@
       const late = !t.done && t.due < today();
       return `<div class="r"><input type="checkbox" ${t.done ? "checked disabled" : ""} data-task="${t.id}" aria-label="Mark done: ${esc(t.title)}" style="margin-top:3px">
         <div class="grow ${c.id ? "clickable" : ""}" ${c.id ? `data-contact="${c.id}"` : ""}><div class="t">${esc(t.title)} <span class="pill">${esc(t.type)}</span>${late ? `<span class="st bad">overdue</span>` : ""}</div>
-        <div class="s">${esc([c.phone, c.address, "due " + fdate(t.due)].filter(Boolean).join(" · "))}</div>${t.script ? `<details><summary class="s">Script</summary><pre>${esc(t.script)}</pre></details>` : ""}</div></div>`;
+        <div class="s">${esc([c.phone, c.address, "due " + fdate(t.due)].filter(Boolean).join(" · "))}</div>${t.script ? `<details><summary class="s">Script</summary><pre>${esc(t.script)}</pre></details>` : ""}${callLine(t)}</div>${callActs(t)}</div>`;
+    }
+    // ---- calling (core-exteriors-agents docs/calling.md) ----
+    // Call = Luke's "ring me now" on a call task (op call-ring). The Mac rings his cell from the business
+    // number; he presses 1 and it dials the client. The Mac checks every rule again (no cold calls, dnd,
+    // hours), so this only shows the button.
+    const CALL_ACTIVE = ["requested", "dialing", "ringing"];
+    const CALL_OUTCOME = { talked: "talked", "no-answer": "no answer", "luke-missed": "your phone didn't pick up", "not-connected": "1 wasn't pressed" };
+    const lastCall = (t) => (D.calling?.calls || []).filter((k) => k.taskId === t.id).at(-1);
+    function callLine(t) {
+      const k = t.type === "call" && lastCall(t);
+      if (!k) return "";
+      const mins = k.seconds ? ` · ${Math.max(1, Math.round(k.seconds / 60))} min` : "";
+      const say = {
+        requested: k._pending ? "Call asked for, waiting for your Mac" : "Your cell rings in a few seconds",
+        dialing: "Ringing your cell", ringing: "Ringing your cell: press 1 to connect",
+        done: `Last call ${fdate(k.endedAt || k.at)}: ${CALL_OUTCOME[k.outcome] || k.outcome || "ended"}${mins}`,
+        held: `Didn't ring: ${k.error || "held back"}`, failed: `Didn't go through: ${k.error || "failed"}`, cancelled: "Call cancelled",
+      }[k.status] || k.status;
+      const cls = CALL_ACTIVE.includes(k.status) ? "warn" : ["held", "failed"].includes(k.status) ? "bad" : "";
+      return `<div class="s"><span class="st ${cls}">${esc(say)}</span></div>`;
+    }
+    function callActs(t) {
+      if (t.done || t.type !== "call" || !D.calling?.on) return "";
+      const k = lastCall(t);
+      if (k && k.status === "requested") return `<div class="acts"><button class="btn sm" data-uncall="${esc(t.id)}">Don't ring</button></div>`;
+      if (k && CALL_ACTIVE.includes(k.status)) return "";
+      const busy = (D.calling.calls || []).some((x) => CALL_ACTIVE.includes(x.status));
+      return `<div class="acts"><button class="btn sm primary" data-call="${esc(t.id)}" ${busy ? `disabled title="A call is already going"` : ""}>Call</button></div>`;
     }
     function feedRow(a) {
       const c = contactById(a.contactId);
@@ -857,6 +886,14 @@
       if (a.convo) { convoKey = a.convo; return render(); }
       if (a.cal) { const b = calMonth || new Date(new Date().getFullYear(), new Date().getMonth(), 1); calMonth = a.cal === "0" ? null : new Date(b.getFullYear(), b.getMonth() + Number(a.cal), 1); return render(); }
       if (a.paid) return moveCard(a.paid, "Paid");
+      if (a.call) {
+        const tk = D.tasks.find((x) => x.id === a.call), c = contactById(tk?.contactId) || {};
+        if (!tk || !confirm(`Call ${c.name || tk.title}${c.phone ? ` (${c.phone})` : ""}?\n\nYour cell rings from the business number${D.sync ? " within about a minute" : " in a few seconds"}. Answer and press 1 to connect.`)) return;
+        const out = await act("call-ring", { task: tk.id });
+        if (out && !out.queued) toast(out.note || "Your cell rings in a few seconds");
+        return;
+      }
+      if (a.uncall) { const out = await act("call-cancel", { ref: a.uncall }); if (out && !out.queued) toast("It won't ring"); return; }
       if (a.post) { const out = await act("post-set", { post: a.post, status: a.status }); if (out && !out.queued) toast(`Post ${a.status}`); return; }
       if (a.act === "new-post") { const v = await ask("post", (f) => (f.when.value = today())); if (v) await act("post-add", { data: v }); return; }
       if (a.act === "save-note") { const text = el("noteBox").value.trim(); if (!text) return; const out = await act("note", { ref: openContact, text }); if (out && !out.queued) toast("Note saved"); return; }
@@ -964,6 +1001,8 @@
         if (p.op === "opp-set" && o) { if (b.data?.value != null) o.value = Number(b.data.value); if (b.data?.service) o.service = b.data.service; if (b.data?.booked) o.booked = { ...(o.booked || {}), ...b.data.booked }; o._pending = true; }
         if (p.op === "task-done") { const t = D.tasks.find((x) => x.id === b.task); if (t) { t.done = true; t.doneAt = p.at; } }
         if (p.op === "post-set") { const x = D.posts.find((y) => y.id === b.post); if (x) x.status = b.status; }
+        if (p.op === "call-ring" && D.calling) (D.calling.calls ||= []).push({ id: p.id, taskId: b.task, status: "requested", at: p.at, _pending: true });
+        if (p.op === "call-cancel" && D.calling) { const k = (D.calling.calls || []).filter((x) => x.taskId === b.ref || x.id === b.ref).at(-1); if (k?.status === "requested") k.status = "cancelled"; }
         if (p.op === "dnd" && c) c.dnd = Boolean(b.on);
         if (p.op === "tag" && c) { const rm = new Set(String(b.remove || "").split(",").map((s) => s.trim().toLowerCase())); c.tags = [...new Set([...(c.tags || []), ...String(b.add || "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean)])].filter((t) => !rm.has(t)); }
         if (p.op === "note" && c) D.activity.push({ id: p.id, at: p.at, contactId: c.id, kind: "note", text: `${b.text} (waiting for your Mac)`, by: "luke" });

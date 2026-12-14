@@ -3,7 +3,9 @@
 // The CRM itself lives on Luke's Mac (core-exteriors-agents, scripts/tools/crm.mjs). The Mac's
 // watcher pushes a read-only snapshot here every few minutes, pulls the changes Luke made in the
 // dashboard, applies them through crm.mjs, and pushes again. "Ask an agent" questions queue the
-// same way and run on the Mac. Nothing here sends, posts or charges anything.
+// same way and run on the Mac. Nothing here sends, posts or charges anything. 'call-ring' is Luke's
+// "ring me now" on a call task; the Mac checks it again (and refuses one older than 10 minutes), rings
+// his cell, and he presses 1 to reach the client.
 //
 // Routed from api/quick-leads.js (?kind=crm) so the Vercel function count stays at 12.
 //
@@ -16,7 +18,7 @@
 // Auth: the admin dashboard token, or the Mac worker secret (MEASURE_WORKER_SECRET).
 const { isWorker } = require('./_measure');
 
-const OPS = ['move', 'lead', 'contact-upsert', 'opp-set', 'note', 'task-add', 'task-done', 'post-add', 'post-set', 'tag', 'dnd'];
+const OPS = ['move', 'lead', 'contact-upsert', 'opp-set', 'note', 'task-add', 'task-done', 'post-add', 'post-set', 'tag', 'dnd', 'call-ring', 'call-cancel'];
 const AGENTS = ['chief', 'sales', 'books', 'office', 'crew', 'studio', 'presence', 'research'];
 const MAX_SNAPSHOT = 900_000;
 const MAX_ASKS = 40;
