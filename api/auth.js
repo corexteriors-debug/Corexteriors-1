@@ -1,11 +1,8 @@
-const fs = require('fs');
-const path = require('path');
 const { kv } = require('@vercel/kv');
+const { isWorker } = require('./_measure');
 
-function readBoard() {
-    const file = path.join(__dirname, '_build-status.json');
-    return JSON.parse(fs.readFileSync(file, 'utf8'));
-}
+// The /build page's data. It lives in KV, sent from Luke's Mac, and never in this repo: the repo is public.
+const BOARD = 'build:board';
 
 module.exports = async function handler(req, res) {
     // CORS headers
@@ -34,7 +31,9 @@ module.exports = async function handler(req, res) {
                 return res.status(403).json({ error: 'Agentic or admin access required' });
             }
             try {
-                return res.status(200).json(readBoard());
+                const board = await kv.get(BOARD);
+                if (!board) return res.status(404).json({ error: 'No build board yet' });
+                return res.status(200).json(board);
             } catch (err) {
                 console.error('build board read error:', err);
                 return res.status(500).json({ error: 'Could not load build board' });
@@ -42,6 +41,14 @@ module.exports = async function handler(req, res) {
         }
 
         return res.status(200).json({ success: true, role: tokenData.role, repName: tokenData.repName || '' });
+    }
+
+    if (req.method === 'POST' && String(req.query?.board || '') === '1') {
+        if (!isWorker(req)) return res.status(401).json({ error: 'Unauthorized' });
+        const board = req.body?.board;
+        if (!board || !Array.isArray(board.items) || JSON.stringify(board).length > 200000) return res.status(400).json({ error: 'Bad board' });
+        await kv.set(BOARD, board);
+        return res.status(200).json({ success: true });
     }
 
     if (req.method !== 'POST') {

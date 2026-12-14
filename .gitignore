@@ -58,3 +58,6 @@ scripts/upload-to-r2.js
 
 # full-size Drive photos (some contain GPS locations of client homes) - never commit
 images/drive-picks/
+
+# The /build board's data: this repo is public, so it lives in KV
+api/_build-status.json
