@@ -365,7 +365,7 @@
     const el = (n) => R.querySelector(`[data-el="${n}"]`);
     const qs = (s) => R.querySelector(s);
     const queueAgent = !ad.chat;
-    el("anote").textContent = queueAgent ? "Runs on your Mac with Claude Code. Drafts only; answers arrive in a minute or two." : "Claude Code (opus · medium). Drafts only.";
+    el("anote").textContent = queueAgent ? "Runs on your Mac with Claude Code. Drafts only." : "Claude Code (opus · medium). Drafts only.";
 
     let D = null, view = "dashboard", openContact = null, q = "", tagFilter = "", srcFilter = "", showLost = false, calMonth = null, convoKey = null;
 
@@ -809,16 +809,30 @@
       agentBusy = true; el("ago").disabled = true; el("amsg").value = ""; autosize();
       alog("me", esc(message));
       const agent = el("agentSel").value;
-      const wait = alog("tool", queueAgent ? `Sent to your Mac. ${esc(agent)} picks it up within a minute…` : `${esc(agent)} is working…`);
+      const wait = alog("tool", queueAgent ? `Sent to your Mac. ${esc(agent)} picks it up in a few seconds…` : `${esc(agent)} is working…`);
       try {
         if (queueAgent) {
           const ask = await ad.ask(agent, message, agentSession);
-          for (let i = 0; i < 360; i++) {
-            await new Promise((r) => setTimeout(r, 5000));
-            const a = (await ad.asks()).find((x) => x.id === ask.id);
-            if (!a) continue;
-            if (a.status === "working") wait.textContent = `${agent} is working on your Mac…`;
+          // Look every second while it works (every 5 after 2 minutes), and show the answer as it's written.
+          const t0 = Date.now(); let bot = null, shown = "", misses = 0;
+          for (;;) {
+            const age = Date.now() - t0;
+            if (age > 30 * 60_000) { wait.textContent = "No answer after 30 minutes. Check that your Mac is on, then ask again."; break; }
+            await new Promise((r) => setTimeout(r, age < 120_000 ? 1000 : 5000));
+            let a;
+            try { a = await ad.askStatus(ask.id); misses = 0; } catch (err) { if (++misses >= 30) throw err; continue; }
+            if (a.status === "working") {
+              wait.textContent = a.doing ? `${agent}: ${a.doing}…` : `${agent} is working on your Mac…`;
+              if ((a.reply || "") !== shown) {
+                const box = el("alog"), atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+                shown = a.reply || "";
+                if (!shown) { bot?.remove(); bot = null; }
+                else { if (!bot) { bot = alog("bot", ""); box.append(wait); } bot.innerHTML = md(shown); }
+                if (atEnd) box.scrollTop = 1e9;
+              }
+            }
             if (a.status === "done" || a.status === "error") {
+              bot?.remove();
               if (a.sessionId) { agentSession = a.sessionId; saveAgent(); }
               if (a.status === "error") alog("err", esc(a.reply || "The agent run failed.")); else alog("bot", md(a.reply || "(no reply)"));
               break;
@@ -1058,6 +1072,7 @@
       },
       async ask(agent, message, sessionId) { return (await call("POST", "ask", { agent, message, sessionId })).ask; },
       async asks() { const d = await call("GET"); lastAsks = d.asks || []; return lastAsks; },
+      async askStatus(id) { return (await call("GET", `ask-status&id=${encodeURIComponent(id)}`)).ask; },
     };
   }
 
