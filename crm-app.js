@@ -18,7 +18,8 @@
  *   crm.reload(); crm.openContact(id); crm.show(view); crm.data;
  *
  * Renders inside a shadow root so its styles and the host page's never touch.
- * Drafts only: nothing in here sends, posts or charges anything.
+ * Drafts only: nothing in here posts or charges anything. The one thing that goes out is a text Luke
+ * approves with "Approve and send" (op text-approve) or writes himself (op text-write): the Mac sends it, between 8am and 9pm.
  */
 (function () {
   const NAV = [
@@ -175,6 +176,7 @@
   .thread { padding: 18px 22px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; max-height: 75vh; }
   .bubble { border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; max-width: 720px; }
   .bubble.out { align-self: flex-end; }
+  .bubble.in { align-self: flex-start; background: var(--bg, #f6f7f9); }
   .bubble.sys { align-self: center; border: 0; color: var(--muted); font-size: 12px; padding: 0; text-align: center; }
   .bubble .h { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
   .bubble pre { margin: 6px 0 0; color: var(--ink); }
@@ -277,6 +279,21 @@
     <p class="note" style="grid-column:1/-1">Saved as a draft. You post it yourself.</p>
     <div class="acts"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="ok">Save draft</button></div>
   </form></dialog>
+  <dialog data-dlg="text"><form method="dialog">
+    <h2>Send this text?</h2>
+    <p class="note" data-slot="to" style="grid-column:1/-1"></p>
+    <label class="field full">Text<textarea name="body" rows="7" maxlength="480" required></textarea></label>
+    <p class="note" data-slot="warn" style="grid-column:1/-1;font-weight:600"></p>
+    <p class="note" style="grid-column:1/-1">Goes out from your business number within a couple of minutes, or at 8am if it's after 9pm.</p>
+    <div class="acts"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="ok">Approve and send</button></div>
+  </form></dialog>
+  <dialog data-dlg="write"><form method="dialog">
+    <h2>Write a text</h2>
+    <p class="note" data-slot="to" style="grid-column:1/-1"></p>
+    <label class="field full">Text<textarea name="body" rows="7" maxlength="450" required></textarea></label>
+    <p class="note" style="grid-column:1/-1">Goes out from your business number within a couple of minutes, or at 8am if it's after 9pm.</p>
+    <div class="acts"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="ok">Send</button></div>
+  </form></dialog>
   <dialog data-dlg="value"><form method="dialog">
     <h2>Card details</h2>
     <label class="field">Value before HST ($)<input name="value" type="number" min="0" step="1"></label>
@@ -296,6 +313,7 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const cad = (n, dp = 0) => "$" + Number(n || 0).toLocaleString("en-CA", { minimumFractionDigits: dp, maximumFractionDigits: dp });
   const norm = (e) => String(e || "").trim().toLowerCase();
+  const digits = (p) => String(p || "").replace(/\D/g, "").slice(-10);
   const day = (d) => { const x = new Date(d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`; };
   const today = () => day(new Date());
   const fdate = (iso, opts = { month: "short", day: "numeric" }) => iso ? new Date(String(iso).length === 10 ? iso + "T12:00" : iso).toLocaleDateString("en-CA", opts) : "";
@@ -329,7 +347,7 @@
     shadow.innerHTML = `<style>${CSS}</style><div class="${rootCls}">
       ${mode === "full"
         ? `<div class="frame"><aside class="side"><div class="brand"><b>Core Exteriors</b><span>CRM</span></div><nav class="nav" data-el="nav"></nav>
-            <div class="foot">Drafts only. Nothing here sends, posts or charges.<br><a href="/">Full agent chat →</a></div></aside>
+            <div class="foot">Drafts only. Nothing goes out without you.<br><a href="/">Full agent chat →</a></div></aside>
             <div class="main">${topbar}<main class="content" data-el="view"><p class="empty">Loading…</p></main></div></div>`
         : `<div class="main">${topbar}<div class="content"><nav class="nav" data-el="nav"></nav>
             <div data-el="view" class="stack"><p class="empty">Loading…</p></div></div></div>`}
@@ -354,8 +372,13 @@
     const contactById = (id) => D.contacts.find((c) => c.id === id);
     const oppsOf = (cid) => D.opps.filter((o) => o.contactId === cid).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
     const latestOpp = (cid) => oppsOf(cid)[0];
-    const contactByEmail = (e) => D.contacts.find((c) => norm(c.email) === norm(e));
-    const draftsOf = (c) => c.email ? D.drafts.filter((d) => norm(d.to) === norm(c.email)) : [];
+    const sameAs = (c, to) => (c.email && norm(to) === norm(c.email)) || (!String(to).includes("@") && digits(to).length === 10 && digits(c.phone) === digits(to));
+    const draftsOf = (c) => D.drafts.filter((d) => sameAs(c, d.to));
+    const nameFor = (to) => D.contacts.find((c) => sameAs(c, to))?.name || to;
+    // Texts written in the last week that Luke hasn't approved. A newer draft to the same person replaces the older one.
+    const textsToApprove = () => D.texting?.on ? D.drafts.filter((d) => d.text && ["waiting", "failed", "held"].includes(d.text.status) && Date.now() - Date.parse(d.createdAt) < 7 * 864e5
+      && !D.contacts.some((c) => sameAs(c, d.to) && (c.noText || c.dnd)) // opted out: nothing to approve
+      && !D.drafts.some((x) => x.text && digits(x.to) === digits(d.to) && x.createdAt > d.createdAt)) : [];
     const lastTouch = (c) => [...D.activity.filter((x) => x.contactId === c.id).map((x) => x.at), ...draftsOf(c).map((x) => x.createdAt), c.updatedAt].filter(Boolean).sort().pop();
     const salesFor = (c) => {
       const leads = (opts.salesLeads && opts.salesLeads()) || [];
@@ -414,7 +437,7 @@
       if (failed.length) parts.push(`${failed.length} change${failed.length === 1 ? "" : "s"} failed`);
       sy.className = `sync ${stale || failed.length ? "stale" : ""}`;
       sy.textContent = parts.join(" · ");
-      sy.title = [...failed.map((r) => `${r.op}: ${r.error}`), "Drafts only. Nothing here sends, posts or charges."].join("\n");
+      sy.title = [...failed.map((r) => `${r.op}: ${r.error}`), "Nothing goes out without you."].join("\n");
     }
     function render(force = true) {
       if (!D || !Array.isArray(D.contacts)) return;
@@ -459,7 +482,8 @@
         const tasks = D.tasks.filter((x) => !x.done && x.due <= t).sort((a, b) => a.due.localeCompare(b.due));
         const soon = D.opps.filter((o) => o.stage === "Booked" && o.booked?.when).sort((a, b) => a.booked.when.localeCompare(b.booked.when));
         const stale = open.filter((o) => o.daysInStage > 7 && !["Booked", "Invoiced"].includes(o.stage));
-        const waiting = D.drafts.filter((d) => !d.sent && !TEST_EMAILS.includes(norm(d.to)) && Date.now() - Date.parse(d.createdAt) < 3 * 864e5);
+        const texts = textsToApprove();
+        const waiting = D.drafts.filter((d) => !d.sent && !d.text && !TEST_EMAILS.includes(norm(d.to)) && Date.now() - Date.parse(d.createdAt) < 3 * 864e5);
         const late = unpaid.filter((o) => Date.now() - Date.parse(o.invoicedAt || o.stageAt) > 7 * 864e5);
         const feed = D.activity.filter((a) => a.contactId).slice().sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 12);
         return `
@@ -469,6 +493,8 @@
           ${tile(cad(r.wonValue), `won, last 30 days · ${r.won ?? 0}`)}
           ${tile(cad(paid30.reduce((s, o) => s + (o.invoice?.amount || o.value || 0), 0)), "collected, 30 days")}
         </div>
+        ${D.texting?.on && D.texting.error ? `<p class="note"><b>Texting isn't working:</b> ${esc(D.texting.error)}</p>` : ""}
+        ${texts.length ? `<section class="panel"><h2>Texts to approve <small>${texts.length}</small></h2><div class="rows">${texts.map(draftRow).join("")}</div></section>` : ""}
         <p class="note">Last 30 days: ${r.leads ?? 0} new leads · ${r.winRate ?? 0}% win rate${r.medianHoursToQuote == null ? "" : ` · ${r.medianHoursToQuote} h from lead to quote`}</p>
         <div class="grid2">
           <section class="panel"><h2>Pipeline value by stage <small>before HST</small></h2>
@@ -651,14 +677,25 @@
       const c = contactById(a.contactId);
       return `<div class="r ${c ? "clickable" : ""}" ${c ? `data-contact="${c.id}"` : ""}><span class="pill">${esc(a.kind)}</span><div class="grow"><div>${c ? `<b>${esc(c.name)}</b> · ` : ""}${esc(a.text)}</div><div class="s">${esc(ftime(a.at))} · ${esc(a.by)}</div></div></div>`;
     }
+    const writeBtn = (c) => D.texting?.on && c.phone && !c.dnd && !c.noText && !String(c.id).startsWith("pending-") ? `<button class="btn sm" data-write="${esc(c.id)}">Write a text</button>` : "";
+    const SIGN = "\n- Luke, Core Exteriors";
+    const TEXT_STATUS = { waiting: "not sent", approved: "approved, going out soon", sending: "sending", sent: "sent", delivered: "delivered", failed: "not delivered", held: "held back", cancelled: "not sent" };
+    function textRow(d) {
+      const t = d.text, live = D.texting?.on;
+      const open = ["waiting", "failed", "held", "cancelled"].includes(t.status);
+      const why = open ? t.error || t.problem || t.warning : "";
+      return `<div class="r"><span class="pill">text</span><div class="grow"><div class="t">${esc(nameFor(d.to))}</div><div class="s">${esc(d.to)} · ${esc(ftime(d.createdAt))} · ${live ? TEXT_STATUS[t.status] || esc(t.status) : "send it by hand"}</div><pre>${esc(t.body)}</pre>${why ? `<div class="s"><b>${esc(why)}</b></div>` : ""}</div>
+        ${live ? `<div class="acts">${open && (!t.problem || t.fixable) ? `<button class="btn sm primary" data-text="${esc(d.id)}">Review and send</button>` : t.status === "approved" ? `<button class="btn sm" data-untext="${esc(d.id)}">Don't send</button>` : ""}</div>` : ""}</div>`;
+    }
     function draftRow(d) {
+      if (d.text) return textRow(d);
       return `<div class="r"><span class="pill">${esc(d.kind)}</span><div class="grow"><div class="t">${esc(d.subject || "(no subject)")}</div><div class="s">to ${esc(d.to)} · ${esc(ftime(d.createdAt))} · ${d.inGmail ? "in Gmail Drafts" : "local draft"} · not sent</div><details><summary class="s">Show</summary><pre>${esc(d.body)}</pre></details></div></div>`;
     }
     function convoList() {
       const map = new Map();
       for (const c of D.contacts) map.set(c.id, { key: c.id, contact: c, name: c.name, email: c.email, drafts: draftsOf(c) });
       for (const d of D.drafts) {
-        if (TEST_EMAILS.includes(norm(d.to)) || !d.to || contactByEmail(d.to)) continue;
+        if (TEST_EMAILS.includes(norm(d.to)) || !d.to || D.contacts.some((c) => sameAs(c, d.to))) continue;
         const k = "e:" + norm(d.to);
         if (!map.has(k)) map.set(k, { key: k, contact: null, name: d.to, email: d.to, drafts: [] });
         map.get(k).drafts.push(d);
@@ -671,11 +708,12 @@
     }
     function thread(x) {
       const items = [
-        ...x.drafts.map((d) => ({ at: d.createdAt, html: `<div class="bubble out"><div class="h">Draft ${esc(d.kind)} · ${esc(ftime(d.createdAt))} · ${d.inGmail ? "in Gmail Drafts" : "local"} · <b>not sent</b>${d.attachment ? " · attached: " + esc(d.attachment) : ""}</div><b>${esc(d.subject)}</b><details><summary>Read</summary><pre>${esc(d.body)}</pre></details></div>` })),
-        ...(x.contact ? D.activity.filter((a) => a.contactId === x.contact.id).map((a) => ({ at: a.at, html: `<div class="bubble sys">${esc(ftime(a.at))} · ${esc(a.kind)}: ${esc(a.text)}</div>` })) : []),
+        // A text that went out shows as the message itself, from the timeline.
+        ...x.drafts.filter((d) => !["sent", "delivered"].includes(d.text?.status)).map((d) => ({ at: d.createdAt, html: `<div class="bubble out"><div class="h">Draft ${esc(d.kind)} · ${esc(ftime(d.createdAt))} · ${d.inGmail ? "in Gmail Drafts" : "local"} · <b>${esc(TEXT_STATUS[d.text?.status] || "not sent")}</b>${d.attachment ? " · attached: " + esc(d.attachment) : ""}</div><b>${esc(d.subject)}</b><details><summary>Read</summary><pre>${esc(d.body)}</pre></details></div>` })),
+        ...(x.contact ? D.activity.filter((a) => a.contactId === x.contact.id).map((a) => ({ at: a.at, html: ["text-in", "text-out"].includes(a.kind) ? `<div class="bubble ${a.kind === "text-in" ? "in" : "out"}"><div class="h">${a.kind === "text-in" ? "Their text" : "Text sent"} · ${esc(ftime(a.at))}</div><pre>${esc(a.text)}</pre></div>` : `<div class="bubble sys">${esc(ftime(a.at))} · ${esc(a.kind)}: ${esc(a.text)}</div>` })) : []),
       ].sort((a, b) => String(a.at).localeCompare(String(b.at)));
       const head = x.contact
-        ? `<div class="acts"><button class="btn sm" data-contact="${x.contact.id}">Open contact</button><button class="btn sm primary" data-ask-contact="${x.contact.id}" data-agent="sales">Draft a reply with sales</button></div>`
+        ? `<div class="acts"><button class="btn sm" data-contact="${x.contact.id}">Open contact</button><button class="btn sm primary" data-ask-contact="${x.contact.id}" data-agent="sales">Draft a reply with sales</button>${writeBtn(x.contact)}</div>`
         : `<div class="acts"><button class="btn sm primary" data-lead-from="${esc(x.email)}">Add as lead</button></div>`;
       return `<div><h2 style="margin:0;font-size:16px">${esc(x.name)}</h2><div class="muted" style="font-size:12px;margin-bottom:8px">${esc(x.email || "")}</div>${head}</div>
         <p class="note">Client emails stay in Gmail. This shows our drafts and everything the CRM logged.</p>${items.map((i) => i.html).join("")}`;
@@ -721,6 +759,7 @@
             <button class="btn sm primary" data-ask-contact="${id}" data-agent="sales">Ask sales</button>
             <button class="btn sm" data-ask-contact="${id}" data-agent="books">Ask books</button>
             <button class="btn sm" data-ask-contact="${id}" data-agent="crew">Ask crew</button>
+            ${writeBtn(c)}
             <button class="btn sm" data-act="add-task">+ Task</button>
             <button class="btn sm" data-act="dnd">${c.dnd ? "Allow contact again" : "Do not contact"}</button></div>
           ${c.dnd ? `<div class="st bad">Do not contact: campaigns and follow-ups skip this person.</div>` : ""}
@@ -857,6 +896,34 @@
       if (a.convo) { convoKey = a.convo; return render(); }
       if (a.cal) { const b = calMonth || new Date(new Date().getFullYear(), new Date().getMonth(), 1); calMonth = a.cal === "0" ? null : new Date(b.getFullYear(), b.getMonth() + Number(a.cal), 1); return render(); }
       if (a.paid) return moveCard(a.paid, "Paid");
+      if (a.text) {
+        const d = D.drafts.find((x) => x.id === a.text);
+        const v = await ask("text", (f) => {
+          f.querySelector('[data-slot="to"]').textContent = `To ${nameFor(d.to)}, ${d.to}`;
+          f.querySelector('[data-slot="warn"]').textContent = (d.text.fixable && d.text.problem) || d.text.warning || "";
+          f.body.value = d.text.body;
+        });
+        if (!v || !v.body.trim()) return;
+        if (/\[[^\]\n]*\]/.test(v.body)) { alert("Fill in the part in [brackets] first."); return; }
+        const out = await act("text-approve", { draft: d.id, body: v.body, anyway: Boolean(d.text.warning) });
+        if (out && !out.queued) toast(out.note || "Approved");
+        return;
+      }
+      if (a.write) {
+        const c = contactById(a.write);
+        const v = await ask("write", (f) => {
+          f.querySelector('[data-slot="to"]').textContent = `To ${c.name}, ${c.phone}`;
+          f.body.value = SIGN;
+          setTimeout(() => { f.body.focus(); f.body.setSelectionRange(0, 0); });
+        });
+        if (!v || !v.body.replace(SIGN.trim(), "").trim()) return;
+        if (/\[[^\]\n]*\]/.test(v.body)) { alert("Take out the part in [brackets] first."); return; }
+        // The id is made here, once per press, so the Mac can tell if it's handed the same text twice.
+        const out = await act("text-write", { contact: c.id, draft: `draft-${Date.now()}-${Math.random().toString(36).slice(2, 8) || "x"}`, body: v.body.trim() });
+        if (out && !out.queued) toast(out.note || "On its way");
+        return;
+      }
+      if (a.untext) { const out = await act("text-cancel", { draft: a.untext }); if (out && !out.queued) toast("It won't go out"); return; }
       if (a.post) { const out = await act("post-set", { post: a.post, status: a.status }); if (out && !out.queued) toast(`Post ${a.status}`); return; }
       if (a.act === "new-post") { const v = await ask("post", (f) => (f.when.value = today())); if (v) await act("post-add", { data: v }); return; }
       if (a.act === "save-note") { const text = el("noteBox").value.trim(); if (!text) return; const out = await act("note", { ref: openContact, text }); if (out && !out.queued) toast("Note saved"); return; }
@@ -964,6 +1031,8 @@
         if (p.op === "opp-set" && o) { if (b.data?.value != null) o.value = Number(b.data.value); if (b.data?.service) o.service = b.data.service; if (b.data?.booked) o.booked = { ...(o.booked || {}), ...b.data.booked }; o._pending = true; }
         if (p.op === "task-done") { const t = D.tasks.find((x) => x.id === b.task); if (t) { t.done = true; t.doneAt = p.at; } }
         if (p.op === "post-set") { const x = D.posts.find((y) => y.id === b.post); if (x) x.status = b.status; }
+        if (p.op === "text-approve" || p.op === "text-cancel") { const x = D.drafts.find((y) => y.id === b.draft); if (x?.text) { x.text.status = p.op === "text-approve" ? "approved" : "cancelled"; x.text.error = ""; if (b.body) x.text.body = b.body; } }
+        if (p.op === "text-write" && c && !D.drafts.some((x) => x.id === b.draft)) D.drafts.unshift({ id: b.draft, kind: "sms", to: c.phone, subject: "Text: from Luke", body: b.body, createdAt: p.at, sent: false, text: { status: "approved", error: "", body: b.body, problem: "", fixable: false, warning: "" } });
         if (p.op === "dnd" && c) c.dnd = Boolean(b.on);
         if (p.op === "tag" && c) { const rm = new Set(String(b.remove || "").split(",").map((s) => s.trim().toLowerCase())); c.tags = [...new Set([...(c.tags || []), ...String(b.add || "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean)])].filter((t) => !rm.has(t)); }
         if (p.op === "note" && c) D.activity.push({ id: p.id, at: p.at, contactId: c.id, kind: "note", text: `${b.text} (waiting for your Mac)`, by: "luke" });
