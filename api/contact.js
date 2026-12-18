@@ -177,6 +177,7 @@ module.exports = async (req, res) => {
             'windows-gutters': 'Windows & Gutters',
             'decks-fences': 'Decks & Fences',
             'lawn-seasonal': 'Lawn Care & Yard Cleanups',
+            'core-care': 'CORE Care plan (12-month)',
             'other': 'Other / Not sure'
         };
         const serviceList = (Array.isArray(service) ? service : String(service || '').split(','))
