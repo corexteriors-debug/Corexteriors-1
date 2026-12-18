@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Staff portals | Core Exteriors</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#002147">
+  <link rel="icon" type="image/png" href="https://pub-0c3adb3379354c6ca30653364ff800d8.r2.dev/logo-mark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #002147;
+      --navy-deep: #00152e;
+      --gold: #C9A84C;
+      --paper: #f7f5f1;
+      --ink: #0e1624;
+      --muted: #5b6575;
+      --line: rgba(0, 33, 71, 0.12);
+      --white: #fff;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: "Manrope", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(900px 480px at 100% -10%, rgba(201,168,76,0.16), transparent 55%),
+        linear-gradient(165deg, var(--navy-deep), var(--navy) 55%, #0a2f5c);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.25rem 2.5rem;
+      -webkit-font-smoothing: antialiased;
+    }
+    .shell { width: 100%; max-width: 920px; }
+    .brand {
+      display: flex; align-items: center; justify-content: center; gap: 0.7rem;
+      margin-bottom: 1.75rem;
+    }
+    .brand img { height: 30px; width: auto; }
+    .brand-mark {
+      font-family: "Montserrat", sans-serif;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--white);
+      font-size: 0.95rem;
+    }
+    .brand-mark span { color: var(--gold); }
+    .intro {
+      text-align: center;
+      color: rgba(255,255,255,0.78);
+      margin-bottom: 1.75rem;
+    }
+    .intro h1 {
+      font-family: "Montserrat", sans-serif;
+      font-size: clamp(1.55rem, 3vw, 2rem);
+      color: var(--white);
+      letter-spacing: -0.02em;
+      margin-bottom: 0.45rem;
+    }
+    .intro p { font-size: 0.95rem; max-width: 42ch; margin: 0 auto; line-height: 1.5; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+    @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      text-decoration: none;
+      color: inherit;
+      background: var(--white);
+      border: 1px solid transparent;
+      padding: 1.25rem 1.2rem 1.3rem;
+      min-height: 168px;
+      transition: transform 0.25s var(--ease), border-color 0.25s ease, box-shadow 0.25s ease;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.18);
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(201,168,76,0.7);
+      box-shadow: 0 18px 44px rgba(0,0,0,0.24);
+    }
+    .card:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 3px;
+    }
+    .eyebrow {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .card h2 {
+      font-family: "Montserrat", sans-serif;
+      font-size: 1.2rem;
+      color: var(--navy);
+      letter-spacing: -0.02em;
+    }
+    .card p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.5;
+      flex: 1;
+    }
+    .go {
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--navy);
+    }
+    .go span { color: var(--gold); }
+    .card.agentic {
+      background: linear-gradient(180deg, #fff, #f4efe3);
+      border-color: rgba(201,168,76,0.35);
+    }
+    .foot {
+      margin-top: 1.75rem;
+      text-align: center;
+      color: rgba(255,255,255,0.45);
+      font-size: 0.8rem;
+    }
+    .foot a { color: rgba(255,255,255,0.7); text-decoration: none; border-bottom: 1px solid rgba(201,168,76,0.5); }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="brand">
+      <img src="https://pub-0c3adb3379354c6ca30653364ff800d8.r2.dev/logo-mark.png" alt="" width="30" height="30">
+      <div class="brand-mark">CORE <span>EXTERIORS</span></div>
+    </div>
+    <div class="intro">
+      <h1>Choose a portal</h1>
+      <p>Manager, sales, and worker tools — plus the agentic operating-system build board.</p>
+    </div>
+    <div class="grid">
+      <a class="card" href="/admin">
+        <div class="eyebrow">Internal</div>
+        <h2>Manager</h2>
+        <p>Admin dashboard, CRM, sales leads, calendar, labour, and payroll.</p>
+        <div class="go">Open manager <span>→</span></div>
+      </a>
+      <a class="card" href="/sales">
+        <div class="eyebrow">Field sales</div>
+        <h2>Sales</h2>
+        <p>Rep estimator, measures, and quote workflow for on-site selling.</p>
+        <div class="go">Open sales <span>→</span></div>
+      </a>
+      <a class="card" href="/labour">
+        <div class="eyebrow">Crew</div>
+        <h2>Worker</h2>
+        <p>PIN clock-in, today’s jobs, week view, notes, and site tools.</p>
+        <div class="go">Open worker <span>→</span></div>
+      </a>
+      <a class="card agentic" href="/build">
+        <div class="eyebrow">Password protected</div>
+        <h2>Agentic progress</h2>
+        <p>Encrypted, password-gated board of the eight-agent fleet — live, built, in progress, and next.</p>
+        <div class="go">Sign in to progress <span>→</span></div>
+      </a>
+    </div>
+    <div class="foot">
+      <a href="/">Back to corexteriors.ca</a>
+    </div>
+  </div>
+</body>
+</html>

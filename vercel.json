@@ -93,6 +93,15 @@
                     "value": "public, max-age=0, must-revalidate"
                 }
             ]
+        },
+        {
+            "source": "/api/auth",
+            "headers": [
+                {
+                    "key": "Cache-Control",
+                    "value": "no-store"
+                }
+            ]
         }
     ],
     "crons": [
@@ -116,6 +125,11 @@
         }
     ],
     "redirects": [
+        {
+            "source": "/build-status.json",
+            "destination": "/portals",
+            "permanent": false
+        },
         {
             "source": "/:path(.*)",
             "has": [
