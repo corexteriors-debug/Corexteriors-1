@@ -1,5 +1,6 @@
 const { kv } = require('@vercel/kv');
 const nodemailer = require('nodemailer');
+const { ratingHtml } = require('./_rating');
 
 module.exports = async (req, res) => {
     // CORS
@@ -82,6 +83,7 @@ module.exports = async (req, res) => {
                                 </ul>
                                 <p style="color:#555;line-height:1.6">Looking forward to hearing from you!</p>
                                 <p style="color:#1a2a4a;font-weight:600;margin-bottom:0">— The Core Exteriors Team</p>
+                                ${ratingHtml({ leadId: lead.id, estimateNumber: lead.estimateNumber })}
                             </div>
                             <p style="text-align:center;color:#aaa;font-size:12px;margin-top:20px">Core Exteriors · London, Ontario</p>
                         </div>
