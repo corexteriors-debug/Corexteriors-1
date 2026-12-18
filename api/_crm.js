@@ -19,7 +19,7 @@
 // Auth: the admin dashboard token, or the Mac worker secret (MEASURE_WORKER_SECRET).
 const { isWorker } = require('./_measure');
 
-const OPS = ['move', 'lead', 'contact-upsert', 'opp-set', 'note', 'task-add', 'task-done', 'post-add', 'post-set', 'tag', 'dnd', 'text-approve', 'text-write', 'text-cancel'];
+const OPS = ['move', 'lead', 'contact-upsert', 'opp-set', 'note', 'task-add', 'task-done', 'post-add', 'post-set', 'tag', 'dnd', 'contact-private', 'offer-add', 'offer-set', 'text-approve', 'text-write', 'text-cancel'];
 const AGENTS = ['chief', 'sales', 'books', 'office', 'crew', 'studio', 'presence', 'research'];
 const MAX_SNAPSHOT = 900_000;
 const MAX_ASKS = 40;
