@@ -1,6 +1,8 @@
 const { kv } = require('@vercel/kv');
 const { runFbLeadsSync } = require('./_syncFbLeads');
 const { handleCrm } = require('./_crm');
+const { handlePartner } = require('./_partners');
+const { isWorker } = require('./_measure');
 
 const CALL_STATUSES = ['New', 'Called', 'No Answer', 'Interested', 'Not Interested', 'Booked'];
 
@@ -159,6 +161,16 @@ module.exports = async function handler(req, res) {
         } catch (err) {
             console.error('crm error:', err);
             return res.status(500).json({ error: 'CRM error' });
+        }
+    }
+
+    // Partner portal (corexteriors.ca/partner): code + PIN sign-in, and the Mac's sync. Does its own auth.
+    if (req.query?.kind === 'partner') {
+        try {
+            return await handlePartner(req, res, { kv, isWorker });
+        } catch (err) {
+            console.error('partner error:', err);
+            return res.status(500).json({ error: 'Partner portal error' });
         }
     }
 

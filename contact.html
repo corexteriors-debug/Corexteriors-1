@@ -244,6 +244,11 @@
                             placeholder="Tell us about your project, timeline, and any specific requirements..."></textarea>
                     </div>
 
+                    <div class="form-group">
+                        <label for="ref">Referral code <span style="font-weight:400;opacity:.7">(optional)</span></label>
+                        <input type="text" id="ref" name="ref" placeholder="If someone sent you our way" maxlength="20" autocomplete="off" autocapitalize="characters">
+                    </div>
+
                     <button type="submit" class="form-submit-large">Request Free Quote</button>
 
                     <p class="form-note">
@@ -382,7 +387,7 @@
     </footer>
 
     <script src="crm-service.js"></script>
-    <script src="script.js?v=5"></script>
+    <script src="script.js?v=6"></script>
 
     <script>
         // Contact Form Submission
@@ -405,6 +410,7 @@
                     address: formData.get('address'),
                     service: formData.getAll('service'),
                     message: formData.get('message'),
+                    ref: window.ceCleanRef(formData.get('ref')) || window.ceRefCode(),
                     source: 'contact.html'
                 };
 

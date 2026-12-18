@@ -1,5 +1,31 @@
 // Core Exteriors - Interactive JavaScript
+
+// Referral code: a partner's link (corexteriors.ca/?ref=CODE) is remembered on this device for
+// 90 days and sent with the quote form, so the partner who sent them gets the credit.
+(function rememberRef() {
+    try {
+        const raw = new URLSearchParams(window.location.search).get('ref');
+        const code = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (/^[A-Z0-9]{4,12}$/.test(code)) localStorage.setItem('ce_ref', JSON.stringify({ code, at: Date.now() }));
+    } catch (e) { /* storage blocked: the code field still works */ }
+})();
+window.ceRefCode = function ceRefCode() {
+    try {
+        const saved = JSON.parse(localStorage.getItem('ce_ref') || 'null');
+        if (saved && saved.code && Date.now() - Number(saved.at) < 90 * 864e5) return saved.code;
+    } catch (e) { /* ignore */ }
+    return '';
+};
+window.ceCleanRef = function ceCleanRef(value) {
+    const code = String(value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    return /^[A-Z0-9]{4,12}$/.test(code) ? code : '';
+};
 document.addEventListener('DOMContentLoaded', () => {
+    // Fill any "Referral code" field from a saved ?ref link.
+    document.querySelectorAll('input[name="ref"]').forEach((input) => {
+        if (!input.value) input.value = window.ceRefCode();
+    });
+
     // Mobile Menu Toggle
     const mobileMenuToggle = document.getElementById('mobileMenuToggle');
     const navLinks = document.getElementById('navLinks');
@@ -285,6 +311,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 service: formData.getAll('service'),
                 message: [formData.get('propertyType') ? 'Property type: ' + formData.get('propertyType') + '.' : '', formData.get('message') || ''].filter(Boolean).join(' '),
                 company: formData.get('company'),
+                ref: window.ceCleanRef(formData.get('ref')) || window.ceRefCode(),
                 source: window.location.pathname.split('/').pop() || 'index.html'
             };
 
@@ -304,6 +331,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         service: leadData.service,
                         message: leadData.message || '',
                         company: leadData.company || '',
+                        ref: leadData.ref || '',
                         source: leadData.source
                     })
                 });

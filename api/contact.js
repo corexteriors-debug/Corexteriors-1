@@ -1,7 +1,9 @@
 const nodemailer = require('nodemailer');
 const { kv } = require('@vercel/kv');
+// A partner's referral code (?ref=CODE link or the form's code field).
+const { cleanRefCode } = require('./_partners');
 
-async function saveLeadToCrm({ name, email, phone, address, serviceLabel, message, company, source }) {
+async function saveLeadToCrm({ name, email, phone, address, serviceLabel, message, company, source, refCode }) {
     // Website submissions are raw, unqualified inquiries — they land in the
     // Sales Leads tab (quick-leads) for a rep to call and qualify, same storage
     // Facebook Ads leads use, not directly in the Sales tab's estimate/job records.
@@ -15,6 +17,7 @@ async function saveLeadToCrm({ name, email, phone, address, serviceLabel, messag
         estimateNumber: '',
         source: company ? 'Website (Commercial)' : 'Website (Residential)',
         campaign: '',
+        refCode: refCode || '',
         adName: source || '', // which page/form this came from (e.g. 'contact.html')
         callStatus: 'New',
         company: company || '',
@@ -149,6 +152,7 @@ module.exports = async (req, res) => {
 
     try {
         const { name, email, phone, address, service, message, company, source } = req.body;
+        const refCode = cleanRefCode(req.body.ref);
 
         if (!name || !email || !phone) {
             return res.status(400).json({ error: 'Name, email, and phone are required' });
@@ -186,7 +190,7 @@ module.exports = async (req, res) => {
 
         // Save to CRM first so the inquiry isn't lost even if email fails
         try {
-            await saveLeadToCrm({ name, email, phone, address, serviceLabel, message, company, source });
+            await saveLeadToCrm({ name, email, phone, address, serviceLabel, message, company, source, refCode });
         } catch (crmError) {
             console.error('Failed to save lead to CRM:', crmError);
         }
@@ -223,6 +227,7 @@ module.exports = async (req, res) => {
       <tr><td style="padding:8px 0;color:#888"><strong>Phone</strong></td><td style="padding:8px 0"><a href="tel:${phone}">${phone}</a></td></tr>
       <tr><td style="padding:8px 0;color:#888"><strong>Address</strong></td><td style="padding:8px 0">${address || 'Not provided'}</td></tr>
       <tr><td style="padding:8px 0;color:#888"><strong>Service</strong></td><td style="padding:8px 0">${serviceLabel}</td></tr>
+      ${refCode ? `<tr><td style="padding:8px 0;color:#888"><strong>Referral code</strong></td><td style="padding:8px 0">${refCode}</td></tr>` : ''}
       ${message ? `<tr><td style="padding:8px 0;color:#888;vertical-align:top"><strong>Message</strong></td><td style="padding:8px 0">${message.replace(/\n/g, '<br>')}</td></tr>` : ''}
     </table>
   </div>

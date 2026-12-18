@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Partner Portal · Core Exteriors</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{--navy:#002147;--gold:#C9A84C;--bg:#f6f7f9;--card:#fff;--ink:#1a1f2b;--muted:#5d6675;--line:#e3e6ec;--codebg:#f1ead6;--err:#a3261b}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1420;--card:#141d2c;--ink:#e8ecf3;--muted:#9aa5b8;--line:#25324a;--codebg:#1f2a3d;--err:#ff8a7a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--navy);color:#fff;padding:20px 16px;border-bottom:3px solid var(--gold)}
+header .wrap,main{max-width:880px;margin:0 auto}
+header h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:#cfd8e6}
+main{padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px;overflow-x:auto}
+form.card{max-width:380px;margin:24px auto}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:var(--card);color:var(--ink);text-transform:uppercase;letter-spacing:1px}
+button{margin-top:14px;width:100%;padding:11px;border:0;border-radius:8px;background:var(--navy);color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer}
+button:disabled{opacity:.6}
+.err{color:var(--err);font-size:14px;min-height:20px;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}.stat b{display:block;font-size:22px}.stat span{color:var(--muted);font-size:13px}
+.code{font:600 22px/1 ui-monospace,Menlo,monospace;letter-spacing:2px;color:var(--navy);background:var(--codebg);padding:6px 10px;border-radius:6px;display:inline-block}
+@media (prefers-color-scheme:dark){.code{color:var(--gold)}}
+.link{font:13px ui-monospace,Menlo,monospace;word-break:break-all;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-weight:600}.num{text-align:right}.empty{color:var(--muted);text-align:center;white-space:normal}
+.pill{padding:2px 8px;border-radius:99px;font-size:12px;background:var(--line)}
+.s-booked,.s-job-done{background:#dbe8ff;color:#123}.s-paid{background:#e6f4d9;color:#1d3b0c}.s-closed{opacity:.6}
+.muted{color:var(--muted);font-size:13px}
+.out{background:none;color:var(--navy);border:1px solid var(--line);width:auto;padding:6px 12px;margin:0;font-size:13px}
+@media (prefers-color-scheme:dark){.out{color:var(--ink)}}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:16px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Core Exteriors partner portal</h1><p id="who">Sign in with your referral code and PIN</p></div></header>
+<main>
+  <form id="login" class="card" autocomplete="off">
+    <label for="code">Referral code</label>
+    <input id="code" name="code" maxlength="20" required autocapitalize="characters" spellcheck="false">
+    <label for="pin">PIN</label>
+    <input id="pin" name="pin" type="password" maxlength="40" required autocapitalize="characters" spellcheck="false">
+    <button type="submit">Sign in</button>
+    <div class="err" id="err" role="alert"></div>
+    <p class="muted">Your PIN comes from Luke. Lost it? Ask him for a new one.</p>
+  </form>
+
+  <section id="portal" hidden>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+        <div><div class="muted">Your referral code</div><div class="code" id="myCode"></div></div>
+        <button class="out" id="signout" type="button">Sign out</button>
+      </div>
+      <p style="margin:10px 0 4px">Ask the people you send our way to use your link, or to type <b id="myCode2"></b> in the quote form, so we know it came from you.<span id="reward"></span></p>
+      <div class="link" id="myLink"></div>
+    </div>
+    <div class="grid" id="stats"></div>
+    <div class="card"><table><thead id="thead"></thead><tbody id="rows"></tbody></table></div>
+    <p class="muted" id="synced"></p>
+  </section>
+</main>
+<footer>Core Exteriors Ltd. · London, Ontario · Thank you for sending people our way.</footer>
+<script>
+(function () {
+  var API = '/api/quick-leads?kind=partner&action=login';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var dollars = function (n) { return '$' + Number(n || 0).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+
+  try { var pre = new URLSearchParams(location.search).get('code'); if (pre) $('code').value = pre.toUpperCase().replace(/[^A-Z0-9]/g, ''); } catch (e) {}
+
+  function show(p) {
+    var hasReward = p.terms && p.terms !== 'No reward set';
+    $('login').hidden = true;
+    $('portal').hidden = false;
+    $('who').textContent = p.name + (p.company ? ' · ' + p.company : '');
+    $('myCode').textContent = p.code;
+    $('myCode2').textContent = p.code;
+    $('myLink').textContent = location.origin + '/?ref=' + p.code;
+    $('reward').textContent = hasReward ? ' Reward: ' + p.terms + '.' : '';
+    var t = p.totals || {};
+    var stats = [[t.referred, 'Referred'], [t.booked, 'Booked'], [t.paid, 'Finished and paid']];
+    if (hasReward) stats.push([dollars(t.earned), 'Earned'], [dollars(t.owing), 'To be paid']);
+    $('stats').innerHTML = stats.map(function (s) { return '<div class="stat"><b>' + esc(s[0] || 0) + '</b><span>' + esc(s[1]) + '</span></div>'; }).join('');
+    $('thead').innerHTML = '<tr><th>Client</th><th>City</th><th>Service</th><th>Status</th><th>Referred</th>' + (hasReward ? '<th class="num">Reward</th>' : '') + '</tr>';
+    var rows = p.referrals || [];
+    $('rows').innerHTML = rows.length ? rows.map(function (r) {
+      var cls = 's-' + String(r.status || '').replace(/\s+/g, '-').toLowerCase();
+      return '<tr><td>' + esc(r.who) + '</td><td>' + esc(r.city) + '</td><td>' + esc(r.service) + '</td><td><span class="pill ' + esc(cls) + '">' + esc(r.status) + '</span></td><td>' + esc(r.referredAt) + '</td>' + (hasReward ? '<td class="num">' + (r.reward ? dollars(r.reward) : '—') + '</td>' : '') + '</tr>';
+    }).join('') : '<tr><td colspan="' + (hasReward ? 6 : 5) + '" class="empty">No referrals yet. When someone uses code ' + esc(p.code) + ', they show up here.</td></tr>';
+    $('synced').textContent = p.syncedAt ? 'Updated ' + new Date(p.syncedAt).toLocaleString('en-CA', { timeZone: 'America/Toronto' }) + '.' : '';
+  }
+
+  $('login').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var btn = this.querySelector('button');
+    btn.disabled = true;
+    $('err').textContent = '';
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: $('code').value, pin: $('pin').value }) })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (x) {
+        if (!x.ok || !x.d.partner) throw new Error(x.d.error || 'Could not sign in.');
+        $('pin').value = '';
+        show(x.d.partner);
+      })
+      .catch(function (err) { $('err').textContent = err.message || 'Could not sign in.'; })
+      .then(function () { btn.disabled = false; });
+  });
+
+  $('signout').addEventListener('click', function () { location.reload(); });
+})();
+</script>
+</body>
+</html>

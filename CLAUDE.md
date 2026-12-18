@@ -99,6 +99,8 @@ src/
 - Stripe payments + webhook handler in `api/payment.js` + `api/stripe-webhook.js`
 - Branded pay links: `corexteriors.ca/pay/<code>` (`pay.html`, rewrite in `vercel.json`) backed by KV `paylink:<code>` (`api/_paylink.js`). Links never expire; each "Pay by card" click opens a fresh Checkout session and the webhook marks the link paid. Routes live in `api/payment.js` (`?action=link|checkout|void`) because the Hobby plan caps us at 12 functions.
 - Google Calendar auto-updates when admin reschedules a job (`api/calendar.js`)
+- Referral codes: `script.js` remembers `?ref=CODE` for 90 days (`localStorage` `ce_ref`) and the quote forms (index, contact, commercial) send it as `ref`; `api/contact.js` saves it on the lead (`refCode`) and adds a "Referral code" row to the New Quote Request email, which the agents' sales turn passes to `crm.mjs lead` to credit the partner.
+- Partner portal: `partner.html` (`/partner`) signs a partner in with code + PIN through `api/quick-leads.js?kind=partner` (`api/_partners.js`). Off unless `PARTNER_PORTAL=1`. The Mac pushes partner-safe statements and a scrypt hash of each PIN (`partners.mjs hosted --push`); 8 wrong PINs lock a code for an hour. Tests: `node --test test/partner.test.js`; local preview: `PARTNER_PORTAL=1 MEASURE_WORKER_SECRET=… node test/partner-server.js`.
 
 ## Git / GitHub
 - Repo: `https://github.com/oblokulov/Corexteriors`
