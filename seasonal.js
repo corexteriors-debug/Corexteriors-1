@@ -1,144 +1,89 @@
-// Light seasonal touches on the public pages: snow in winter, leaves in fall, and red maple leaves
-// around Canada Day. Nothing the rest of the year. Drawn on one see-through layer that never blocks a click.
-// Stays off for people who ask their device for less motion, pauses while someone fills in a form,
+// Light seasonal touches on the public pages: snow in winter, leaves in fall, and red maple leaves around Canada Day.
+// Nothing the rest of the year.
+// Speed comes first: nothing here runs until the page has fully loaded, and then the browser's graphics chip moves the
+// pieces by itself (CSS transform animations only). There is no drawing loop and no scroll handler. Keep it that way: the
+// first version drew on a canvas every frame and froze the commercial page for seconds while it loaded (2026-12-19).
+// Stays off for people who ask their device for less motion, stops past the first screen and while someone fills in a form,
 // and has an off switch at the bottom of the page.
 // See any season at any time: add ?season=winter, fall or canada to the address.
 (function () {
     var OFF_KEY = 'coreSeasonalOff';
 
-    // London's date, whatever clock the visitor's device is on. Each season starts on its month-day (as a number).
+    // London's date, whatever clock the visitor's device is on (standard time all year: close enough, and instant)
     function seasonFor(date) {
-        var p = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(date);
-        function get(type) { return Number(p.find(function (x) { return x.type === type; }).value); }
-        var md = get('month') * 100 + get('day');
+        var d = new Date(date.getTime() - 5 * 3600e3), md = (d.getUTCMonth() + 1) * 100 + d.getUTCDate();
         if (md >= 628 && md <= 702) return 'canada';
         if (md >= 1201 || md < 320) return 'winter';
         return md >= 922 ? 'fall' : null;
     }
     if (typeof module !== 'undefined' && module.exports) { module.exports = { seasonFor: seasonFor }; return; }
 
-    // count: pieces on a 1440-wide screen. size and speed are ranges (px, px per second).
+    // Small pictures, with a soft grey edge so white snow still shows on the white parts of the page
+    function svg(body) { return 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 -60 120 120">' + body + '</svg>') + '")'; }
+    function flake() {
+        var d = '';
+        for (var i = 0; i < 6; i++) d += '<path transform="rotate(' + i * 60 + ')" d="M0 0V-48M-14-43L0-29L14-43"/>';
+        return svg('<g fill="none" stroke-linecap="round"><g stroke="#212529" stroke-opacity=".28" stroke-width="15">' + d + '</g><g stroke="#fff" stroke-width="8">' + d + '</g></g>');
+    }
+    function dot() { return svg('<circle r="27" fill="#fff" stroke="#212529" stroke-opacity=".28" stroke-width="5"/>'); }
+    function leaf(colour) {
+        return svg('<path fill="' + colour + '" d="M0-48L9-30L19-35L15-10L28-23L32-15L46-17L40-3L47 3L23 21L26 29L3 25L2 48L-2 48L-3 25L-26 29L-23 21L-47 3L-40-3L-46-17L-32-15L-28-23L-15-10L-19-35L-9-30Z"/>');
+    }
+    // count: pieces on a wide screen. size in px, fall in seconds from top to bottom.
     var SEASONS = {
-        winter: { name: 'snow', count: 60, size: [5, 17], speed: [28, 62], sway: 18, spin: .5, draw: snowflake, looks: ['star', 'star', 'dot'] },
-        fall: { name: 'leaves', count: 24, size: [18, 30], speed: [32, 58], sway: 42, spin: .9, flip: true, draw: maple, looks: ['#C9A84C', '#B5562B', '#8C3B22', '#D98A2B'] },
-        canada: { name: 'maple leaves', count: 24, size: [18, 30], speed: [32, 58], sway: 42, spin: .9, flip: true, draw: maple, looks: ['#D52B1E'] }
+        winter: { name: 'snow', count: 28, size: [7, 21], fall: [14, 30], sway: 22, turn: 120, looks: function () { return [flake(), flake(), dot()]; } },
+        fall: { name: 'leaves', count: 16, size: [20, 34], fall: [14, 25], sway: 46, turn: 200, flip: 50, looks: function () { return ['#C9A84C', '#B5562B', '#8C3B22', '#D98A2B'].map(leaf); } },
+        canada: { name: 'maple leaves', count: 16, size: [20, 34], fall: [14, 25], sway: 46, turn: 200, flip: 50, looks: function () { return [leaf('#D52B1E')]; } }
     };
-
-    // Each shape is drawn once, around 0,0 and about 1 unit wide, then reused as a picture.
-    function snowflake(c, look) {
-        c.fillStyle = c.strokeStyle = '#fff';
-        if (look === 'dot') { c.beginPath(); c.arc(0, 0, .26, 0, 7); c.fill(); return; }
-        c.lineWidth = .075; c.lineCap = 'round';
-        for (var i = 0; i < 6; i++) {
-            c.rotate(Math.PI / 3);
-            c.beginPath();
-            c.moveTo(0, 0); c.lineTo(0, -.46);
-            c.moveTo(-.13, -.41); c.lineTo(0, -.28); c.lineTo(.13, -.41);
-            c.stroke();
-        }
-    }
-    function maple(c, look) {
-        var half = [[0, -.48], [.09, -.3], [.19, -.35], [.15, -.1], [.28, -.23], [.32, -.15], [.46, -.17], [.4, -.03], [.47, .03], [.23, .21], [.26, .29], [.03, .25]];
-        c.fillStyle = look;
-        c.beginPath();
-        half.forEach(function (p) { c.lineTo(p[0], p[1]); });
-        c.lineTo(.02, .48); c.lineTo(-.02, .48);
-        half.slice().reverse().forEach(function (p) { c.lineTo(-p[0], p[1]); });
-        c.closePath(); c.fill();
-    }
-
-    var asked = new URLSearchParams(location.search).get('season');
-    var season = SEASONS.hasOwnProperty(asked) ? SEASONS[asked] : SEASONS[seasonFor(new Date())];
-    if (!season) return;
-    var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
-    var canvas, ctx, pictures, pieces = [], width, height, frame = 0, last = 0, shown = 0;
+    var season, layer, calm;
 
     function isOff() { try { return localStorage.getItem(OFF_KEY) === '1'; } catch (e) { return false; } }
-    function between(r) { return r[0] + Math.random() * (r[1] - r[0]); }
 
-    function makePicture(look) {
-        var pic = document.createElement('canvas'), c = pic.getContext('2d');
-        pic.width = pic.height = 128;
-        c.translate(64, 64); c.scale(92, 92);
-        // a soft grey edge, so white snow still shows on the white parts of the page
-        c.shadowColor = 'rgba(33,37,41,.5)'; c.shadowBlur = 9;
-        season.draw(c, look);
-        return pic;
-    }
-    function makePiece(anywhere) {
-        var depth = Math.random(), size = season.size[0] + depth * (season.size[1] - season.size[0]);
-        return {
-            x: Math.random() * width, y: anywhere ? Math.random() * height : -size, size: size,
-            speed: between(season.speed) * (.7 + depth * .6), drift: (Math.random() - .5) * 14,
-            swing: Math.random() * 7, swingSpeed: .4 + Math.random() * .6,
-            turn: Math.random() * 7, spin: (Math.random() - .5) * 2 * season.spin,
-            alpha: .5 + depth * .45, pic: pictures[Math.floor(Math.random() * pictures.length)]
-        };
-    }
-    function fit() {
-        var ratio = Math.min(window.devicePixelRatio || 1, 2), w = canvas.clientWidth, h = canvas.clientHeight;
-        pieces.forEach(function (p) { p.x *= w / width; p.y *= h / height; });   // keep them spread out when the window changes size
-        width = w; height = h;
-        canvas.width = width * ratio; canvas.height = height * ratio;
-        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-        ctx.imageSmoothingQuality = 'high';
-        var want = Math.round(season.count * Math.max(.35, Math.min(1.2, width / 1440)));
-        while (pieces.length < want) pieces.push(makePiece(true));
-        pieces.length = want;
-    }
-    function filling() {
-        var a = document.activeElement;
-        return !!a && (/^(TEXTAREA|SELECT)$/.test(a.tagName) || (a.tagName === 'INPUT' && !/^(button|submit)$/.test(a.type)));
-    }
-    function draw(now) {
-        frame = requestAnimationFrame(draw);
-        var dt = Math.min((now - last) / 1000, .05), t = now / 1000;
-        last = now;
-        if (canvas.clientWidth !== width || canvas.clientHeight !== height) fit();
-        if (!width || !height) return;
-        // full strength over the top photo, lighter once people are reading, gone while they fill in a form
-        var want = filling() ? 0 : 1 - .5 * Math.min(1, window.pageYOffset / height);
-        shown += (want - shown) * Math.min(1, dt * 3);
-        ctx.clearRect(0, 0, width, height);
-        if (shown < .01) return;
-        for (var i = 0; i < pieces.length; i++) {
-            var p = pieces[i];
-            p.y += p.speed * dt; p.x += p.drift * dt; p.turn += p.spin * dt;
-            if (p.y > height + p.size) p = pieces[i] = makePiece(false);
-            if (p.x > width + 60) p.x = -60; else if (p.x < -60) p.x = width + 60;
-            var swing = Math.sin(t * p.swingSpeed + p.swing), box = p.size * 128 / 92;
-            ctx.save();
-            ctx.globalAlpha = p.alpha * shown;
-            ctx.translate(p.x + swing * season.sway, p.y);
-            ctx.rotate(p.turn);
-            if (season.flip) ctx.scale(1, .45 + .55 * Math.abs(Math.cos(t * p.swingSpeed + p.swing)));
-            ctx.drawImage(p.pic, -box / 2, -box / 2, box, box);
-            ctx.restore();
+    function build() {
+        var css = document.createElement('style'), looks = season.looks(), html = '', flip = season.flip || 0;
+        // under the menu bar, the phone Call bar, the cookie notice and the pop-up
+        css.textContent = '#seasonal{position:absolute;top:0;left:0;right:0;height:100vh;z-index:900;overflow:hidden;pointer-events:none;contain:strict;animation:seasonal-in 1.5s}' +
+            '#seasonal b,#seasonal i{position:absolute;display:block}#seasonal b{top:-40px;animation:seasonal-fall linear infinite}' +
+            '#seasonal i{inset:0;background:center/contain no-repeat;animation:seasonal-sway ease-in-out infinite alternate}' +
+            '#seasonal.quiet,#seasonal.past{display:none}' +
+            '@keyframes seasonal-in{from{opacity:0}}' +
+            '@keyframes seasonal-fall{to{transform:translate3d(0,calc(100vh + 80px),0)}}' +
+            '@keyframes seasonal-sway{from{transform:translate3d(-' + season.sway + 'px,0,0) rotate(-' + season.turn / 2 + 'deg) rotateX(' + flip + 'deg)}to{transform:translate3d(' + season.sway + 'px,0,0) rotate(' + season.turn / 2 + 'deg) rotateX(-' + flip + 'deg)}}';
+        document.head.appendChild(css);
+        var count = Math.round(season.count * Math.max(.4, Math.min(1, window.innerWidth / 1440)));
+        for (var n = 0; n < count; n++) {
+            var depth = Math.random(), size = Math.round(season.size[0] + depth * (season.size[1] - season.size[0]));
+            var fall = season.fall[1] - (depth * .7 + Math.random() * .3) * (season.fall[1] - season.fall[0]), sway = 3 + Math.random() * 4;
+            html += '<b style="left:' + ((n + Math.random()) / count * 100).toFixed(1) + '%;width:' + size + 'px;height:' + size + 'px;opacity:' + (.5 + depth * .45).toFixed(2) +
+                ';animation-duration:' + fall.toFixed(1) + 's;animation-delay:-' + (Math.random() * fall).toFixed(1) + 's"><i style="background-image:' + looks[n % looks.length].replace(/"/g, '&quot;') +
+                ';animation-duration:' + sway.toFixed(1) + 's;animation-delay:-' + (Math.random() * sway).toFixed(1) + 's"></i></b>';
         }
-    }
-    function start() {
-        if (frame) return;
-        if (!canvas) {
-            canvas = document.createElement('canvas');
-            canvas.id = 'seasonal';
-            canvas.setAttribute('aria-hidden', 'true');
-            // under the menu bar, the phone Call bar, the cookie notice and the pop-up
-            canvas.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;z-index:900;pointer-events:none';
-            ctx = canvas.getContext('2d');
-            pictures = season.looks.map(makePicture);
-            document.body.appendChild(canvas);
+        layer = document.createElement('div');
+        layer.id = 'seasonal';
+        layer.setAttribute('aria-hidden', 'true');
+        layer.innerHTML = html;
+        document.body.appendChild(layer);
+
+        // it lives on the first screen: it scrolls away with it and stops completely, so the rest of the page costs nothing.
+        // It also stops while someone fills in a form.
+        var top = document.createElement('div');
+        top.style.cssText = 'position:absolute;top:0;left:0;width:1px;height:100vh;pointer-events:none;visibility:hidden';
+        document.body.appendChild(top);
+        if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { layer.classList.toggle('past', !es[es.length - 1].isIntersecting); }).observe(top);
+        function quiet() {
+            var a = document.activeElement;
+            layer.classList.toggle('quiet', !!a && (/^(TEXTAREA|SELECT)$/.test(a.tagName) || (a.tagName === 'INPUT' && !/^(button|submit)$/.test(a.type))));
         }
-        canvas.style.display = '';
-        width = height = 0; pieces = [];   // the first frame measures the window
-        last = performance.now(); shown = 0;
-        frame = requestAnimationFrame(draw);
-    }
-    function stop() {
-        cancelAnimationFrame(frame); frame = 0;
-        if (canvas) canvas.style.display = 'none';
+        document.addEventListener('focusin', quiet);
+        document.addEventListener('focusout', function () { setTimeout(quiet, 0); });
+        quiet();
     }
 
     function init() {
+        var asked = new URLSearchParams(location.search).get('season');
+        season = SEASONS.hasOwnProperty(asked) ? SEASONS[asked] : SEASONS[seasonFor(new Date())];
+        if (!season) return;
+        calm = window.matchMedia('(prefers-reduced-motion: reduce)');
         var foot = document.querySelector('.footer-bottom'), button;
         function update() {
             var off = isOff();
@@ -146,7 +91,8 @@
                 button.hidden = calm.matches;
                 button.textContent = 'Turn ' + (off ? 'on' : 'off') + ' the ' + season.name;
             }
-            if (off || calm.matches) stop(); else start();
+            if (!off && !calm.matches) { if (!layer) build(); layer.style.display = ''; }
+            else if (layer) layer.style.display = 'none';
         }
         if (foot) {
             button = document.createElement('button');
@@ -162,5 +108,6 @@
         if (calm.addEventListener) calm.addEventListener('change', update);
         update();
     }
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+    function whenIdle() { if (window.requestIdleCallback) requestIdleCallback(init, { timeout: 3000 }); else setTimeout(init, 300); }
+    if (document.readyState === 'complete') whenIdle(); else window.addEventListener('load', whenIdle);
 })();

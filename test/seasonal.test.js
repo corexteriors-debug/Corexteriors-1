@@ -14,3 +14,9 @@ test('on the public pages only, never on payment, plan, legal or staff pages', (
     for (const f of ['index.html', 'commercial.html', 'contact.html', 'gallery.html', 'blog.html', 'winter-services.html']) assert.ok(has(f), f);
     for (const f of ['pay.html', 'plan.html', 'review.html', 'privacy-policy.html', 'terms-of-service.html', 'admin.html', 'sales.html']) assert.ok(!has(f), f);
 });
+
+test('it can never hold up a page: no drawing loop, no scroll handler, starts after load', () => {
+    const js = fs.readFileSync(path.join(root, 'seasonal.js'), 'utf8').replace(/^\s*\/\/.*$/gm, '');
+    for (const bad of ['requestAnimationFrame', 'setInterval', 'getContext', "addEventListener('scroll'", 'clientWidth', 'getBoundingClientRect', 'filter:', 'box-shadow']) assert.ok(!js.includes(bad), bad);
+    assert.ok(js.includes("addEventListener('load', whenIdle)"));
+});
