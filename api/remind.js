@@ -1,6 +1,7 @@
 const { kv } = require('@vercel/kv');
 const nodemailer = require('nodemailer');
 const { runFbLeadsSync } = require('./_syncFbLeads');
+const { ratingHtml } = require('./_rating');
 
 // Runs via Vercel Cron (see vercel.json) — two schedules share this one function
 // to stay under the Hobby-plan 12-function cap:
@@ -161,6 +162,7 @@ async function sendReminderEmail(lead, scheduledDate, scheduledTime) {
       Website: <a href="https://corexteriors.ca" style="color:#0a1628">corexteriors.ca</a>
     </div>
     <p style="margin-top:20px">We look forward to seeing you tomorrow!<br><br>Best regards,<br><strong>${repName}</strong><br>Core Exteriors</p>
+    ${ratingHtml({ leadId: lead.id, estimateNumber: lead.estimateNumber })}
   </div>
   <div style="background:#0a1628;padding:14px 32px;border-radius:0 0 12px 12px;text-align:center">
     <p style="color:#8899aa;font-size:11px;margin:0">203 Cambridge St, London, ON, N6H 1N6 &nbsp;|&nbsp; 519-712-1431 &nbsp;|&nbsp; corexteriors.ca</p>
