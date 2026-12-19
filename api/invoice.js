@@ -5,6 +5,7 @@ const { createPayLink } = require('./_paylink');
 const { generateEstimatePDF } = require('./_estimatePdf');
 const { depositSentence, planSentence } = require('./_deposit');
 const { buildBrochureAttachments } = require('./_brochures');
+const { ratingHtml } = require('./_rating');
 
 module.exports = async function handler(req, res) {
     res.setHeader('Access-Control-Allow-Origin', '*');
@@ -201,6 +202,7 @@ async function sendDocEmail(est, pdfBytes, docType, checkoutUrl, paymentRequest,
     ${photoGallery}
     <p>Questions? Reply to this email or call <strong>519-712-1431</strong>.</p>
     <p style="margin-top:16px">Best regards,<br><strong>${repName}</strong><br>Core Exteriors</p>
+    ${ratingHtml({ leadId: est.leadId, estimateNumber: est.invoiceNumber || est.estimateNumber })}
   </div>
   <div style="background:#0a1628;padding:14px 32px;border-radius:0 0 12px 12px;text-align:center">
     <p style="color:#8899aa;font-size:11px;margin:0">203 Cambridge St, London, ON &nbsp;|&nbsp; 519-712-1431 &nbsp;|&nbsp; corexteriors.ca</p>
