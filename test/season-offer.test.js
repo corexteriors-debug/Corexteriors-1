@@ -6,12 +6,12 @@ const seasonal = require('../seasonal.js');
 
 const noon = (md) => new Date(`2027-${md}T17:00:00Z`);
 
-test('each season runs on its own dates with no gap', () => {
-    const days = { '01-01': 'winter', '03-19': 'winter', '03-20': 'spring', '06-20': 'spring', '06-21': 'summer', '09-21': 'summer', '09-22': 'fall', '11-30': 'fall', '12-01': 'winter', '12-31': 'winter' };
+test('each offer runs on its own dates, with none between the snow offer and spring', () => {
+    const days = { '01-01': 'winter', '02-15': 'winter', '02-16': null, '03-19': null, '03-20': 'spring', '06-20': 'spring', '06-21': 'summer', '09-21': 'summer', '09-22': 'fall', '11-30': 'fall', '12-01': 'winter', '12-31': 'winter' };
     for (const [md, season] of Object.entries(days)) assert.equal(seasonFor(noon(md)), season, md);
 });
 
-test("the offers are the ones Luke set, and each ends on its season's last day", () => {
+test("the offers are the ones Luke set, and each ends on the day it says", () => {
     const want = { fall: [20, 'gutter cleaning'], winter: [10, 'snow clearing'], spring: [20, 'window cleaning'], summer: [10, 'interlock'] };
     for (const [season, [percent, service]] of Object.entries(want)) {
         const o = offerFor(season), last = new Date(`${o.ends} 2027 17:00 UTC`);
@@ -22,9 +22,10 @@ test("the offers are the ones Luke set, and each ends on its season's last day",
     for (const bad of [null, '', 'canada', 'constructor', '__proto__']) assert.equal(offerFor(bad), null);
 });
 
-test('the snow and leaves match the offer', () => {
+test('the snow and leaves match the offer, except after the snow offer ends', () => {
     for (let d = +noon('01-01'); d < +noon('12-31'); d += 864e5) {
         const look = seasonal.seasonFor(new Date(d));
-        if (look === 'winter' || look === 'fall') assert.equal(seasonFor(new Date(d)), look);
+        const gap = d >= +noon('02-16') && d < +noon('03-20');
+        if (look === 'winter' || look === 'fall') assert.equal(seasonFor(new Date(d)), gap ? null : look);
     }
 });
