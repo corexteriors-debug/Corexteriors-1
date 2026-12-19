@@ -634,7 +634,7 @@
                 <a href="#quoteForm" class="cta-button">Get a Free Quote</a>
             </div>
             <div class="video-band-phone">
-                <video class="video-band-video" src="images/work/interlock-restoration.mp4?v=2" poster="images/work/interlock-restoration-poster.jpg?v=2" autoplay muted loop playsinline preload="metadata" width="540" height="960"></video>
+                <video class="video-band-video" data-src="images/work/interlock-restoration.mp4?v=2" poster="images/work/interlock-restoration-poster.jpg?v=2" muted loop playsinline preload="none" width="540" height="960"></video>
             </div>
         </div>
     </section>
@@ -992,7 +992,7 @@
             <!-- Reel-style post: Shake Shack drive-thru clip (16s, muted loop). -->
             <a class="social-post" href="https://www.instagram.com/coreexteriors" target="_blank" rel="noopener" aria-label="Watch more Core Exteriors jobs on Instagram">
                 <div class="social-post-media">
-                    <video src="images/work/shake-shack-drive-thru-wash.mp4?v=2" poster="images/work/shake-shack-drive-thru-wash.jpg?v=2" autoplay muted loop playsinline preload="metadata" aria-label="Video: Core Exteriors crew member soft washing the Shake Shack drive-thru"></video>
+                    <video data-src="images/work/shake-shack-drive-thru-wash.mp4?v=2" poster="images/work/shake-shack-drive-thru-wash.jpg?v=2" muted loop playsinline preload="none" aria-label="Video: Core Exteriors crew member soft washing the Shake Shack drive-thru"></video>
                     <div class="social-post-head">
                         <img class="social-post-avatar" src="https://pub-0c3adb3379354c6ca30653364ff800d8.r2.dev/logo-emblem.webp" alt="" width="34" height="34">
                         <span class="social-post-handle">coreexteriors</span>
@@ -1331,19 +1331,22 @@
     <script src="script.js?v=5"></script>
     <script src="/seasonal.js?v=2" defer></script>
 <script>
+// The videos down the page download only when someone gets close to them, and play only while on screen.
 (function () {
-    var v = document.querySelector('.video-band-video');
-    if (!v) return;
-    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        v.removeAttribute('autoplay'); v.pause(); v.controls = true;
+    var videos = document.querySelectorAll('video[data-src]');
+    function load(v) { if (!v.getAttribute('src')) v.src = v.dataset.src; }
+    var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (calm || !('IntersectionObserver' in window)) {
+        videos.forEach(function (v) { load(v); v.controls = true; });   // nothing downloads until they press play
         return;
     }
-    // only play while on screen, to save battery and data
-    if ('IntersectionObserver' in window) {
-        new IntersectionObserver(function (es) {
-            es.forEach(function (e) { if (e.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else { v.pause(); } });
-        }, { threshold: 0.25 }).observe(v);
-    }
+    var near = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { near.unobserve(e.target); e.target.preload = 'auto'; load(e.target); } });
+    }, { rootMargin: '200px 0px' });
+    var seen = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { load(e.target); var p = e.target.play(); if (p && p.catch) p.catch(function () {}); } else { e.target.pause(); } });
+    }, { threshold: 0.25 });
+    videos.forEach(function (v) { near.observe(v); seen.observe(v); });
 })();
 </script>
 <script src="photo-hero.js?v=1"></script>
