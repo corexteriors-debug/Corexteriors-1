@@ -1,8 +1,8 @@
-// Light seasonal touches on the public pages: snow in winter, blossom petals in spring, soap bubbles in summer,
-// leaves in fall, and red maple leaves around Canada Day. Drawn on one see-through layer that never blocks a click.
+// Light seasonal touches on the public pages: snow in winter, leaves in fall, and red maple leaves
+// around Canada Day. Nothing the rest of the year. Drawn on one see-through layer that never blocks a click.
 // Stays off for people who ask their device for less motion, pauses while someone fills in a form,
 // and has an off switch at the bottom of the page.
-// See any season at any time: add ?season=winter, spring, summer, fall or canada to the address.
+// See any season at any time: add ?season=winter, fall or canada to the address.
 (function () {
     var OFF_KEY = 'coreSeasonalOff';
 
@@ -13,17 +13,13 @@
         var md = get('month') * 100 + get('day');
         if (md >= 628 && md <= 702) return 'canada';
         if (md >= 1201 || md < 320) return 'winter';
-        if (md < 601) return 'spring';
-        if (md < 922) return 'summer';
-        return 'fall';
+        return md >= 922 ? 'fall' : null;
     }
     if (typeof module !== 'undefined' && module.exports) { module.exports = { seasonFor: seasonFor }; return; }
 
-    // count: pieces on a 1440-wide screen. size and speed are ranges (px, px per second); bubbles rise.
+    // count: pieces on a 1440-wide screen. size and speed are ranges (px, px per second).
     var SEASONS = {
         winter: { name: 'snow', count: 60, size: [5, 17], speed: [28, 62], sway: 18, spin: .5, draw: snowflake, looks: ['star', 'star', 'dot'] },
-        spring: { name: 'petals', count: 26, size: [11, 18], speed: [26, 48], sway: 34, spin: .9, flip: true, draw: petal, looks: ['#F6C6D0', '#FBDDE3', '#EFAFBE'] },
-        summer: { name: 'bubbles', count: 20, size: [12, 42], speed: [-42, -20], sway: 20, spin: 0, draw: bubble, looks: [''] },
         fall: { name: 'leaves', count: 24, size: [18, 30], speed: [32, 58], sway: 42, spin: .9, flip: true, draw: maple, looks: ['#C9A84C', '#B5562B', '#8C3B22', '#D98A2B'] },
         canada: { name: 'maple leaves', count: 24, size: [18, 30], speed: [32, 58], sway: 42, spin: .9, flip: true, draw: maple, looks: ['#D52B1E'] }
     };
@@ -41,21 +37,6 @@
             c.stroke();
         }
     }
-    function petal(c, look) {
-        c.fillStyle = look;
-        c.beginPath(); c.moveTo(0, .46);
-        c.bezierCurveTo(-.48, .12, -.36, -.42, -.08, -.44);
-        c.lineTo(0, -.34); c.lineTo(.08, -.44);
-        c.bezierCurveTo(.36, -.42, .48, .12, 0, .46);
-        c.fill();
-    }
-    function bubble(c) {
-        var g = c.createRadialGradient(0, 0, .2, 0, 0, .46);
-        g.addColorStop(0, 'rgba(255,255,255,.04)'); g.addColorStop(.8, 'rgba(255,255,255,.14)'); g.addColorStop(1, 'rgba(255,255,255,.6)');
-        c.fillStyle = g; c.beginPath(); c.arc(0, 0, .46, 0, 7); c.fill();
-        c.lineCap = 'round'; c.lineWidth = .06; c.strokeStyle = 'rgba(255,255,255,.95)';
-        c.beginPath(); c.arc(0, 0, .33, 3.5, 4.4); c.stroke();
-    }
     function maple(c, look) {
         var half = [[0, -.48], [.09, -.3], [.19, -.35], [.15, -.1], [.28, -.23], [.32, -.15], [.46, -.17], [.4, -.03], [.47, .03], [.23, .21], [.26, .29], [.03, .25]];
         c.fillStyle = look;
@@ -68,6 +49,7 @@
 
     var asked = new URLSearchParams(location.search).get('season');
     var season = SEASONS.hasOwnProperty(asked) ? SEASONS[asked] : SEASONS[seasonFor(new Date())];
+    if (!season) return;
     var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
     var canvas, ctx, pictures, pieces = [], width, height, frame = 0, last = 0, shown = 0;
 
@@ -78,15 +60,15 @@
         var pic = document.createElement('canvas'), c = pic.getContext('2d');
         pic.width = pic.height = 128;
         c.translate(64, 64); c.scale(92, 92);
-        // a soft grey edge, so white snow and bubbles still show on the white parts of the page
+        // a soft grey edge, so white snow still shows on the white parts of the page
         c.shadowColor = 'rgba(33,37,41,.5)'; c.shadowBlur = 9;
         season.draw(c, look);
         return pic;
     }
     function makePiece(anywhere) {
-        var depth = Math.random(), size = season.size[0] + depth * (season.size[1] - season.size[0]), up = season.speed[0] < 0;
+        var depth = Math.random(), size = season.size[0] + depth * (season.size[1] - season.size[0]);
         return {
-            x: Math.random() * width, y: anywhere ? Math.random() * height : (up ? height + size : -size), size: size,
+            x: Math.random() * width, y: anywhere ? Math.random() * height : -size, size: size,
             speed: between(season.speed) * (.7 + depth * .6), drift: (Math.random() - .5) * 14,
             swing: Math.random() * 7, swingSpeed: .4 + Math.random() * .6,
             turn: Math.random() * 7, spin: (Math.random() - .5) * 2 * season.spin,
@@ -122,7 +104,7 @@
         for (var i = 0; i < pieces.length; i++) {
             var p = pieces[i];
             p.y += p.speed * dt; p.x += p.drift * dt; p.turn += p.spin * dt;
-            if (p.y > height + p.size || p.y < -p.size) p = pieces[i] = makePiece(false);
+            if (p.y > height + p.size) p = pieces[i] = makePiece(false);
             if (p.x > width + 60) p.x = -60; else if (p.x < -60) p.x = width + 60;
             var swing = Math.sin(t * p.swingSpeed + p.swing), box = p.size * 128 / 92;
             ctx.save();
