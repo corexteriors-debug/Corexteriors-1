@@ -44,9 +44,9 @@
             color: #fff;
             text-decoration: none;
         }
-        .brand img { width: 36px; height: 36px; border-radius: 8px; background: #fff; }
-        .brand b { font-family: 'Montserrat', sans-serif; font-size: 18px; letter-spacing: .3px; }
-        .brand small { display: block; color: #AEB9C8; font-size: 12px; font-weight: 500; margin-top: 2px; }
+        .brand b { font: 800 22px/1.1 'Montserrat', sans-serif; letter-spacing: -.01em; white-space: nowrap; }
+        .brand b span { color: #C9A84C; }
+        .brand small { display: block; color: #AEB9C8; font-size: 12px; font-weight: 500; margin-top: 4px; }
         main {
             flex: 1;
             width: 100%;
@@ -161,8 +161,7 @@
 <body>
     <header>
         <a class="brand" href="https://corexteriors.ca">
-            <img src="https://pub-0c3adb3379354c6ca30653364ff800d8.r2.dev/logo-mark.png" alt="">
-            <span><b>Core Exteriors</b><small>Exterior care · London, Ontario</small></span>
+            <span><b class="notranslate" translate="no">CORE <span>EXTERIORS</span></b><small>Exterior care · London, Ontario</small></span>
         </a>
     </header>
 
