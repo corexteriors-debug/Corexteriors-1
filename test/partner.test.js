@@ -93,3 +93,10 @@ test('a removed partner can no longer sign in', async () => {
     assert.equal((await call(kv, 'login', { code: 'RAEREALTO', pin: 'PIN23456' })).status, 401);
     assert.deepEqual(kv.plain.partner_codes, []);
 });
+
+test('the CORE Care form sends the saved referral code too', () => {
+    const fs = require('fs');
+    const html = fs.readFileSync(require('path').join(__dirname, '..', 'care.html'), 'utf8');
+    assert.match(html, /ref: window\.ceRefCode \? window\.ceRefCode\(\) : ''/);
+    assert.match(html, /script\.js\?v=6/);
+});

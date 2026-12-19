@@ -300,7 +300,8 @@
                     body: JSON.stringify({
                         name: f.name.value.trim(), email: f.email.value.trim(), phone: f.phone.value.trim(),
                         address: f.address.value.trim(), service: ['core-care'].concat(picked('services')),
-                        message: message, source: 'care.html'
+                        message: message, source: 'care.html',
+                        ref: window.ceRefCode ? window.ceRefCode() : ''
                     })
                 });
                 if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -369,6 +370,6 @@
 
     <div id="google_translate_element" style="display:none;"></div>
     <script src="crm-service.js"></script>
-    <script src="script.js?v=5"></script>
+    <script src="script.js?v=6"></script>
 </body>
 </html>
