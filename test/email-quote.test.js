@@ -73,3 +73,14 @@ test('the full form works as before', async () => {
     assert.deepEqual(sent.map((m) => m.to), ['inbox@example.com', 'pat@example.com']);
     assert.equal(leads()[0].source, 'Website (Residential)');
 });
+
+test('the seasonal offer they saw goes on the lead and in our email', async () => {
+    await post({ kind: 'email-quote', email: 'pat@example.com', page: 'home', offer: 'winter' });
+    assert.match(sent[0].text, /10% off snow clearing/);
+    assert.match(leads()[0].notes, /10% off snow clearing/);
+});
+
+test('an offer we never made is ignored', async () => {
+    await post({ kind: 'email-quote', email: 'pat@example.com', page: 'home', offer: '90% off everything' });
+    assert.doesNotMatch(sent[0].text, /% off/);
+});

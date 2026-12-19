@@ -18,7 +18,18 @@
     var KEY = 'coreEmailPopUntil', DAY = 864e5, sent = false, scrolling = false;
     var form = pop.querySelector('form'), send = form.querySelector('button'), title = pop.querySelector('h2'),
         error = pop.querySelector('.email-pop-error'), done = pop.querySelector('.email-pop-done'),
-        dialog = document.getElementById('quoteDialog'), quoteForm = document.getElementById('quoteForm');
+        dialog = document.getElementById('quoteDialog'), quoteForm = document.getElementById('quoteForm'),
+        offer = window.coreSeasonOffer; // season-offer.js. Without it, the wording in the page stays.
+
+    if (offer) {
+        title.textContent = offer.percent + '% off ' + offer.service + ' this ' + offer.season + '.';
+        form.querySelector('label').textContent = 'Drop your email and our crew will get you a quote with ' + offer.percent + '% off.';
+        send.textContent = 'Get my ' + offer.percent + '% off';
+        var ends = document.createElement('p');
+        ends.className = 'email-pop-ends';
+        ends.textContent = 'Offer ends ' + offer.ends + '.';
+        form.appendChild(ends);
+    }
 
     function hiddenUntil() { try { return Number(localStorage.getItem(KEY)) || 0; } catch (e) { return 0; } }
     function remember(days) { try { localStorage.setItem(KEY, String(Date.now() + days * DAY)); } catch (e) { /* private browsing */ } }
@@ -51,7 +62,7 @@
             var r = await fetch('/api/contact', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ kind: 'email-quote', email: form.email.value.trim(), page: pop.dataset.page, website: form.website.value })
+                body: JSON.stringify({ kind: 'email-quote', email: form.email.value.trim(), page: pop.dataset.page, offer: offer ? offer.season : '', website: form.website.value })
             });
             var result = await r.json();
             if (!r.ok || !result.success) throw new Error(result.error || 'Failed');
@@ -66,7 +77,7 @@
         remember(365);
         form.hidden = true;
         title.textContent = "We've got it from here.";
-        done.textContent = "Watch your inbox. We'll email you for the details.";
+        done.textContent = "Watch your inbox. We'll email you for the details" + (offer ? ' and take ' + offer.percent + '% off your ' + offer.service + ' quote.' : '.');
         setTimeout(function () { pop.close(); }, 5000);
         if (typeof gtag === 'function') gtag('event', 'generate_lead', { form_name: 'email_popup', form_location: pop.dataset.page });
         if (typeof fbq === 'function') fbq('track', 'Lead', { content_name: 'email_popup', content_category: pop.dataset.page });

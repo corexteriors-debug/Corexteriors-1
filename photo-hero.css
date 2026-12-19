@@ -95,6 +95,7 @@ html:has(.email-pop[open]) { overflow: hidden; }
 .email-pop-row button:hover { background: #d8b95f; }
 .email-pop-row button:disabled { opacity: .7; cursor: default; }
 .email-pop-trap { position: absolute; left: -9999px; width: 1px; height: 1px; }
+.email-pop-ends { margin: 14px 0 0; font-size: 14px; line-height: 1.45; color: rgba(255,255,255,.8); }
 .email-pop-error { margin: 12px 0 0; font-size: 15px; line-height: 1.45; }
 .email-pop-error a { color: #fff; font-weight: 700; white-space: nowrap; text-decoration: underline; }
 .email-pop-done { margin: 0; font-size: 18px; line-height: 1.45; }
