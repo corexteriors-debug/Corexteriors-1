@@ -1,5 +1,6 @@
 const nodemailer = require('nodemailer');
 const { kv } = require('@vercel/kv');
+const { offerFor } = require('../season-offer.js');
 
 async function saveLeadToCrm({ name, email, phone, address, serviceLabel, message, company, source, commercial }) {
     // Website submissions are raw, unqualified inquiries — they land in the
@@ -106,7 +107,9 @@ async function handleEmailQuote(req, res) {
 
     const commercial = req.body.page === 'commercial';
     const page = commercial ? 'commercial page' : 'home page';
-    const note = `Left only their email in the pop-up on the ${page}, so there is no name, phone, address or service yet. Ask what they need and for the property address.`;
+    const offer = offerFor(String(req.body.offer || ''));
+    const promised = offer ? ` The pop-up offered them ${offer.percent}% off ${offer.service} (ends ${offer.ends}), so take it off if that's what they book.` : '';
+    const note = `Left only their email in the pop-up on the ${page}, so there is no name, phone, address or service yet. Ask what they need and for the property address.${promised}`;
 
     // Save first so the request isn't lost even if the email fails. The email stands in for the name.
     try {
