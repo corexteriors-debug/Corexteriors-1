@@ -2,8 +2,9 @@ const nodemailer = require('nodemailer');
 const { kv } = require('@vercel/kv');
 const { thanksMail } = require('./_thanks');
 const { createCareOffer, readCareOffer, publicOffer, claimCareOffer } = require('./_careOffer');
+const { offerFor } = require('../season-offer.js');
 
-async function saveLeadToCrm({ name, email, phone, address, serviceLabel, message, company, source }) {
+async function saveLeadToCrm({ name, email, phone, address, serviceLabel, message, company, source, commercial }) {
     // Website submissions are raw, unqualified inquiries — they land in the
     // Sales Leads tab (quick-leads) for a rep to call and qualify, same storage
     // Facebook Ads leads use, not directly in the Sales tab's estimate/job records.
@@ -15,7 +16,7 @@ async function saveLeadToCrm({ name, email, phone, address, serviceLabel, messag
         email: email || '',
         salesRep: '',
         estimateNumber: '',
-        source: company ? 'Website (Commercial)' : 'Website (Residential)',
+        source: company || commercial ? 'Website (Commercial)' : 'Website (Residential)',
         campaign: '',
         adName: source || '', // which page/form this came from (e.g. 'contact.html')
         callStatus: 'New',
@@ -94,6 +95,60 @@ async function saveFeedbackToCrm(fb) {
     return match ? { key: match.key, client } : null;
 }
 
+// The email-only pop-up on the home and commercial pages. No confirmation goes to the visitor:
+// this lands in our inbox as a "New Quote Request" and the sales agent drafts the reply for Luke.
+const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const isEmail = (s) => s.length <= 254 && /^[^\s@<>"(),:;\\[\]]+@[^\s@<>"(),:;\\[\]]+\.[a-z0-9-]{2,}$/i.test(s);
+
+async function handleEmailQuote(req, res) {
+    // People never see this field. Bots fill it in.
+    if (String(req.body.website || '').trim()) return res.status(200).json({ success: true });
+
+    const email = String(req.body.email || '').trim();
+    if (!isEmail(email)) return res.status(400).json({ error: 'A valid email is required' });
+
+    const commercial = req.body.page === 'commercial';
+    const page = commercial ? 'commercial page' : 'home page';
+    const offer = offerFor(String(req.body.offer || ''));
+    const promised = offer ? ` The pop-up offered them ${offer.percent}% off ${offer.service} (ends ${offer.ends}), so take it off if that's what they book.` : '';
+    const note = `Left only their email in the pop-up on the ${page}, so there is no name, phone, address or service yet. Ask what they need and for the property address.${promised}`;
+
+    // Save first so the request isn't lost even if the email fails. The email stands in for the name.
+    try {
+        await saveLeadToCrm({ name: email, email, serviceLabel: 'Not given', message: note, source: `email pop-up (${page})`, commercial });
+    } catch (crmError) {
+        console.error('Failed to save email-only lead to CRM:', crmError);
+    }
+
+    const gmailUser = process.env.GMAIL_USER || 'corexteriors@gmail.com';
+    const gmailPass = process.env.GMAIL_APP_PASSWORD;
+    if (!gmailPass) {
+        console.error('GMAIL_APP_PASSWORD not configured');
+        return res.status(500).json({ error: 'Email service not configured' });
+    }
+
+    const rows = [
+        ['Email', email], ['Message', note],
+        ['When', new Date().toLocaleString('en-CA', { timeZone: 'America/Toronto' })],
+    ];
+    try {
+        await nodemailer.createTransport({ service: 'gmail', auth: { user: gmailUser, pass: gmailPass } }).sendMail({
+            from: `"Core Exteriors Website" <${gmailUser}>`,
+            to: gmailUser,
+            replyTo: email,
+            subject: `🔔 New Quote Request — ${email} (email only)`,
+            text: rows.map(([k, v]) => `${k}: ${v}`).join('\n'),
+            html: `<table style="font-family:Arial,sans-serif;font-size:14px;color:#333;border-collapse:collapse">${rows
+                .map(([k, v]) => `<tr><td style="padding:6px 16px 6px 0;color:#666;vertical-align:top"><strong>${k}</strong></td><td style="padding:6px 0">${escapeHtml(v)}</td></tr>`)
+                .join('')}</table>`,
+        });
+        return res.status(200).json({ success: true });
+    } catch (err) {
+        console.error('Email-only quote request failed:', err);
+        return res.status(500).json({ error: 'Failed to send. Please try again.' });
+    }
+}
+
 module.exports = async (req, res) => {
     // CORS
     res.setHeader('Access-Control-Allow-Origin', '*');
@@ -142,6 +197,8 @@ module.exports = async (req, res) => {
     if (req.method !== 'POST') {
         return res.status(405).json({ error: 'Method not allowed' });
     }
+
+    if (req.body && req.body.kind === 'email-quote') return handleEmailQuote(req, res);
 
     // Review page (review.html): star rating + private feedback for Luke. Lives here because the
     // project is at the 12-function limit. The agents' watcher reads this email into the CRM.

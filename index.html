@@ -2,6 +2,9 @@
 <html lang="en">
 
 <head>
+    <!-- Cookie notice and off switch: must stay above the Google and Meta code -->
+    <script src="/cookies.js?v=1"></script>
+
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-E2LSN9ENFB"></script>
     <script>
@@ -431,11 +434,12 @@
             .commercial-band-inner { grid-template-columns: 1fr; gap: 36px; }
         }
     </style>
+    <link rel="stylesheet" href="photo-hero.css?v=4">
 </head>
 
 <body>
     <!-- Header -->
-    <header class="header">
+    <header class="header home-header">
         <!-- Row 1: Top Utility Bar -->
         <div class="utility-bar">
             <div class="utility-container">
@@ -465,8 +469,8 @@
         <!-- Row 2: Main Menu Bar -->
         <nav class="main-nav">
             <div class="nav-container">
-                <a href="index.html" class="logo">
-                    <picture><source srcset="https://pub-0c3adb3379354c6ca30653364ff800d8.r2.dev/logo-letterform.webp" type="image/webp"><img src="https://pub-0c3adb3379354c6ca30653364ff800d8.r2.dev/logo-letterform.png" alt="Core Exteriors" class="logo-image"></picture>
+                <a href="index.html" class="logo home-wordmark notranslate" translate="no" aria-label="Core Exteriors home">
+                    <span>CORE</span> <span class="ext">EXTERIORS</span>
                 </a>
 
                 <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle menu">
@@ -487,17 +491,16 @@
     </header>
 
     <!-- Hero Section -->
-    <section class="hero">
-        <div class="hero-container">
-            <div class="hero-content">
-                <div class="hero-wordmark" role="img" aria-label="Core Exteriors"><span class="wm-core">CORE</span><span class="wm-ext">E<span class="wm-x">X</span>TERIORS</span></div>
-                <h1 class="hero-headline">
-                    <span class="headline-line">Commercial &amp; Residential Exterior Maintenance.</span>
-                    <span class="headline-line accent">London's Trusted Exterior Pros.</span>
-                </h1>
-                <p class="hero-subheadline">
-                    Storefronts, plazas, restaurants, condos and homes. Based in London, also serving Windsor, the GTA, Kitchener &amp; Waterloo.
-                </p>
+    <section class="crew-hero">
+        <img class="crew-hero-photo" src="images/work/rooftop-crew-vests.jpg?v=1" alt="Two Core Exteriors crew members in safety vests washing a commercial roof" width="1159" height="864" fetchpriority="high">
+        <div class="crew-hero-inner">
+            <div class="crew-hero-text">
+                <h1>One crew for the whole exterior.</h1>
+                <p class="crew-hero-lead">Commercial and residential exterior maintenance in London, Ontario, also serving Windsor, the GTA, Kitchener &amp; Waterloo.</p>
+                <div class="crew-hero-actions">
+                    <button type="button" class="crew-hero-btn" id="openQuote" aria-haspopup="dialog" aria-controls="quoteDialog">Get a free quote</button>
+                    <a href="tel:519-712-1431" class="crew-hero-call">519-712-1431</a>
+                </div>
                 <div class="hero-features">
                     <div class="hero-feature">
                         <svg viewBox="0 0 24 24" fill="currentColor">
@@ -519,8 +522,13 @@
                     </div>
                 </div>
             </div>
-            <div class="hero-form-wrapper">
-                <div class="quote-form-card">
+        </div>
+    </section>
+
+    <!-- Quote form (opens from the hero button) -->
+    <dialog class="quote-dialog" id="quoteDialog" aria-label="Get your free quote">
+        <button type="button" class="quote-dialog-close" id="closeQuote" aria-label="Close">&times;</button>
+        <div class="quote-form-card">
                     <div class="form-seal-wrap">
                         <picture><source srcset="https://pub-0c3adb3379354c6ca30653364ff800d8.r2.dev/logo-emblem.webp" type="image/webp"><img src="https://pub-0c3adb3379354c6ca30653364ff800d8.r2.dev/logo-emblem.png" alt="Core Exteriors Seal" class="form-seal"></picture>
                     </div>
@@ -573,9 +581,7 @@
                         Your info is 100% secure
                     </p>
                 </div>
-            </div>
-        </div>
-    </section>
+    </dialog>
 
     <!-- Clients Marquee -->
     <section class="clients-bar" aria-label="Businesses we have worked with">
@@ -628,7 +634,7 @@
                 <a href="#quoteForm" class="cta-button">Get a Free Quote</a>
             </div>
             <div class="video-band-phone">
-                <video class="video-band-video" src="images/work/interlock-restoration.mp4?v=2" poster="images/work/interlock-restoration-poster.jpg?v=2" autoplay muted loop playsinline preload="metadata" width="540" height="960"></video>
+                <video class="video-band-video" data-src="images/work/interlock-restoration.mp4?v=2" poster="images/work/interlock-restoration-poster.jpg?v=2" muted loop playsinline preload="none" width="540" height="960"></video>
             </div>
         </div>
     </section>
@@ -986,7 +992,7 @@
             <!-- Reel-style post: Shake Shack drive-thru clip (16s, muted loop). -->
             <a class="social-post" href="https://www.instagram.com/coreexteriors" target="_blank" rel="noopener" aria-label="Watch more Core Exteriors jobs on Instagram">
                 <div class="social-post-media">
-                    <video src="images/work/shake-shack-drive-thru-wash.mp4?v=2" poster="images/work/shake-shack-drive-thru-wash.jpg?v=2" autoplay muted loop playsinline preload="metadata" aria-label="Video: Core Exteriors crew member soft washing the Shake Shack drive-thru"></video>
+                    <video data-src="images/work/shake-shack-drive-thru-wash.mp4?v=2" poster="images/work/shake-shack-drive-thru-wash.jpg?v=2" muted loop playsinline preload="none" aria-label="Video: Core Exteriors crew member soft washing the Shake Shack drive-thru"></video>
                     <div class="social-post-head">
                         <img class="social-post-avatar" src="https://pub-0c3adb3379354c6ca30653364ff800d8.r2.dev/logo-emblem.webp" alt="" width="34" height="34">
                         <span class="social-post-handle">coreexteriors</span>
@@ -1015,7 +1021,7 @@
             <div class="advantages-grid">
                 <!-- Lower Prices -->
                 <div class="advantage-card">
-                    <div class="advantage-photo"><img src="images/work/fleet-trucks-street.jpg?v=2" alt="Two Core Exteriors trucks with company branding and ladder racks parked on a residential street" loading="lazy" decoding="async"></div>
+                    <div class="advantage-photo"><img src="images/work/fleet-trucks-street.jpg?v=3" alt="Two Core Exteriors trucks in navy camo wraps with ladder racks parked on a residential street" loading="lazy" decoding="async"></div>
                     <h3 class="advantage-title">Lower Prices<span class="title-accent">No Franchise Fees</span></h3>
                     <p class="advantage-description">
                         Unlike big franchises, we are <strong>100% independent</strong>. We don't pay corporate
@@ -1300,27 +1306,51 @@
         </div>
     </footer>
 
+    <!-- Email-only quote pop-up: covers and blurs the page once someone starts scrolling (photo-hero.js) -->
+    <dialog class="email-pop" id="emailPop" data-page="home" aria-labelledby="emailPopTitle" tabindex="-1">
+      <div class="email-pop-card">
+        <button type="button" class="email-pop-close" aria-label="Close">&times;</button>
+        <h2 id="emailPopTitle">Let's clean it up.</h2>
+        <form>
+            <label for="popEmail">Windows, gutters, siding, stone. Drop your email and our crew takes it from there.</label>
+            <div class="email-pop-row">
+                <input type="email" id="popEmail" name="email" placeholder="Your email" autocomplete="email" maxlength="254" pattern="[^@\s]+@[^@\s]+\.[^@\s]{2,}" title="Please enter your full email address" required>
+                <button type="submit">Start with my home</button>
+            </div>
+            <input type="text" name="website" class="email-pop-trap" tabindex="-1" autocomplete="off" aria-hidden="true">
+        </form>
+        <p class="email-pop-error" role="alert" hidden>That didn't go through. Please try again, or call <a href="tel:519-712-1431">519-712-1431</a>.</p>
+        <p class="email-pop-done" role="status"></p>
+      </div>
+    </dialog>
+
     <!-- Google Translate Element (Hidden) -->
     <div id="google_translate_element" style="display:none;"></div>
 
     <script src="crm-service.js?v=2"></script>
     <script src="script.js?v=5"></script>
+    <script src="/seasonal.js?v=2" defer></script>
 <script>
+// The videos down the page download only when someone gets close to them, and play only while on screen.
 (function () {
-    var v = document.querySelector('.video-band-video');
-    if (!v) return;
-    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        v.removeAttribute('autoplay'); v.pause(); v.controls = true;
+    var videos = document.querySelectorAll('video[data-src]');
+    function load(v) { if (!v.getAttribute('src')) v.src = v.dataset.src; }
+    var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (calm || !('IntersectionObserver' in window)) {
+        videos.forEach(function (v) { load(v); v.controls = true; });   // nothing downloads until they press play
         return;
     }
-    // only play while on screen, to save battery and data
-    if ('IntersectionObserver' in window) {
-        new IntersectionObserver(function (es) {
-            es.forEach(function (e) { if (e.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else { v.pause(); } });
-        }, { threshold: 0.25 }).observe(v);
-    }
+    var near = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { near.unobserve(e.target); e.target.preload = 'auto'; load(e.target); } });
+    }, { rootMargin: '200px 0px' });
+    var seen = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { load(e.target); var p = e.target.play(); if (p && p.catch) p.catch(function () {}); } else { e.target.pause(); } });
+    }, { threshold: 0.25 });
+    videos.forEach(function (v) { near.observe(v); seen.observe(v); });
 })();
 </script>
+<script src="season-offer.js?v=2"></script>
+<script src="photo-hero.js?v=2"></script>
 </body>
 
 </html>
