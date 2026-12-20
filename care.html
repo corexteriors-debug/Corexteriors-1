@@ -442,7 +442,7 @@
         var foil = document.getElementById('careFoil');
         var claimBtn = document.getElementById('careClaim');
         var revealBtn = document.getElementById('careRevealBtn');
-        var ctx = null, revealed = false, touched = false, scratching = false, last = null, foilW = 0, lastCheck = 0;
+        var popTimer = null, ctx = null, revealed = false, touched = false, scratching = false, last = null, foilW = 0, lastCheck = 0;
         function paintFoil(force) {
             if (revealed) return;
             var rect = box.getBoundingClientRect();
@@ -511,13 +511,14 @@
         }
         function scratch(p) {
             if (!ctx || revealed) return;
+            if (!touched) popTimer = setTimeout(function () { reveal(false); }, 1750); // not done 1.75s after the first scratch: pop it open
             touched = true;
             ctx.globalCompositeOperation = 'destination-out';
-            ctx.lineWidth = 42;
+            ctx.lineWidth = 72;
             ctx.lineCap = 'round';
             ctx.lineJoin = 'round';
             ctx.beginPath();
-            ctx.arc(p.x, p.y, 21, 0, Math.PI * 2);
+            ctx.arc(p.x, p.y, 36, 0, Math.PI * 2);
             ctx.fill();
             if (last) { ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke(); }
             last = p;
@@ -529,7 +530,7 @@
             var data = ctx.getImageData(0, 0, foil.width, foil.height).data;
             var clear = 0, total = 0;
             for (var i = 3; i < data.length; i += 32) { total++; if (data[i] < 128) clear++; }
-            if (total && clear / total >= 0.45) reveal(false);
+            if (total && clear / total >= 0.3) reveal(false);
         }
         function start(e) { if (revealed) return; scratching = true; last = null; scratch(pos(e)); }
         function move(e) { if (scratching) scratch(pos(e)); }
@@ -600,6 +601,7 @@
         function reveal(byButton) {
             if (revealed) return;
             revealed = true;
+            clearTimeout(popTimer);
             scratching = false;
             box.classList.add('done');
             document.getElementById('carePrize').removeAttribute('aria-hidden');
