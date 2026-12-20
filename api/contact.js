@@ -247,8 +247,10 @@ module.exports = async (req, res) => {
     try {
         const { name, email, phone, address, service, message, company, source, home, visits, notes, optional } = req.body;
 
-        if (!name || !email) {
-            return res.status(400).json({ error: 'Name and email are required' });
+        // CORE Care asks for name and email only. Every other form still needs a phone number.
+        const isCareForm = String(source || '') === 'care.html' || (Array.isArray(service) ? service : String(service || '').split(',')).map(s => String(s).trim()).includes('core-care');
+        if (!name || !email || (!isCareForm && !phone)) {
+            return res.status(400).json({ error: isCareForm ? 'Name and email are required' : 'Name, email, and phone are required' });
         }
         const phoneText = String(phone || '').trim();
 
