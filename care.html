@@ -168,9 +168,6 @@
                     </div>
                     <p class="care-sr" id="careWon" aria-live="polite"></p>
                     <button type="button" class="care-reveal-btn" id="careRevealBtn">Reveal for me</button>
-                    <button type="button" class="care-btn next care-submit" id="careClaim" disabled>Claim it</button>
-                </div>
-                <div class="care-panel" data-step="3">
                     <div class="care-fields">
                         <input type="text" name="name" placeholder="Full name" autocomplete="name" aria-label="Full name" required>
                         <input type="email" name="email" placeholder="Email address" autocomplete="email" aria-label="Email address" required>
@@ -286,7 +283,7 @@
         @keyframes careWin { 0% { transform: scale(.8); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
         .care-reveal-btn { display: block; min-height: 44px; margin: 4px auto; padding: 0 14px; background: none; border: 0; color: #1B3A6B; font: inherit; font-size: .85rem; font-weight: 700; text-decoration: underline; cursor: pointer; }
         .care-reveal-btn[hidden] { display: none; }
-        .care-scratch.done ~ #careClaim { margin-top: 14px; }
+        .care-scratch ~ .care-fields { margin-top: 12px; }
         .care-confetti { position: fixed; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; }
 
         /* Thank-you */
@@ -404,11 +401,12 @@
             Array.prototype.forEach.call(dots, function (d, i) { d.classList.toggle('on', i < step); });
             document.getElementById('careStepLabel').textContent = 'Step ' + step + ' of 3';
             err('');
+            // No autofocus on the name field: the mobile keyboard would cover the card.
             if (step === 2) {
                 paintFoil();
-                (revealed ? claimBtn : revealBtn).focus({ preventScroll: true });
+                (revealed ? submitBtn : revealBtn).focus({ preventScroll: true });
             }
-            if (step === 3) panel(3).querySelector('input').focus({ preventScroll: true });
+            if (step === 1) form.querySelector('input[name="season"]').focus({ preventScroll: true });
         }
 
         // Step 1: seasons fill the year bar.
@@ -435,12 +433,12 @@
             go(2);
         }
         form.querySelector('[data-next]').addEventListener('click', next);
-        form.querySelector('[data-back]').addEventListener('click', function () { go(2); });
+        form.querySelector('[data-back]').addEventListener('click', function () { go(1); });
 
-        // Step 2: scratch card. Same first month for everyone, no odds.
+        // Step 2: scratch card (a gift, not a gate) + name and email. Same first month for everyone, no odds.
         var box = document.getElementById('careScratch');
         var foil = document.getElementById('careFoil');
-        var claimBtn = document.getElementById('careClaim');
+        var submitBtn = form.querySelector('button[type="submit"]');
         var revealBtn = document.getElementById('careRevealBtn');
         var popTimer = null, ctx = null, revealed = false, touched = false, scratching = false, last = null, foilW = 0, lastCheck = 0;
         function paintFoil(force) {
@@ -503,7 +501,9 @@
             ctx.textBaseline = 'alphabetic';
         }
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (ctx && !touched) paintFoil(true); });
-        window.addEventListener('resize', function () { if (step === 2 && !revealed) paintFoil(); });
+        // Repaint only when the card's width really changes (rotation, scrollbar), not when the mobile keyboard opens.
+        function refit() { if (step === 2 && !revealed) paintFoil(); }
+        if (window.ResizeObserver) new ResizeObserver(refit).observe(box); else window.addEventListener('resize', refit);
 
         function pos(e) {
             var r = foil.getBoundingClientRect();
@@ -598,7 +598,7 @@
             }
             requestAnimationFrame(frame);
         }
-        function reveal(byButton) {
+        function reveal(focusName) {
             if (revealed) return;
             revealed = true;
             clearTimeout(popTimer);
@@ -607,12 +607,11 @@
             document.getElementById('carePrize').removeAttribute('aria-hidden');
             document.getElementById('careWon').textContent = '1st month free, on us!';
             revealBtn.hidden = true;
-            claimBtn.disabled = false;
             if (!reduce) confetti();
-            if (byButton || document.activeElement === revealBtn) claimBtn.focus({ preventScroll: true });
+            if (focusName) form.elements.name.focus({ preventScroll: true });
         }
-        revealBtn.addEventListener('click', function () { reveal(true); });
-        claimBtn.addEventListener('click', function () { if (revealed) go(3); });
+        // Keyboard activation (detail 0) moves on to the name field; a tap doesn't, so no keyboard pops up.
+        revealBtn.addEventListener('click', function (e) { reveal(e.detail === 0); });
 
         // Thank-you: short, with the first month one tap away.
         function showThanks(choice, offerToken) {
@@ -632,11 +631,11 @@
         form.addEventListener('submit', async function (e) {
             e.preventDefault();
             if (step === 1) { next(); return; }
-            if (step === 2) { if (revealed) go(3); return; }
             var m = check(); err(m);
             if (m) return;
+            if (!revealed) reveal(false); // still sealed: pop it open and send in the same tap
             var f = form.elements;
-            var btn = form.querySelector('button[type="submit"]');
+            var btn = submitBtn;
             var picked = seasons();
             var services = servicesFor(picked);
             var visits = visitsFor(picked);
