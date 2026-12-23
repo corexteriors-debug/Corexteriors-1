@@ -1,6 +1,7 @@
 const { kv } = require('@vercel/kv');
 const { google } = require('googleapis');
 const { handleMeasure, isWorker } = require('./_measure');
+const { depositOf } = require('./_deposit');
 
 function getCalendarClient() {
     const email = (process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL || '').trim();
@@ -150,6 +151,7 @@ module.exports = async function handler(req, res) {
                 services: body.services || [],
                 bundleDiscount: body.bundleDiscount || 0,
                 discount: body.discount || 0,
+                deposit: depositOf(body),  // { amount, why } worked out on the rep page, or null
                 subtotal: body.subtotal || '',
                 hst: body.hst || '',
                 total: body.total || '',

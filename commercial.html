@@ -2,6 +2,9 @@
 <html lang="en">
 
 <head>
+    <!-- Cookie notice and off switch: must stay above the Google and Meta code -->
+    <script src="/cookies.js?v=1"></script>
+
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-E2LSN9ENFB"></script>
     <script>
@@ -33,15 +36,6 @@
     <link rel="stylesheet" href="styles.css?v=20">
     <style>
         /* ── Commercial page extras ── */
-        .comm-area-strip {
-            background: #002147;
-            color: rgba(255,255,255,.75);
-            text-align: center;
-            padding: .6rem 1rem;
-            font-size: .82rem;
-            letter-spacing: .04em;
-        }
-        .comm-area-strip strong { color: #c9a227; }
 
         /* Properties grid */
         .comm-properties { padding: 5rem 1.5rem; background: #F4F4F4; }
@@ -426,75 +420,6 @@
         .owner-role { font-size: .78rem; color: rgba(255,255,255,.45); margin-top: .2rem; }
 
         /* ── Fleet Banner ── */
-        .comm-fleet-banner {
-            position: relative;
-            height: 440px;
-            overflow: hidden;
-        }
-        .comm-fleet-banner-bg {
-            position: absolute;
-            inset: 0;
-            background: url('images/gallery/crew-fleet-trucks.jpg?v=2') center 60% / cover no-repeat;
-            transform: scale(1.04);
-            transition: transform 10s ease;
-        }
-        .comm-fleet-banner:hover .comm-fleet-banner-bg { transform: scale(1); }
-        .comm-fleet-overlay {
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(100deg, rgba(0, 33, 71,.93) 0%, rgba(0, 33, 71,.72) 55%, rgba(0, 33, 71,.35) 100%);
-            display: flex;
-            align-items: center;
-        }
-        .comm-fleet-content {
-            max-width: 1100px;
-            margin: 0 auto;
-            padding: 0 2rem;
-            width: 100%;
-        }
-        .fleet-eyebrow {
-            text-transform: uppercase;
-            font-size: .72rem;
-            font-weight: 700;
-            letter-spacing: .16em;
-            color: #c9a227;
-            margin-bottom: .85rem;
-        }
-        .fleet-headline {
-            font-family: 'Barlow Condensed', 'Inter', sans-serif;
-            font-size: clamp(2.6rem, 5.5vw, 4rem);
-            font-weight: 700;
-            color: #fff;
-            line-height: 1.05;
-            margin-bottom: 1rem;
-            text-transform: uppercase;
-            letter-spacing: .02em;
-            max-width: 540px;
-        }
-        .fleet-headline .gold { color: #c9a227; }
-        .fleet-sub {
-            font-size: .98rem;
-            color: rgba(255,255,255,.65);
-            max-width: 420px;
-            line-height: 1.65;
-            margin-bottom: 1.75rem;
-        }
-        .fleet-chips {
-            display: flex;
-            gap: .65rem;
-            flex-wrap: wrap;
-        }
-        .fleet-chip {
-            background: rgba(201,162,39,.15);
-            border: 1px solid rgba(201,162,39,.35);
-            border-radius: 5px;
-            padding: .35rem .85rem;
-            font-size: .8rem;
-            font-weight: 600;
-            color: #e8c84a;
-            text-transform: uppercase;
-            letter-spacing: .06em;
-        }
 
         /* ── Photo Proof Section ── */
         .comm-proof {
@@ -660,91 +585,86 @@
       "areaServed": ["London", "St. Thomas", "Strathroy", "Dorchester", "Hamilton", "Sarnia", "Niagara Falls"]
     }
     </script>
+    <link rel="stylesheet" href="photo-hero.css?v=4">
 </head>
 
 <body>
     <!-- Header -->
-    <header class="header">
+    <header class="header home-header">
+        <!-- Row 1: Top Utility Bar -->
         <div class="utility-bar">
             <div class="utility-container">
                 <div class="utility-left">
-                    <a href="mailto:corexteriors@gmail.com" class="utility-link">
-                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-                            <polyline points="22,6 12,13 2,6"></polyline>
-                        </svg>
-                        <span>corexteriors@gmail.com</span>
-                    </a>
                     <a href="tel:519-712-1431" class="utility-link">
                         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                            <path
+                                d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z">
+                            </path>
                         </svg>
                         <span>519-712-1431</span>
-                    </a>
-                    <a href="https://www.facebook.com/corexteriorslondon/" target="_blank" rel="noopener" class="utility-link" aria-label="Core Exteriors on Facebook">
-                        <svg class="icon" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
-                    </a>
-                    <a href="https://www.instagram.com/coreexteriors" target="_blank" rel="noopener" class="utility-link" aria-label="Core Exteriors on Instagram">
-                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
                     </a>
                 </div>
                 <div class="utility-right">
                     <div class="lang-buttons">
-                        <button class="lang-toggle lang-en active" id="langToggleEN" aria-label="Switch to English"><span class="lang-text">EN</span></button>
-                        <button class="lang-toggle lang-fr" id="langToggleFR" aria-label="Switch to French"><span class="lang-text">FR</span></button>
+                        <button class="lang-toggle lang-en active" id="langToggleEN" aria-label="Switch to English">
+                            <span class="lang-text">EN</span>
+                        </button>
+                        <button class="lang-toggle lang-fr" id="langToggleFR" aria-label="Switch to French">
+                            <span class="lang-text">FR</span>
+                        </button>
                     </div>
                 </div>
             </div>
         </div>
 
+        <!-- Row 2: Main Menu Bar -->
         <nav class="main-nav">
             <div class="nav-container">
-                <a href="index.html" class="logo">
-                    <picture><source srcset="https://pub-0c3adb3379354c6ca30653364ff800d8.r2.dev/logo-letterform.webp" type="image/webp"><img src="https://pub-0c3adb3379354c6ca30653364ff800d8.r2.dev/logo-letterform.png" alt="Core Exteriors" class="logo-image"></picture>
+                <a href="index.html" class="logo home-wordmark notranslate" translate="no" aria-label="Core Exteriors home">
+                    <span>CORE</span> <span class="ext">EXTERIORS</span>
                 </a>
+
                 <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle menu">
                     <span class="hamburger"></span>
                 </button>
+
                 <ul class="nav-links" id="navLinks">
-                    <li><a href="commercial.html" class="active">Commercial</a></li>
+                    <li><a href="commercial.html" class="active" aria-current="page">Commercial</a></li>
+                    <li><a href="care">CORE Care</a></li>
                     <li><a href="index.html#services">Services</a></li>
                     <li><a href="index.html#gallery">Our Work</a></li>
                     <li><a href="index.html#faq">FAQ</a></li>
                 </ul>
-                <a href="#quoteFormContainer" class="cta-button" onclick="document.getElementById('name').focus()">GET A COMMERCIAL BID</a>
+
+                <a href="#quoteFormContainer" class="cta-button" aria-haspopup="dialog">GET A COMMERCIAL BID</a>
             </div>
         </nav>
     </header>
 
     <!-- Hero -->
-    <section class="hero">
-        <div class="hero-container">
-            <div class="hero-content">
-                <div class="hero-wordmark" role="img" aria-label="Core Exteriors"><span class="wm-core">CORE</span><span class="wm-ext">E<span class="wm-x">X</span>TERIORS</span></div>
-                <h1 class="hero-headline">
-                    <span class="headline-line">Premium Commercial</span>
-                    <span class="headline-line accent">Exterior Maintenance.</span>
-                </h1>
-                <p class="hero-subheadline">
-                    One company. One point of contact. Every exterior service your property portfolio needs — done right.
-                </p>
-                <div class="hero-features">
-                    <div class="hero-feature">
-                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
-                        <span>$5M Liability Insurance</span>
-                    </div>
-                    <div class="hero-feature">
-                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
-                        <span>WSIB Compliant &amp; Working at Heights</span>
-                    </div>
-                    <div class="hero-feature">
-                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
-                        <span>Net 30 Billing · No Franchise Fees</span>
-                    </div>
+    <section class="crew-hero truck-hero">
+        <!-- Plays once and stops on both trucks. People who ask for less motion get the last frame as a picture. -->
+        <video class="crew-hero-photo" poster="images/work/trucks-arrive-start.jpg?v=5" width="1600" height="978" autoplay muted playsinline preload="auto" aria-label="A Core Exteriors truck pulls out of a driveway and stops beside a second one">
+            <source src="images/work/trucks-arrive-small.mp4?v=5" type="video/mp4" media="(max-width: 600px)">
+            <source src="images/work/trucks-arrive.mp4?v=5" type="video/mp4">
+        </video>
+        <img class="crew-hero-photo crew-hero-still" src="images/work/trucks-arrive-end.jpg?v=5" alt="Two Core Exteriors trucks in navy camo wraps with ladder racks" width="1600" height="978" loading="lazy">
+        <div class="crew-hero-inner">
+            <div class="crew-hero-text">
+                <h1>One crew for every property you manage.</h1>
+                <p class="crew-hero-lead">Commercial exterior maintenance for plazas, condos, offices and industrial sites across Southern Ontario. $5M insured, WSIB compliant, and a written quote within 48 hours.</p>
+                <div class="crew-hero-actions">
+                    <button type="button" class="crew-hero-btn" id="openQuote" aria-haspopup="dialog" aria-controls="quoteDialog">Book a free site walkthrough</button>
+                    <a href="tel:519-712-1431" class="crew-hero-call">519-712-1431</a>
                 </div>
             </div>
-            <div class="hero-form-wrapper" id="quoteFormContainer">
-                <div class="quote-form-card">
+        </div>
+    </section>
+
+    <!-- Bid form (opens from every "Request a Bid" button) -->
+    <dialog class="quote-dialog" id="quoteDialog" aria-label="Request a commercial bid">
+        <button type="button" class="quote-dialog-close" id="closeQuote" aria-label="Close">&times;</button>
+        <div class="quote-form-card">
                     <div class="form-seal-wrap">
                         <picture><source srcset="https://pub-0c3adb3379354c6ca30653364ff800d8.r2.dev/logo-emblem.webp" type="image/webp"><img src="https://pub-0c3adb3379354c6ca30653364ff800d8.r2.dev/logo-emblem.png" alt="Core Exteriors Seal" class="form-seal"></picture>
                     </div>
@@ -770,57 +690,7 @@
                         COIs provided before your first job
                     </p>
                 </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Service Area Strip -->
-    <div class="comm-area-strip">
-        Serving all of Southern Ontario — <strong>Sarnia · London · Hamilton · Niagara Falls</strong> and every community in between
-    </div>
-
-    <!-- Trust Bar -->
-    <section class="trust-bar">
-        <div class="trust-container">
-            <div class="trust-item">
-                <svg class="trust-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
-                <span>$5M Liability Insurance</span>
-            </div>
-            <div class="trust-divider"></div>
-            <div class="trust-item">
-                <svg class="trust-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
-                <span>WSIB Compliant</span>
-            </div>
-            <div class="trust-divider"></div>
-            <div class="trust-item">
-                <svg class="trust-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
-                <span>2 Fleet Trucks · 20+ Crew Daily</span>
-            </div>
-            <div class="trust-divider"></div>
-            <div class="trust-item">
-                <svg class="trust-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                <span>Same &amp; Next Day Available</span>
-            </div>
-        </div>
-    </section>
-
-    <!-- Fleet Banner -->
-    <section class="comm-fleet-banner">
-        <div class="comm-fleet-banner-bg"></div>
-        <div class="comm-fleet-overlay">
-            <div class="comm-fleet-content">
-                <p class="fleet-eyebrow">Our Fleet &amp; Presence</p>
-                <h2 class="fleet-headline">2 Trucks.<br><span class="gold">Always Ready.</span></h2>
-                <p class="fleet-sub">Every vehicle is fully equipped, every driver is certified, and every job is backed by $5M in liability coverage. We look professional because we are.</p>
-                <div class="fleet-chips">
-                    <span class="fleet-chip">2 Fleet Trucks</span>
-                    <span class="fleet-chip">Working at Heights Certified</span>
-                    <span class="fleet-chip">$5M Insured</span>
-                    <span class="fleet-chip">WSIB Compliant</span>
-                </div>
-            </div>
-        </div>
-    </section>
+    </dialog>
 
     <!-- Properties We Serve -->
     <section class="comm-properties">
@@ -966,7 +836,7 @@
             </div>
 
             <div style="margin-top:2rem;">
-                <a href="#quoteFormContainer" onclick="document.getElementById('name').focus()" class="cta-primary">Request a Bid for Your Property</a>
+                <a href="#quoteFormContainer" class="cta-primary">Request a Bid for Your Property</a>
             </div>
         </div>
     </section>
@@ -1256,7 +1126,7 @@
 
             <div class="proof-photos-row">
                 <div class="proof-photo-card">
-                    <img src="images/gallery/crew-fleet-trucks.jpg?v=2" alt="Core Exteriors branded fleet trucks — corexteriors.ca" loading="lazy">
+                    <img src="images/gallery/crew-fleet-trucks.jpg?v=3" alt="Two Core Exteriors trucks in navy camo wraps with ladder racks" loading="lazy">
                     <div class="proof-photo-card-cap">
                         <h4>Branded Fleet</h4>
                         <p>2 fully equipped trucks — power washing, window cleaning, and restoration services on every vehicle.</p>
@@ -1351,7 +1221,7 @@
         <h2>Let's Start With a Free Site Walkthrough</h2>
         <p>No commitment, no pressure. Just a conversation about your property and what we can do for you.</p>
         <div class="cta-pair">
-            <a href="#quoteFormContainer" class="cta-primary" onclick="document.getElementById('name').focus()">Request a Bid</a>
+            <a href="#quoteFormContainer" class="cta-primary">Request a Bid</a>
             <a href="tel:519-712-1431" class="cta-secondary">Call 519-712-1431</a>
         </div>
         <div class="owners-row">
@@ -1365,7 +1235,7 @@
             </div>
         </div>
         <p style="color:rgba(255,255,255,.3);font-size:.78rem;margin-top:1.5rem;">
-            203 Cambridge St, London, ON N6H 1N6 &nbsp;·&nbsp; corexteriors@gmail.com &nbsp;·&nbsp; Emergency: 647-764-7799
+            203 Cambridge St, London, ON N6H 1N6 &nbsp;·&nbsp; corexteriors@gmail.com &nbsp;·&nbsp; Emergency: 519-712-1431
         </p>
     </section>
 
@@ -1438,7 +1308,31 @@
         </div>
     </footer>
 
+    <!-- Email-only quote pop-up: covers and blurs the page once someone starts scrolling (photo-hero.js) -->
+    <dialog class="email-pop" id="emailPop" data-page="commercial" aria-labelledby="emailPopTitle" tabindex="-1">
+      <div class="email-pop-card">
+        <button type="button" class="email-pop-close" aria-label="Close">&times;</button>
+        <h2 id="emailPopTitle">One less thing to manage.</h2>
+        <form>
+            <label for="popEmail">Windows, walls, walkways, snow. Drop your email and our crew takes it from there.</label>
+            <div class="email-pop-row">
+                <input type="email" id="popEmail" name="email" placeholder="Your email" autocomplete="email" maxlength="254" pattern="[^@\s]+@[^@\s]+\.[^@\s]{2,}" title="Please enter your full email address" required>
+                <button type="submit">Start with my property</button>
+            </div>
+            <input type="text" name="website" class="email-pop-trap" tabindex="-1" autocomplete="off" aria-hidden="true">
+        </form>
+        <p class="email-pop-error" role="alert" hidden>That didn't go through. Please try again, or call <a href="tel:519-712-1431">519-712-1431</a>.</p>
+        <p class="email-pop-done" role="status"></p>
+      </div>
+    </dialog>
+
+    <!-- Google Translate Element (Hidden) -->
+    <div id="google_translate_element" style="display:none;"></div>
+
     <script src="script.js?v=4"></script>
+    <script src="/seasonal.js?v=2" defer></script>
+    <script src="season-offer.js?v=2"></script>
+    <script src="photo-hero.js?v=2"></script>
     <script>
         function showTab(id) {
             document.querySelectorAll('.svc-panel').forEach(p => p.classList.remove('active'));

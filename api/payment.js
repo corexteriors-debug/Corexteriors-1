@@ -5,6 +5,7 @@ const { generateEstimatePDF } = require('./_estimatePdf');
 const { createPayLink, publicView, getLink, startCheckout, voidLink } = require('./_paylink');
 const plans = require('./_plan');
 const { isWorker } = require('./_measure');
+const { ratingHtml } = require('./_rating');
 
 // Routes (one function — the Hobby plan caps us at 12):
 //   GET  /api/payment?action=link&code=…      public: what the /pay/<code> page shows
@@ -136,6 +137,7 @@ module.exports = async (req, res) => {
                 repName,
                 invoicePdfBytes,
                 estimateNumber: estData.estimateNumber,
+                leadId,
             });
         } catch (err) {
             console.error('Payment email error:', err.message);
@@ -147,7 +149,7 @@ module.exports = async (req, res) => {
     }
 };
 
-async function sendPaymentEmail({ clientName, clientEmail, amount, feeAmount, checkoutUrl, isDeposit, description, repName, invoicePdfBytes, estimateNumber }) {
+async function sendPaymentEmail({ clientName, clientEmail, amount, feeAmount, checkoutUrl, isDeposit, description, repName, invoicePdfBytes, estimateNumber, leadId }) {
     const gmailUser = process.env.GMAIL_USER || 'corexteriors@gmail.com';
     const gmailPass = process.env.GMAIL_APP_PASSWORD;
     if (!gmailPass) return false;
@@ -208,6 +210,7 @@ async function sendPaymentEmail({ clientName, clientEmail, amount, feeAmount, ch
     <p style="margin-top:16px">Best regards,<br><strong>${repName}</strong><br>Core Exteriors<br>
       <a href="mailto:corexteriors@gmail.com" style="color:#0a1628">corexteriors@gmail.com</a>
     </p>
+    ${ratingHtml({ leadId, estimateNumber })}
   </div>
   <div style="background:#0a1628;padding:14px 32px;border-radius:0 0 12px 12px;text-align:center">
     <p style="color:#8899aa;font-size:11px;margin:0">203 Cambridge St, London, ON, N6H 1N6 &nbsp;|&nbsp; 519-712-1431 &nbsp;|&nbsp; corexteriors.ca</p>

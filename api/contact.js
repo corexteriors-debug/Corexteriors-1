@@ -1,7 +1,10 @@
 const nodemailer = require('nodemailer');
 const { kv } = require('@vercel/kv');
+const { thanksMail } = require('./_thanks');
+const { createCareOffer, readCareOffer, publicOffer, claimCareOffer } = require('./_careOffer');
+const { offerFor } = require('../season-offer.js');
 
-async function saveLeadToCrm({ name, email, phone, address, serviceLabel, message, company, source }) {
+async function saveLeadToCrm({ name, email, phone, address, serviceLabel, message, company, source, commercial }) {
     // Website submissions are raw, unqualified inquiries — they land in the
     // Sales Leads tab (quick-leads) for a rep to call and qualify, same storage
     // Facebook Ads leads use, not directly in the Sales tab's estimate/job records.
@@ -13,7 +16,7 @@ async function saveLeadToCrm({ name, email, phone, address, serviceLabel, messag
         email: email || '',
         salesRep: '',
         estimateNumber: '',
-        source: company ? 'Website (Commercial)' : 'Website (Residential)',
+        source: company || commercial ? 'Website (Commercial)' : 'Website (Residential)',
         campaign: '',
         adName: source || '', // which page/form this came from (e.g. 'contact.html')
         callStatus: 'New',
@@ -92,16 +95,110 @@ async function saveFeedbackToCrm(fb) {
     return match ? { key: match.key, client } : null;
 }
 
+// The email-only pop-up on the home and commercial pages. No confirmation goes to the visitor:
+// this lands in our inbox as a "New Quote Request" and the sales agent drafts the reply for Luke.
+const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const isEmail = (s) => s.length <= 254 && /^[^\s@<>"(),:;\\[\]]+@[^\s@<>"(),:;\\[\]]+\.[a-z0-9-]{2,}$/i.test(s);
+
+async function handleEmailQuote(req, res) {
+    // People never see this field. Bots fill it in.
+    if (String(req.body.website || '').trim()) return res.status(200).json({ success: true });
+
+    const email = String(req.body.email || '').trim();
+    if (!isEmail(email)) return res.status(400).json({ error: 'A valid email is required' });
+
+    const commercial = req.body.page === 'commercial';
+    const page = commercial ? 'commercial page' : 'home page';
+    const offer = offerFor(String(req.body.offer || ''));
+    const promised = offer ? ` The pop-up offered them ${offer.percent}% off ${offer.service} (ends ${offer.ends}), so take it off if that's what they book.` : '';
+    const note = `Left only their email in the pop-up on the ${page}, so there is no name, phone, address or service yet. Ask what they need and for the property address.${promised}`;
+
+    // Save first so the request isn't lost even if the email fails. The email stands in for the name.
+    try {
+        await saveLeadToCrm({ name: email, email, serviceLabel: 'Not given', message: note, source: `email pop-up (${page})`, commercial });
+    } catch (crmError) {
+        console.error('Failed to save email-only lead to CRM:', crmError);
+    }
+
+    const gmailUser = process.env.GMAIL_USER || 'corexteriors@gmail.com';
+    const gmailPass = process.env.GMAIL_APP_PASSWORD;
+    if (!gmailPass) {
+        console.error('GMAIL_APP_PASSWORD not configured');
+        return res.status(500).json({ error: 'Email service not configured' });
+    }
+
+    const rows = [
+        ['Email', email], ['Message', note],
+        ['When', new Date().toLocaleString('en-CA', { timeZone: 'America/Toronto' })],
+    ];
+    try {
+        await nodemailer.createTransport({ service: 'gmail', auth: { user: gmailUser, pass: gmailPass } }).sendMail({
+            from: `"Core Exteriors Website" <${gmailUser}>`,
+            to: gmailUser,
+            replyTo: email,
+            subject: `🔔 New Quote Request — ${email} (email only)`,
+            text: rows.map(([k, v]) => `${k}: ${v}`).join('\n'),
+            html: `<table style="font-family:Arial,sans-serif;font-size:14px;color:#333;border-collapse:collapse">${rows
+                .map(([k, v]) => `<tr><td style="padding:6px 16px 6px 0;color:#666;vertical-align:top"><strong>${k}</strong></td><td style="padding:6px 0">${escapeHtml(v)}</td></tr>`)
+                .join('')}</table>`,
+        });
+        return res.status(200).json({ success: true });
+    } catch (err) {
+        console.error('Email-only quote request failed:', err);
+        return res.status(500).json({ error: 'Failed to send. Please try again.' });
+    }
+}
+
 module.exports = async (req, res) => {
     // CORS
     res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
     if (req.method === 'OPTIONS') return res.status(200).end();
+
+    // First-month accept page. Lives here because the project is at the function limit.
+    if (req.query && req.query.kind === 'care-offer') {
+        try {
+            if (req.method === 'GET') {
+                const offer = await readCareOffer(kv, req.query.t);
+                if (!offer) return res.status(404).json({ error: 'This offer link is no longer valid.' });
+                return res.status(200).json(publicOffer(offer));
+            }
+            if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+            const claimed = await claimCareOffer(kv, req.body && req.body.token, req.body || {});
+            if (claimed.error) return res.status(claimed.status).json({ error: claimed.error });
+            const gmailUser = process.env.GMAIL_USER || 'corexteriors@gmail.com';
+            const gmailPass = process.env.GMAIL_APP_PASSWORD;
+            if (gmailPass && !claimed.already) {
+                const transporter = nodemailer.createTransport({ service: 'gmail', auth: { user: gmailUser, pass: gmailPass } });
+                const offer = claimed.offer;
+                await transporter.sendMail({
+                    from: `"Core Exteriors Website" <${gmailUser}>`,
+                    to: gmailUser,
+                    replyTo: offer.email,
+                    subject: `CORE Care first month accepted — ${offer.name}`,
+                    text: [
+                        `${offer.name} accepted the CORE Care first month.`,
+                        `Email: ${offer.email}`,
+                        `Phone: ${offer.phone || 'Not given'}`,
+                        `Address: ${offer.address}`,
+                        `Best time to reach: ${offer.callTime}`,
+                        offer.note ? `Property note: ${offer.note}` : 'Property note: none',
+                    ].join('\n'),
+                });
+            }
+            return res.status(200).json({ success: true, claimed: true });
+        } catch (err) {
+            console.error('Care offer failed:', err);
+            return res.status(500).json({ error: 'Could not save that just now. Please call 519-712-1431.' });
+        }
+    }
 
     if (req.method !== 'POST') {
         return res.status(405).json({ error: 'Method not allowed' });
     }
+
+    if (req.body && req.body.kind === 'email-quote') return handleEmailQuote(req, res);
 
     // Review page (review.html): star rating + private feedback for Luke. Lives here because the
     // project is at the 12-function limit. The agents' watcher reads this email into the CRM.
@@ -148,11 +245,14 @@ module.exports = async (req, res) => {
     }
 
     try {
-        const { name, email, phone, address, service, message, company, source } = req.body;
+        const { name, email, phone, address, service, message, company, source, home, visits, notes, optional } = req.body;
 
-        if (!name || !email || !phone) {
-            return res.status(400).json({ error: 'Name, email, and phone are required' });
+        // CORE Care asks for name and email only. Every other form still needs a phone number.
+        const isCareForm = String(source || '') === 'care.html' || (Array.isArray(service) ? service : String(service || '').split(',')).map(s => String(s).trim()).includes('core-care');
+        if (!name || !email || (!isCareForm && !phone)) {
+            return res.status(400).json({ error: isCareForm ? 'Name and email are required' : 'Name, email, and phone are required' });
         }
+        const phoneText = String(phone || '').trim();
 
         const serviceLabels = {
             'deck-building': 'Deck Building',
@@ -177,6 +277,7 @@ module.exports = async (req, res) => {
             'windows-gutters': 'Windows & Gutters',
             'decks-fences': 'Decks & Fences',
             'lawn-seasonal': 'Lawn Care & Yard Cleanups',
+            'core-care': 'CORE Care plan (12-month)',
             'other': 'Other / Not sure'
         };
         const serviceList = (Array.isArray(service) ? service : String(service || '').split(','))
@@ -185,17 +286,36 @@ module.exports = async (req, res) => {
         const now = new Date().toLocaleString('en-CA', { timeZone: 'America/Toronto' });
 
         // Save to CRM first so the inquiry isn't lost even if email fails
+        let lead = null;
         try {
-            await saveLeadToCrm({ name, email, phone, address, serviceLabel, message, company, source });
+            lead = await saveLeadToCrm({ name, email, phone, address, serviceLabel, message, company, source });
         } catch (crmError) {
             console.error('Failed to save lead to CRM:', crmError);
         }
 
+        let offerUrl = '';
+        let offerToken = '';
+        const careLead = String(source || '') === 'care.html' || (Array.isArray(service) ? service : String(service || '').split(',')).includes('core-care');
+        if (careLead && lead && lead.id) {
+            try {
+                const offer = await createCareOffer(kv, { leadId: lead.id, name, email, phone, address });
+                offerToken = offer.token;
+                offerUrl = `https://corexteriors.ca/care-offer?t=${offerToken}`;
+            } catch (offerError) {
+                console.error('Failed to create Care offer:', offerError);
+            }
+        }
+        const thanks = thanksMail({ name, serviceLabel, source, serviceList, home, visits, address, notes, optional, offerUrl });
+
         const gmailUser = process.env.GMAIL_USER || 'corexteriors@gmail.com';
         const gmailPass = process.env.GMAIL_APP_PASSWORD;
 
+        // The lead is already saved above. If mail is down, tell the visitor it worked
+        // (their request is safe) instead of showing an error that makes them resubmit.
+        const leadSaved = !!(lead && lead.id);
         if (!gmailPass) {
             console.error('GMAIL_APP_PASSWORD not configured');
+            if (leadSaved) return res.status(200).json({ success: true, emailed: false, offerToken });
             return res.status(500).json({ error: 'Email service not configured' });
         }
 
@@ -204,6 +324,7 @@ module.exports = async (req, res) => {
             auth: { user: gmailUser, pass: gmailPass }
         });
 
+        try {
         // 1. Email to Core Exteriors team — new lead notification
         await transporter.sendMail({
             from: `"Core Exteriors Website" <${gmailUser}>`,
@@ -220,10 +341,11 @@ module.exports = async (req, res) => {
     <table style="width:100%;border-collapse:collapse;font-size:14px">
       <tr><td style="padding:8px 0;color:#888;width:120px"><strong>Name</strong></td><td style="padding:8px 0">${name}</td></tr>
       <tr><td style="padding:8px 0;color:#888"><strong>Email</strong></td><td style="padding:8px 0"><a href="mailto:${email}">${email}</a></td></tr>
-      <tr><td style="padding:8px 0;color:#888"><strong>Phone</strong></td><td style="padding:8px 0"><a href="tel:${phone}">${phone}</a></td></tr>
+      <tr><td style="padding:8px 0;color:#888"><strong>Phone</strong></td><td style="padding:8px 0">${phoneText ? `<a href="tel:${phoneText}">${phoneText}</a>` : 'Not given'}</td></tr>
       <tr><td style="padding:8px 0;color:#888"><strong>Address</strong></td><td style="padding:8px 0">${address || 'Not provided'}</td></tr>
       <tr><td style="padding:8px 0;color:#888"><strong>Service</strong></td><td style="padding:8px 0">${serviceLabel}</td></tr>
-      ${message ? `<tr><td style="padding:8px 0;color:#888;vertical-align:top"><strong>Message</strong></td><td style="padding:8px 0">${message.replace(/\n/g, '<br>')}</td></tr>` : ''}
+      ${message ? `<tr><td style="padding:8px 0;color:#888;vertical-align:top"><strong>Message</strong></td><td style="padding:8px 0">${String(message).replace(/[&<>]/g, '').replace(/\n/g, '<br>')}</td></tr>` : ''}
+      ${thanks.care ? `<tr><td style="padding:8px 0;color:#888"><strong>Visit</strong></td><td style="padding:8px 0">${thanks.visit ? 'Representative should go see them' : (thanks.optional ? 'No visit promised yet' : 'Optional details left blank, reach out first')}</td></tr>` : ''}
     </table>
   </div>
   <div style="background:#0a1628;padding:14px 32px;border-radius:0 0 12px 12px;text-align:center">
@@ -232,41 +354,22 @@ module.exports = async (req, res) => {
 </div>`
         });
 
-        // 2. Confirmation email to the customer
+        // 2. Confirmation email to the customer: Luke's note, branded, with the CORE Care offer when it applies.
         await transporter.sendMail({
-            from: `"Core Exteriors" <${gmailUser}>`,
+            from: `"Luke at Core Exteriors" <${gmailUser}>`,
             to: email,
-            subject: `Thanks for reaching out, ${name.split(' ')[0]}! — Core Exteriors`,
-            html: `
-<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;color:#333">
-  <div style="background:#0a1628;padding:24px 32px;border-radius:12px 12px 0 0">
-    <h1 style="color:#fff;margin:0;font-size:22px">Core Exteriors</h1>
-    <p style="color:#8899aa;margin:6px 0 0;font-size:13px">Professional Exterior Services — London, Ontario</p>
-  </div>
-  <div style="padding:28px 32px;background:#f8f9fa;border:1px solid #e9ecef;border-top:none">
-    <p style="font-size:16px">Hi <strong>${name.split(' ')[0]}</strong>,</p>
-    <p>Thank you for your interest in our <strong>${serviceLabel}</strong> services! We've received your request and a member of our team will get back to you within <strong>24 hours</strong> with a detailed quote.</p>
-    <div style="background:#fff;border:1px solid #e0e0e0;border-radius:10px;padding:16px;margin:20px 0">
-      <p style="margin:0 0 8px;font-size:13px;color:#888"><strong>Your Request Summary</strong></p>
-      <p style="margin:4px 0;font-size:14px">📋 <strong>Service:</strong> ${serviceLabel}</p>
-      ${address ? `<p style="margin:4px 0;font-size:14px">📍 <strong>Address:</strong> ${address}</p>` : ''}
-      ${message ? `<p style="margin:4px 0;font-size:14px">💬 <strong>Details:</strong> ${message}</p>` : ''}
-    </div>
-    <p>In the meantime, feel free to reach us anytime:</p>
-    <ul style="list-style:none;padding:0;font-size:14px;line-height:2">
-      <li>📞 <strong><a href="tel:519-712-1431" style="color:#1a2a4a">519-712-1431</a></strong></li>
-      <li>📧 <strong><a href="mailto:corexteriors@gmail.com" style="color:#1a2a4a">corexteriors@gmail.com</a></strong></li>
-    </ul>
-    <p>We look forward to working with you!</p>
-    <p style="font-weight:600;color:#1a2a4a;margin-bottom:0">— The Core Exteriors Team</p>
-  </div>
-  <div style="background:#0a1628;padding:14px 32px;border-radius:0 0 12px 12px;text-align:center">
-    <p style="color:#8899aa;font-size:11px;margin:0">203 Cambridge St, London, ON, N6H 1N6 &nbsp;|&nbsp; 519-712-1431 &nbsp;|&nbsp; corexteriors.ca</p>
-  </div>
-</div>`
+            replyTo: gmailUser,
+            subject: thanks.subject,
+            text: thanks.text,
+            html: thanks.html
         });
+        } catch (mailError) {
+            console.error('Contact email failed:', mailError);
+            if (leadSaved) return res.status(200).json({ success: true, emailed: false, offerToken });
+            throw mailError;
+        }
 
-        return res.status(200).json({ success: true, message: 'Emails sent successfully' });
+        return res.status(200).json({ success: true, message: 'Emails sent successfully', offerToken });
 
     } catch (error) {
         console.error('Contact API error:', error);
