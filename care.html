@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <!-- Cookie notice and off switch: must stay above the Google and Meta code -->
+    <script src="/cookies.js?v=1"></script>
+
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-E2LSN9ENFB"></script>
     <script>
@@ -32,11 +35,16 @@
     <meta property="og:title" content="CORE Care: Year-Round Exterior Maintenance | Core Exteriors">
     <meta property="og:description" content="One 12-month plan for windows, gutters and snow. Get a written plan for your home within 24 hours.">
     <meta property="og:site_name" content="Core Exteriors">
-    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="icon" type="image/png" href="https://pub-0c3adb3379354c6ca30653364ff800d8.r2.dev/logo-mark.png">
+    <link rel="apple-touch-icon" href="https://pub-0c3adb3379354c6ca30653364ff800d8.r2.dev/logo-mark.png">
+    <meta property="og:image" content="https://corexteriors.ca/images/gallery/og-logo.jpg?v=1">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Core Exteriors logo">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Montserrat:wght@700;800&display=swap">
-    <link rel="stylesheet" href="styles.css?v=20">
+    <link rel="stylesheet" href="styles.css?v=21">
 </head>
 <body>
 
@@ -80,12 +88,7 @@
 
         <nav class="main-nav">
             <div class="nav-container">
-                <a href="index.html" class="logo">
-                    <picture>
-                        <source srcset="https://pub-0c3adb3379354c6ca30653364ff800d8.r2.dev/logo-letterform.webp" type="image/webp">
-                        <img src="https://pub-0c3adb3379354c6ca30653364ff800d8.r2.dev/logo-letterform.png" alt="Core Exteriors" class="logo-image">
-                    </picture>
-                </a>
+                <a href="index.html" class="logo home-wordmark notranslate" translate="no" aria-label="Core Exteriors home"><span>CORE</span> <span class="ext">EXTERIORS</span></a>
                 <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle menu">
                     <span class="hamburger"></span>
                 </button>
@@ -102,58 +105,94 @@
     </header>
 
 
-    <!-- Hero + form: the lead comes first -->
+    <!-- Hero + game: the lead comes first -->
     <section class="care-hero-band">
       <div class="care-hero">
         <h1>CORE Care: Your Home Looked After All Year</h1>
-        <p class="care-hero-lead">One 12-month plan for windows, gutters and snow. We send a written plan within 24 hours. No card needed.</p>
+        <p class="care-hero-lead">Windows, gutters and snow. One plan, all year.</p>
         <div class="care-form-card" id="careFormCard">
-            <h2>Get your CORE Care plan</h2>
-            <p class="care-form-sub">Name, phone and email is enough. Address can wait.</p>
+            <h2 id="careFormTitle">Get your CORE Care plan</h2>
+            <div class="care-progress" id="careProgress"><i class="on" aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><span class="care-sr" id="careStepLabel">Step 1 of 3</span></div>
             <form id="careForm" novalidate>
-                <div class="care-fields">
-                    <input type="text" name="name" placeholder="Full name" autocomplete="name" required>
-                    <input type="tel" name="phone" placeholder="Phone number" autocomplete="tel" inputmode="tel" required>
-                    <input type="email" name="email" placeholder="Email address" autocomplete="email" required>
+                <div class="care-panel show" data-step="1">
+                    <fieldset class="care-set">
+                        <legend class="care-q">Which seasons?</legend>
+                        <div class="care-year" id="careYear" aria-hidden="true">
+                            <div class="care-year-bar"><i></i><i></i><i></i><i></i></div>
+                            <span class="care-year-count" id="careYearCount">0 of 4</span>
+                        </div>
+                        <div class="care-seasons">
+                            <div class="care-season">
+                                <input type="checkbox" id="cz-spring" name="season" value="Spring">
+                                <label for="cz-spring">
+                                    <span class="care-season-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9"/><path d="M12 12c0-4 3-7 7-7 0 4-3 7-7 7z"/><path d="M12 15c0-3-2.5-5.5-6-5.5 0 3 2.5 5.5 6 5.5z"/></svg></span>
+                                    <span class="care-season-name">Spring</span>
+                                    <span class="care-season-job">Windows and gutters</span>
+                                    <span class="care-season-tick" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+                                </label>
+                            </div>
+                            <div class="care-season">
+                                <input type="checkbox" id="cz-summer" name="season" value="Summer">
+                                <label for="cz-summer">
+                                    <span class="care-season-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span>
+                                    <span class="care-season-name">Summer</span>
+                                    <span class="care-season-job">Fresh glass</span>
+                                    <span class="care-season-tick" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+                                </label>
+                            </div>
+                            <div class="care-season">
+                                <input type="checkbox" id="cz-fall" name="season" value="Fall">
+                                <label for="cz-fall">
+                                    <span class="care-season-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19C5 10 10 5 20 4c-1 10-6 15-15 15z"/><path d="M5 19l8-8"/></svg></span>
+                                    <span class="care-season-name">Fall</span>
+                                    <span class="care-season-job">Gutters cleared</span>
+                                    <span class="care-season-tick" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+                                </label>
+                            </div>
+                            <div class="care-season">
+                                <input type="checkbox" id="cz-winter" name="season" value="Winter">
+                                <label for="cz-winter">
+                                    <span class="care-season-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5"/></svg></span>
+                                    <span class="care-season-name">Winter</span>
+                                    <span class="care-season-job">Snow and salting</span>
+                                    <span class="care-season-tick" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+                                </label>
+                            </div>
+                        </div>
+                    </fieldset>
+                    <div class="care-err" data-err="form" role="alert"></div>
+                    <button type="button" class="care-btn next care-submit" data-next>Continue</button>
                 </div>
-                <details class="care-more">
-                    <summary>Optional details</summary>
+                <div class="care-panel" data-step="2">
+                    <div class="care-scratch" id="careScratch">
+                        <div class="care-prize" id="carePrize" aria-hidden="true">
+                            <span class="care-prize-big"><span class="care-prize-gold">1st month free,</span> on us!</span>
+                            <span class="care-prize-fine">Only if you accept it. No card.</span>
+                        </div>
+                        <canvas class="care-foil" id="careFoil" aria-hidden="true"></canvas>
+                    </div>
+                    <p class="care-sr" id="careWon" aria-live="polite"></p>
+                    <button type="button" class="care-reveal-btn" id="careRevealBtn">Reveal for me</button>
                     <div class="care-fields">
-                        <input type="text" name="address" placeholder="Property address (optional)" autocomplete="street-address">
+                        <input type="text" name="name" placeholder="Full name" autocomplete="name" aria-label="Full name" required>
+                        <input type="email" name="email" placeholder="Email address" autocomplete="email" aria-label="Email address" required>
                     </div>
-                    <p class="care-q">Which services? <small>(all three are already ticked)</small></p>
-                    <div class="care-choices">
-                        <div class="care-choice"><input type="checkbox" id="cs-win" name="services" value="window" checked><label for="cs-win">Window cleaning</label></div>
-                        <div class="care-choice"><input type="checkbox" id="cs-gut" name="services" value="gutters" checked><label for="cs-gut">Gutter cleaning</label></div>
-                        <div class="care-choice"><input type="checkbox" id="cs-snow" name="services" value="snow" checked><label for="cs-snow">Snow and salting</label></div>
-                    </div>
-                    <p class="care-q">How often?</p>
-                    <div class="care-choices">
-                        <div class="care-choice"><input type="radio" id="cf-1" name="visits" value="Once a year"><label for="cf-1">Once a year</label></div>
-                        <div class="care-choice"><input type="radio" id="cf-2" name="visits" value="Spring and fall"><label for="cf-2">Spring and fall</label></div>
-                        <div class="care-choice"><input type="radio" id="cf-4" name="visits" value="Every season"><label for="cf-4">Every season</label></div>
-                        <div class="care-choice"><input type="radio" id="cf-0" name="visits" value="Not sure, recommend one" checked><label for="cf-0">Not sure, recommend one</label></div>
-                    </div>
-                    <p class="care-q">What kind of home?</p>
-                    <div class="care-choices">
-                        <div class="care-choice"><input type="radio" id="ch-d" name="home" value="Detached"><label for="ch-d">Detached</label></div>
-                        <div class="care-choice"><input type="radio" id="ch-s" name="home" value="Semi / townhouse"><label for="ch-s">Semi / townhouse</label></div>
-                        <div class="care-choice"><input type="radio" id="ch-l" name="home" value="Large / 3+ storeys"><label for="ch-l">Large / 3+ storeys</label></div>
-                        <div class="care-choice"><input type="radio" id="ch-o" name="home" value="Cottage / other"><label for="ch-o">Cottage / other</label></div>
-                    </div>
-                    <div class="care-fields">
-                        <textarea name="notes" rows="2" placeholder="Anything we should know? (optional)"></textarea>
-                    </div>
-                </details>
-                <div class="care-err" data-err="form"></div>
-                <button type="submit" class="care-btn next care-submit">Send Me My Plan</button>
+                    <div class="care-err" data-err="form" role="alert"></div>
+                    <button type="submit" class="care-btn next care-submit">Claim my first month</button>
+                    <button type="button" class="care-back" data-back>Back</button>
+                </div>
             </form>
             <div class="care-done" id="careDone" role="status">
-                <div class="care-done-check">&#10003;</div>
-                <h3>Thanks, we've got it</h3>
-                <p>We'll look at your property and email a written CORE Care plan within 24 hours. Questions before then? Call <a href="tel:519-712-1431">519-712-1431</a>.</p>
+                <div class="care-done-check" aria-hidden="true">&#10003;</div>
+                <h3 id="careDoneTitle">You're in.</h3>
+                <p>Your plan lands in your inbox within 24 hours.</p>
+                <div class="care-ticket">
+                    <span class="care-ticket-big"><span class="care-prize-gold">1st month free,</span> on us!</span>
+                    <a class="care-accept" id="careAccept" href="care-offer.html?preview=1">Lock in my first month</a>
+                </div>
+                <p class="care-done-ps">Prefer to talk? <a href="tel:519-712-1431">519-712-1431</a>.</p>
             </div>
-            <p class="care-fine">This is a request for a quote, not a sign-up. Nothing is charged and no card is needed. Your plan, its price and its terms come in writing, and nothing starts until you sign.</p>
+            <p class="care-fine" id="careFine">A request, not a sign-up. No card, nothing starts until you sign.</p>
         </div>
         <a href="tel:519-712-1431" class="care-hero-call">Or call 519-712-1431</a>
       </div>
@@ -170,11 +209,9 @@
         .care-wrap.alt { background: var(--light-gray); }
         .care-inner { max-width: 1000px; margin: 0 auto; padding: 0 24px; }
         .care-label { text-transform: uppercase; font-size: .72rem; font-weight: 700; letter-spacing: .12em; color: var(--gold); margin-bottom: .6rem; }
-        .care-inner h2 { font-size: 1.9rem; font-weight: 800; color: var(--black); margin: 0 0 14px; }
-        .care-inner > p { font-size: 1rem; color: var(--medium-gray); line-height: 1.75; max-width: 720px; margin-bottom: 28px; }
+        .care-inner h2 { font-size: 1.9rem; font-weight: 800; color: var(--black); margin: 0 0 24px; }
         .care-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-        .care-step { background: var(--white); border-radius: 16px; padding: 28px 24px; box-shadow: var(--shadow-sm); }
-        .care-wrap:not(.alt) .care-step { background: var(--light-gray); box-shadow: none; }
+        .care-step { background: var(--light-gray); border-radius: 16px; padding: 28px 24px; }
         .care-step-num { width: 38px; height: 38px; border-radius: 50%; background: var(--sky-blue); color: var(--white); font-weight: 800; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
         .care-step h3 { font-size: 1.05rem; font-weight: 700; color: var(--black); margin: 0 0 6px; }
         .care-step p { font-size: .9rem; color: var(--medium-gray); line-height: 1.6; margin: 0; }
@@ -182,35 +219,99 @@
         .care-facts li { position: relative; padding-left: 28px; color: var(--dark-gray); line-height: 1.6; font-size: .95rem; }
         .care-facts li::before { content: "\2713"; position: absolute; left: 0; color: var(--gold); font-weight: 800; }
 
-        /* Form */
-        .care-form-card { width: 100%; box-sizing: border-box; margin-top: 28px; background: var(--white); border-radius: 20px; box-shadow: var(--shadow-xl); padding: 28px 24px; border-top: 5px solid var(--gold); scroll-margin-top: 120px; color: var(--black); text-align: left; }
-        .care-form-card h2 { font-size: 1.35rem; font-weight: 800; color: var(--black); margin: 0 0 4px; text-align: center; }
-        .care-form-sub { text-align: center; color: var(--medium-gray); font-size: .9rem; margin: 0 0 18px; }
-        .care-q { font-weight: 700; color: var(--black); margin: 12px 0 8px; font-size: .92rem; }
-        .care-q small { font-weight: 500; color: var(--medium-gray); }
-        .care-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
-        .care-more { margin: 4px 0 14px; border: 1px solid #E2E5E9; border-radius: 12px; padding: 10px 12px; }
-        .care-more summary { cursor: pointer; font-weight: 700; color: var(--dark-gray); font-size: .9rem; }
-        .care-more[open] { padding-bottom: 12px; }
-        .care-choice { position: relative; }
-        .care-choice input { position: absolute; opacity: 0; pointer-events: none; }
-        .care-choice label { display: block; border: 2px solid #E2E5E9; border-radius: 12px; padding: 12px 14px; font-size: .92rem; font-weight: 600; color: var(--dark-gray); cursor: pointer; transition: border-color var(--transition-fast), background var(--transition-fast); }
-        .care-choice input:checked + label { border-color: var(--sky-blue); background: rgba(0, 33, 71, .06); color: var(--sky-blue); }
-        .care-choice input:focus-visible + label { outline: 2px solid var(--gold); outline-offset: 2px; }
-        .care-fields { display: grid; gap: 12px; margin-bottom: 18px; }
-        .care-fields input, .care-fields textarea { width: 100%; box-sizing: border-box; border: 2px solid #E2E5E9; border-radius: 12px; padding: 13px 14px; font: inherit; font-size: .95rem; }
-        .care-fields input:focus, .care-fields textarea:focus { outline: none; border-color: var(--sky-blue); }
-        .care-btn { border: 0; border-radius: 50px; padding: 14px 26px; font: inherit; font-weight: 700; cursor: pointer; }
-        .care-btn.next { background: var(--gradient-gold); color: var(--black); }
+        /* Card + steps */
+        .care-form-card { width: 100%; box-sizing: border-box; margin-top: 28px; background: var(--white); border-radius: 20px; box-shadow: var(--shadow-xl); padding: 26px 24px; border-top: 5px solid var(--gold); scroll-margin-top: 120px; color: var(--black); text-align: left; }
+        .care-form-card h2 { font-size: 1.35rem; font-weight: 800; color: var(--black); margin: 0 0 10px; text-align: center; }
+        .care-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+        .care-progress { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0 0 14px; }
+        .care-progress i { width: 8px; height: 8px; border-radius: 50%; background: #D5DBE7; transition: background .25s ease, transform .25s ease; }
+        .care-progress i.on { background: #C9A84C; }
+        .care-panel { display: none; }
+        .care-panel.show { display: block; }
+        .care-set { border: 0; margin: 0; padding: 0; min-width: 0; }
+        .care-q { display: block; width: 100%; font-size: 1.05rem; font-weight: 800; color: #1B3A6B; margin: 0 0 10px; padding: 0; text-align: center; }
+        .care-back { display: block; min-height: 44px; margin: 4px auto 0; padding: 0 12px; background: none; border: 0; color: #6B7280; font: inherit; font-size: .8rem; cursor: pointer; text-decoration: underline; }
+        .care-back:focus-visible, .care-btn:focus-visible, .care-reveal-btn:focus-visible, .care-accept:focus-visible { outline: 3px solid #C9A84C; outline-offset: 3px; }
+        .care-fields { display: grid; gap: 12px; margin-bottom: 14px; }
+        .care-fields input { width: 100%; box-sizing: border-box; min-height: 48px; border: 2px solid #E2E5E9; border-radius: 12px; padding: 13px 14px; font: inherit; font-size: 1rem; }
+        .care-fields input:focus { outline: none; border-color: #1B3A6B; }
+        .care-btn { min-height: 50px; border: 0; border-radius: 50px; padding: 14px 26px; font: inherit; font-weight: 800; font-size: 1.02rem; cursor: pointer; transition: transform .15s ease, opacity .2s ease; }
+        .care-btn:active { transform: scale(.97); }
+        .care-btn.next { background: var(--gradient-gold); color: #1B3A6B; }
         .care-submit { width: 100%; }
-        .care-btn:disabled { opacity: .6; cursor: default; }
-        .care-err { color: #B42318; font-size: .85rem; min-height: 1.2em; margin: 0 0 10px; }
-        .care-fine { font-size: .8rem; color: var(--medium-gray); line-height: 1.6; margin: 18px 0 0; text-align: center; }
-        .care-done { display: none; text-align: center; padding: 12px 0; }
+        .care-btn:disabled { opacity: .45; cursor: default; transform: none; }
+        .care-err { color: #B42318; font-size: .85rem; min-height: 1.2em; margin: 0 0 8px; text-align: center; }
+        .care-fine { font-size: .78rem; color: #6B7280; line-height: 1.5; margin: 14px 0 0; text-align: center; }
+
+        /* Step 1: the year bar + season cards */
+        .care-year { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
+        .care-year-bar { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+        .care-year-bar i { position: relative; height: 7px; border-radius: 4px; background: #EEF1F7; overflow: hidden; }
+        .care-year-bar i::after { content: ''; position: absolute; inset: 0; background: #C9A84C; transform: scaleX(0); transform-origin: left center; transition: transform .35s cubic-bezier(.3,1.4,.5,1); }
+        .care-year-bar i.on::after { transform: scaleX(1); }
+        .care-year-count { min-width: 3.4em; font-size: .78rem; font-weight: 800; color: #1B3A6B; text-align: right; font-variant-numeric: tabular-nums; }
+        .care-year.full .care-year-bar { animation: careGlow .7s ease; }
+        .care-seasons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+        .care-season { position: relative; min-width: 0; }
+        .care-season input { position: absolute; opacity: 0; pointer-events: none; }
+        .care-season label { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 118px; box-sizing: border-box; padding: 14px 8px 12px; border: 2px solid #E2E5E9; border-radius: 14px; background: #fff; color: #444444; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; transition: background .2s ease, border-color .2s ease, color .2s ease, transform .15s ease; }
+        .care-season label::after { content: ''; position: absolute; inset: -2px; border-radius: 14px; pointer-events: none; opacity: 0; }
+        .care-season label:hover { border-color: #1B3A6B; }
+        .care-season label:active { transform: scale(.96); }
+        .care-season-icon { width: 44px; height: 44px; border-radius: 50%; background: #EEF1F7; color: #1B3A6B; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 2px; transition: background .2s ease, color .2s ease; }
+        .care-season-name { font-weight: 800; font-size: 1rem; color: #1B3A6B; }
+        .care-season-job { font-size: .8rem; line-height: 1.3; color: #6B7280; }
+        .care-season-tick { position: absolute; top: 8px; right: 8px; width: 22px; height: 22px; border-radius: 50%; background: #C9A84C; color: #1B3A6B; display: inline-flex; align-items: center; justify-content: center; opacity: 0; transform: scale(.4); transition: opacity .2s ease, transform .25s cubic-bezier(.3,1.6,.5,1); }
+        .care-season input:checked + label { background: #1B3A6B; border-color: #C9A84C; box-shadow: inset 0 -4px 0 #C9A84C; }
+        .care-season input:checked + label .care-season-icon { background: #C9A84C; color: #1B3A6B; }
+        .care-season input:checked + label .care-season-name { color: #fff; }
+        .care-season input:checked + label .care-season-job { color: #C9A84C; }
+        .care-season input:checked + label .care-season-tick { opacity: 1; transform: scale(1); }
+        .care-season input:checked + label.pop { animation: carePop .45s cubic-bezier(.3,1.6,.5,1); }
+        .care-season input:checked + label.pop::after { animation: careRipple .6s ease-out; }
+        .care-season input:checked + label.pop .care-season-icon { animation: careSpin .5s ease; }
+        .care-season input:focus-visible + label { outline: 3px solid #C9A84C; outline-offset: 3px; }
+        @keyframes carePop { 0% { transform: scale(1); } 30% { transform: scale(.93); } 65% { transform: scale(1.07); } 100% { transform: scale(1); } }
+        @keyframes careRipple { 0% { opacity: 1; box-shadow: 0 0 0 0 rgba(201,168,76,.75); } 100% { opacity: 0; box-shadow: 0 0 0 18px rgba(201,168,76,0); } }
+        @keyframes careSpin { 0% { transform: rotate(0) scale(1); } 50% { transform: rotate(-14deg) scale(1.2); } 100% { transform: rotate(0) scale(1); } }
+        @keyframes careGlow { 50% { filter: drop-shadow(0 0 6px rgba(201,168,76,.95)); } }
+
+        /* Step 2: scratch card */
+        .care-scratch { position: relative; height: 200px; border-radius: 16px; overflow: hidden; background: #1B3A6B; border: 2px solid #C9A84C; box-shadow: inset 0 0 0 5px #1B3A6B, inset 0 0 0 6px rgba(201,168,76,.45); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+        .care-prize { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px; text-align: center; }
+        .care-prize-big { font-family: 'Montserrat', 'Inter', sans-serif; font-weight: 800; font-size: clamp(1.55rem, 7vw, 2.1rem); line-height: 1.12; color: #fff; }
+        .care-prize-gold { color: #C9A84C; }
+        .care-prize-fine { font-size: .78rem; color: rgba(255,255,255,.75); }
+        .care-foil { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; transition: opacity .45s ease; }
+        .care-scratch.done .care-foil { opacity: 0; pointer-events: none; }
+        .care-scratch.done .care-prize-big { animation: careWin .6s cubic-bezier(.3,1.6,.5,1); }
+        @keyframes careWin { 0% { transform: scale(.8); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
+        .care-reveal-btn { display: block; min-height: 44px; margin: 4px auto; padding: 0 14px; background: none; border: 0; color: #1B3A6B; font: inherit; font-size: .85rem; font-weight: 700; text-decoration: underline; cursor: pointer; }
+        .care-reveal-btn[hidden] { display: none; }
+        .care-scratch ~ .care-fields { margin-top: 12px; }
+        .care-confetti { position: fixed; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; }
+
+        /* Thank-you */
+        .care-done { display: none; text-align: center; padding: 4px 0 2px; }
         .care-done.show { display: block; }
-        .care-done h3 { font-size: 1.4rem; font-weight: 800; color: var(--black); margin: 10px 0 8px; }
-        .care-done p { color: var(--medium-gray); line-height: 1.7; }
-        .care-done-check { width: 56px; height: 56px; border-radius: 50%; background: var(--sky-blue); color: var(--white); font-size: 1.8rem; display: inline-flex; align-items: center; justify-content: center; }
+        .care-done-check { width: 52px; height: 52px; border-radius: 50%; background: #1B3A6B; color: #C9A84C; font-size: 1.6rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+        .care-done h3 { font-size: 1.4rem; font-weight: 800; color: #1B3A6B; margin: 10px 0 4px; overflow-wrap: anywhere; }
+        .care-done p { color: #444444; line-height: 1.5; margin: 0; }
+        .care-ticket { position: relative; display: block; margin: 16px 0 14px; padding: 20px 18px 18px; background: #1B3A6B; border-radius: 14px; box-shadow: inset 0 0 0 2px #C9A84C; }
+        .care-ticket::before, .care-ticket::after { content: ''; position: absolute; top: 50%; width: 18px; height: 18px; margin-top: -9px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 2px #C9A84C; }
+        .care-ticket::before { left: -9px; }
+        .care-ticket::after { right: -9px; }
+        .care-ticket-big { display: block; font-family: 'Montserrat', 'Inter', sans-serif; font-weight: 800; font-size: clamp(1.35rem, 6vw, 1.7rem); line-height: 1.15; color: #fff; margin: 0 0 14px; }
+        .care-accept { display: flex; align-items: center; justify-content: center; min-height: 52px; width: 100%; box-sizing: border-box; padding: 12px 16px; background: #C9A84C; color: #1B3A6B; border-radius: 50px; font-weight: 800; font-size: 1.05rem; text-decoration: none; }
+        .care-accept:hover { filter: brightness(1.05); }
+        .care-done p.care-done-ps { color: #6B7280; font-size: .9rem; }
+        .care-done-ps a { color: #1B3A6B; font-weight: 700; text-decoration: none; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .care-progress i, .care-season label, .care-season-tick, .care-season-icon, .care-year-bar i::after, .care-foil, .care-btn { transition: none !important; }
+            .care-season input:checked + label.pop, .care-season input:checked + label.pop::after, .care-season input:checked + label.pop .care-season-icon, .care-year.full .care-year-bar, .care-scratch.done .care-prize-big { animation: none !important; }
+            .care-season label:active, .care-btn:active { transform: none; }
+        }
         @media (max-width: 720px) {
             .care-steps, .care-facts { grid-template-columns: 1fr; }
             .care-inner h2 { font-size: 1.45rem; }
@@ -219,33 +320,29 @@
             .care-hero-lead { font-size: .98rem; margin-top: 10px; }
             .care-form-card { margin-top: 18px; padding: 18px 16px; }
             .care-form-card h2 { font-size: 1.2rem; }
-            .care-form-sub { margin-bottom: 12px; }
-            .care-fields { gap: 10px; margin-bottom: 12px; }
-            .care-fields input, .care-fields textarea { padding: 12px 14px; }
+            .care-fields { gap: 10px; }
         }
-        @media (max-width: 420px) { .care-choices { grid-template-columns: 1fr; } }
     </style>
 
     <section class="care-wrap">
         <div class="care-inner">
             <p class="care-label">How it works</p>
             <h2>Three steps, then we handle the rest</h2>
-            <p>Most homes need the same few things every year: clean windows, clear gutters, and the driveway and walks kept clear through winter. CORE Care puts them on one plan so nothing gets missed.</p>
             <div class="care-steps">
                 <div class="care-step">
                     <div class="care-step-num">1</div>
-                    <h3>Leave your name and number</h3>
-                    <p>That's enough for us to start. Address and services can wait if you'd rather talk first.</p>
+                    <h3>Pick your seasons</h3>
+                    <p>Tap what you want looked after.</p>
                 </div>
                 <div class="care-step">
                     <div class="care-step-num">2</div>
                     <h3>Get a written plan</h3>
-                    <p>We measure your property and send a written quote listing every visit, the price and the plan terms.</p>
+                    <p>Visits, price and terms, within 24 hours.</p>
                 </div>
                 <div class="care-step">
                     <div class="care-step-num">3</div>
                     <h3>We show up on schedule</h3>
-                    <p>Visits go on the calendar for the right season. You get a heads-up before each one.</p>
+                    <p>With a heads-up before each visit.</p>
                 </div>
             </div>
         </div>
@@ -257,11 +354,9 @@
             <h2>Why homeowners choose a plan</h2>
             <ul class="care-facts">
                 <li>Priority spots in the spring rush</li>
-                <li>One price for the year, spread out monthly</li>
-                <li>The same insured, WSIB-compliant crew each visit</li>
-                <li>Windows, gutters and snow on one plan</li>
-                <li>A 12-month plan with every term on your written quote</li>
-                <li>No commitment until you've seen the quote and signed it</li>
+                <li>One price for the year, paid monthly</li>
+                <li>The same insured, WSIB-compliant crew</li>
+                <li>Nothing starts until you sign</li>
             </ul>
         </div>
     </section>
@@ -270,48 +365,314 @@
     (function () {
         var form = document.getElementById('careForm');
         if (!form) return;
-        function err(msg) { var e = form.querySelector('[data-err="form"]'); if (e) e.textContent = msg || ''; }
-        function picked(name) { return Array.prototype.map.call(form.querySelectorAll('input[name="' + name + '"]:checked'), function (i) { return i.value; }); }
+        var SEASONS = ['Spring', 'Summer', 'Fall', 'Winter'];
+        var panels = form.querySelectorAll('.care-panel');
+        var dots = document.querySelectorAll('#careProgress i');
+        var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        var step = 1;
+        function panel(n) { return form.querySelector('.care-panel[data-step="' + n + '"]'); }
+        function err(msg) {
+            Array.prototype.forEach.call(form.querySelectorAll('[data-err="form"]'), function (e) { e.textContent = ''; });
+            var e = panel(step).querySelector('[data-err="form"]');
+            if (e && msg) e.textContent = msg;
+        }
         function check() {
             var f = form.elements;
-            if (!f.name.value.trim() || !f.phone.value.trim() || !f.email.value.trim()) return 'Please fill in your name, phone and email.';
-            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.value.trim())) return 'That email address doesn’t look right.';
+            if (!f.name.value.trim() || !f.email.value.trim()) return 'Please add your name and email.';
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.value.trim())) return 'That email doesn’t look right.';
             return '';
+        }
+        function seasons() {
+            var on = Array.prototype.map.call(form.querySelectorAll('input[name="season"]:checked'), function (i) { return i.value; });
+            return SEASONS.filter(function (s) { return on.indexOf(s) !== -1; });
+        }
+        // Seasons -> the plan the server already understands.
+        function servicesFor(list) {
+            var out = [];
+            if (list.indexOf('Spring') !== -1 || list.indexOf('Summer') !== -1) out.push('window');
+            if (list.indexOf('Spring') !== -1 || list.indexOf('Fall') !== -1) out.push('gutters');
+            if (list.indexOf('Winter') !== -1) out.push('snow');
+            return out;
+        }
+        function visitsFor(list) {
+            if (list.length === 1) return 'Once a year';
+            if (list.length === 2 && list.indexOf('Spring') !== -1 && list.indexOf('Fall') !== -1) return 'Spring and fall';
+            if (list.length === 4) return 'Every season';
+            return '';
+        }
+        function go(n) {
+            step = n;
+            Array.prototype.forEach.call(panels, function (p) { p.classList.toggle('show', Number(p.getAttribute('data-step')) === step); });
+            Array.prototype.forEach.call(dots, function (d, i) { d.classList.toggle('on', i < step); });
+            document.getElementById('careStepLabel').textContent = 'Step ' + step + ' of 3';
+            err('');
+            // No autofocus on the name field: the mobile keyboard would cover the card.
+            if (step === 2) {
+                paintFoil();
+                (revealed ? submitBtn : revealBtn).focus({ preventScroll: true });
+            }
+            if (step === 1) form.querySelector('input[name="season"]').focus({ preventScroll: true });
+        }
+
+        // Step 1: seasons fill the year bar.
+        var year = document.getElementById('careYear');
+        var segs = year.querySelectorAll('.care-year-bar i');
+        function updateYear() {
+            var list = seasons();
+            SEASONS.forEach(function (s, i) { segs[i].classList.toggle('on', list.indexOf(s) !== -1); });
+            document.getElementById('careYearCount').textContent = list.length + ' of 4';
+            year.classList.remove('full');
+            if (list.length === 4) { void year.offsetWidth; year.classList.add('full'); }
+        }
+        Array.prototype.forEach.call(form.querySelectorAll('input[name="season"]'), function (i) {
+            i.addEventListener('change', function () {
+                var label = i.nextElementSibling;
+                label.classList.remove('pop');
+                if (i.checked) { void label.offsetWidth; label.classList.add('pop'); }
+                updateYear();
+                err('');
+            });
+        });
+        function next() {
+            if (!seasons().length) { err('Tap at least one season.'); return; }
+            go(2);
+        }
+        form.querySelector('[data-next]').addEventListener('click', next);
+        form.querySelector('[data-back]').addEventListener('click', function () { go(1); });
+
+        // Step 2: scratch card (a gift, not a gate) + name and email. Same first month for everyone, no odds.
+        var box = document.getElementById('careScratch');
+        var foil = document.getElementById('careFoil');
+        var submitBtn = form.querySelector('button[type="submit"]');
+        var revealBtn = document.getElementById('careRevealBtn');
+        var popTimer = null, ctx = null, revealed = false, touched = false, scratching = false, last = null, foilW = 0, lastCheck = 0;
+        function paintFoil(force) {
+            if (revealed) return;
+            var rect = box.getBoundingClientRect();
+            if (!rect.width || (!force && ctx && Math.round(rect.width) === foilW)) return;
+            var dpr = Math.min(window.devicePixelRatio || 1, 2);
+            var w = rect.width, h = rect.height;
+            foilW = Math.round(w);
+            foil.width = Math.round(w * dpr);
+            foil.height = Math.round(h * dpr);
+            ctx = foil.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.fillStyle = '#C9A84C';
+            ctx.fillRect(0, 0, w, h);
+            var sheen = ctx.createLinearGradient(0, 0, w, h);
+            sheen.addColorStop(0, 'rgba(255,255,255,0)');
+            sheen.addColorStop(0.42, 'rgba(255,255,255,0.32)');
+            sheen.addColorStop(0.5, 'rgba(255,255,255,0.05)');
+            sheen.addColorStop(0.62, 'rgba(255,255,255,0.22)');
+            sheen.addColorStop(1, 'rgba(27,58,107,0.18)');
+            ctx.fillStyle = sheen;
+            ctx.fillRect(0, 0, w, h);
+            // Fine foil grain and a faint CORE pattern.
+            ctx.strokeStyle = 'rgba(27,58,107,0.07)';
+            ctx.lineWidth = 1;
+            for (var d = -h; d < w; d += 6) { ctx.beginPath(); ctx.moveTo(d, h); ctx.lineTo(d + h, 0); ctx.stroke(); }
+            ctx.save();
+            ctx.fillStyle = 'rgba(27,58,107,0.1)';
+            ctx.font = '800 11px Montserrat, Inter, sans-serif';
+            ctx.translate(w / 2, h / 2);
+            ctx.rotate(-0.35);
+            for (var y = -h; y < h; y += 26) {
+                for (var x = -w; x < w; x += 58) ctx.fillText('CORE', x + ((y / 26) % 2 ? 29 : 0), y);
+            }
+            ctx.restore();
+            // Sparkles.
+            ctx.fillStyle = 'rgba(255,255,255,0.8)';
+            [[0.12, 0.22, 5], [0.86, 0.2, 4], [0.9, 0.78, 6], [0.1, 0.8, 4], [0.5, 0.12, 3]].forEach(function (s) {
+                var sx = s[0] * w, sy = s[1] * h, r = s[2];
+                ctx.beginPath();
+                ctx.moveTo(sx, sy - r); ctx.lineTo(sx + r * 0.3, sy - r * 0.3); ctx.lineTo(sx + r, sy); ctx.lineTo(sx + r * 0.3, sy + r * 0.3);
+                ctx.lineTo(sx, sy + r); ctx.lineTo(sx - r * 0.3, sy + r * 0.3); ctx.lineTo(sx - r, sy); ctx.lineTo(sx - r * 0.3, sy - r * 0.3);
+                ctx.closePath(); ctx.fill();
+            });
+            // Centre pill.
+            var label = 'Scratch to reveal';
+            ctx.font = '800 17px Inter, -apple-system, sans-serif';
+            var tw = ctx.measureText(label).width, pw = tw + 40, ph = 44, px = (w - pw) / 2, py = (h - ph) / 2;
+            ctx.fillStyle = '#1B3A6B';
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(px, py, pw, ph, 22); else ctx.rect(px, py, pw, ph);
+            ctx.fill();
+            ctx.fillStyle = '#C9A84C';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(label, w / 2, h / 2 + 1);
+            ctx.textAlign = 'start';
+            ctx.textBaseline = 'alphabetic';
+        }
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (ctx && !touched) paintFoil(true); });
+        // Repaint only when the card's width really changes (rotation, scrollbar), not when the mobile keyboard opens.
+        function refit() { if (step === 2 && !revealed) paintFoil(); }
+        if (window.ResizeObserver) new ResizeObserver(refit).observe(box); else window.addEventListener('resize', refit);
+
+        function pos(e) {
+            var r = foil.getBoundingClientRect();
+            return { x: e.clientX - r.left, y: e.clientY - r.top };
+        }
+        function scratch(p) {
+            if (!ctx || revealed) return;
+            if (!touched) popTimer = setTimeout(function () { reveal(false); }, 1750); // not done 1.75s after the first scratch: pop it open
+            touched = true;
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.lineWidth = 72;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 36, 0, Math.PI * 2);
+            ctx.fill();
+            if (last) { ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke(); }
+            last = p;
+            var now = Date.now();
+            if (now - lastCheck > 120) { lastCheck = now; measure(); }
+        }
+        function measure() {
+            if (!ctx || revealed) return;
+            var data = ctx.getImageData(0, 0, foil.width, foil.height).data;
+            var clear = 0, total = 0;
+            for (var i = 3; i < data.length; i += 32) { total++; if (data[i] < 128) clear++; }
+            if (total && clear / total >= 0.3) reveal(false);
+        }
+        function start(e) { if (revealed) return; scratching = true; last = null; scratch(pos(e)); }
+        function move(e) { if (scratching) scratch(pos(e)); }
+        function end() { if (!scratching) return; scratching = false; last = null; measure(); }
+        if (window.PointerEvent) {
+            foil.addEventListener('pointerdown', function (e) {
+                e.preventDefault();
+                try { foil.setPointerCapture(e.pointerId); } catch (x) {}
+                start(e);
+            });
+            foil.addEventListener('pointermove', function (e) {
+                if (!scratching) return;
+                e.preventDefault();
+                var list = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+                if (list.length) list.forEach(move); else move(e);
+            });
+            foil.addEventListener('pointerup', end);
+            foil.addEventListener('pointercancel', end);
+            foil.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
+        } else {
+            foil.addEventListener('touchstart', function (e) { e.preventDefault(); start(e.touches[0]); }, { passive: false });
+            foil.addEventListener('touchmove', function (e) { e.preventDefault(); move(e.touches[0]); }, { passive: false });
+            foil.addEventListener('touchend', end);
+            foil.addEventListener('touchcancel', end);
+            foil.addEventListener('mousedown', function (e) { e.preventDefault(); start(e); });
+            window.addEventListener('mousemove', move);
+            window.addEventListener('mouseup', end);
+        }
+        function confetti() {
+            var c = document.createElement('canvas');
+            c.className = 'care-confetti';
+            c.setAttribute('aria-hidden', 'true');
+            document.body.appendChild(c);
+            var W = window.innerWidth, H = window.innerHeight, r = Math.min(window.devicePixelRatio || 1, 2);
+            c.width = Math.round(W * r); c.height = Math.round(H * r);
+            var g = c.getContext('2d');
+            g.scale(r, r);
+            var b = box.getBoundingClientRect();
+            var ox = b.left + b.width / 2, oy = b.top + b.height / 2;
+            var colors = ['#C9A84C', '#1B3A6B', '#FFFFFF', '#C9A84C'];
+            var parts = [];
+            for (var i = 0; i < 90; i++) {
+                var a = Math.random() * Math.PI * 2, s = 3 + Math.random() * 8;
+                parts.push({ x: ox, y: oy, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 4, w: 5 + Math.random() * 5, h: 3 + Math.random() * 4, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, c: colors[i % 4] });
+            }
+            var t0 = null, D = 1200;
+            function frame(t) {
+                if (t0 === null) t0 = t;
+                var k = (t - t0) / D;
+                g.clearRect(0, 0, W, H);
+                if (k >= 1) { c.remove(); return; }
+                g.globalAlpha = k < 0.7 ? 1 : (1 - k) / 0.3;
+                parts.forEach(function (p) {
+                    p.vy += 0.28; p.vx *= 0.985; p.vy *= 0.985;
+                    p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+                    g.save();
+                    g.translate(p.x, p.y);
+                    g.rotate(p.rot);
+                    g.fillStyle = p.c;
+                    g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    if (p.c === '#FFFFFF') { g.strokeStyle = '#1B3A6B'; g.lineWidth = 0.75; g.strokeRect(-p.w / 2, -p.h / 2, p.w, p.h); }
+                    g.restore();
+                });
+                requestAnimationFrame(frame);
+            }
+            requestAnimationFrame(frame);
+        }
+        function reveal(focusName) {
+            if (revealed) return;
+            revealed = true;
+            clearTimeout(popTimer);
+            scratching = false;
+            box.classList.add('done');
+            document.getElementById('carePrize').removeAttribute('aria-hidden');
+            document.getElementById('careWon').textContent = '1st month free, on us!';
+            revealBtn.hidden = true;
+            if (!reduce) confetti();
+            if (focusName) form.elements.name.focus({ preventScroll: true });
+        }
+        // Keyboard activation (detail 0) moves on to the name field; a tap doesn't, so no keyboard pops up.
+        revealBtn.addEventListener('click', function (e) { reveal(e.detail === 0); });
+
+        // Thank-you: short, with the first month one tap away.
+        function showThanks(choice, offerToken) {
+            choice = choice || {};
+            var first = String(choice.name || '').trim().split(/\s+/)[0].slice(0, 40);
+            document.getElementById('careDoneTitle').textContent = first ? 'You’re in, ' + first + '.' : 'You’re in.';
+            document.getElementById('careAccept').href = offerToken ? ('care-offer.html?t=' + encodeURIComponent(offerToken)) : 'care-offer.html?preview=1';
+            form.style.display = 'none';
+            ['careFormTitle', 'careFine', 'careProgress'].forEach(function (id) { document.getElementById(id).style.display = 'none'; });
+            document.getElementById('careDone').classList.add('show');
+            var card = document.getElementById('careFormCard');
+            if (card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
+        }
+        if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).get('preview') === 'thanks') {
+            showThanks({ name: new URLSearchParams(location.search).get('name') || '' });
         }
         form.addEventListener('submit', async function (e) {
             e.preventDefault();
+            if (step === 1) { next(); return; }
             var m = check(); err(m);
             if (m) return;
+            if (!revealed) reveal(false); // still sealed: pop it open and send in the same tap
             var f = form.elements;
-            var btn = form.querySelector('button[type="submit"]');
-            var labels = Array.prototype.map.call(form.querySelectorAll('input[name="services"]:checked'), function (i) { return i.nextElementSibling.textContent; });
+            var btn = submitBtn;
+            var picked = seasons();
+            var services = servicesFor(picked);
+            var visits = visitsFor(picked);
+            var svcNames = { window: 'Window cleaning', gutters: 'Gutter cleaning', snow: 'Snow and salting' };
+            var labels = services.map(function (k) { return svcNames[k]; });
             var message = [
                 'CORE Care interest (12-month plan).',
-                'Services each year: ' + (labels.join(', ') || 'recommend a plan'),
-                'Visits: ' + (picked('visits')[0] || 'Not sure, recommend one'),
-                'Home: ' + (picked('home')[0] || 'not specified'),
-                f.notes.value.trim() ? 'Notes: ' + f.notes.value.trim() : ''
-            ].filter(Boolean).join('\n');
+                'Seasons: ' + picked.join(', '),
+                'Services each year: ' + labels.join(', '),
+                'Visits: ' + (visits || 'Not sure, recommend one')
+            ].join('\n');
             btn.disabled = true; btn.textContent = 'Sending…';
             try {
                 var r = await fetch('/api/contact', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        name: f.name.value.trim(), email: f.email.value.trim(), phone: f.phone.value.trim(),
-                        address: f.address.value.trim(), service: ['core-care'].concat(picked('services')),
+                        name: f.name.value.trim(), email: f.email.value.trim(), phone: '',
+                        address: '', service: ['core-care'].concat(services),
                         message: message, source: 'care.html',
+                        home: '', visits: visits, notes: '', optional: true,
                         ref: window.ceRefCode ? window.ceRefCode() : ''
                     })
                 });
                 if (!r.ok) throw new Error('HTTP ' + r.status);
-                form.style.display = 'none';
-                document.getElementById('careDone').classList.add('show');
+                var data = await r.json().catch(function () { return {}; });
+                showThanks({ name: f.name.value.trim(), optional: true, services: services, visits: visits, home: '', address: '', notes: '' }, data.offerToken || '');
                 if (window.gtag) gtag('event', 'generate_lead', { form: 'core_care' });
                 if (window.fbq) fbq('track', 'Lead', { content_name: 'CORE Care' });
             } catch (x) {
                 err('Something went wrong. Please call 519-712-1431 or try again.');
-                btn.disabled = false; btn.textContent = 'Send Me My Plan';
+                btn.disabled = false; btn.textContent = 'Claim my first month';
             }
         });
     })();
@@ -371,5 +732,6 @@
     <div id="google_translate_element" style="display:none;"></div>
     <script src="crm-service.js"></script>
     <script src="script.js?v=6"></script>
+    <script src="/seasonal.js?v=2" defer></script>
 </body>
 </html>

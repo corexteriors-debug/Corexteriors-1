@@ -4,6 +4,7 @@ const path = require('path');
 const fs   = require('fs');
 const { kv } = require('@vercel/kv');
 const { depositSentence, planSentence } = require('./_deposit');
+const { CPA_RIGHTS_HEADING, CPA_RIGHTS } = require('./_cpaRights');
 
 // ── Latin-1 safe string helper ────────────────────────────────────────────────
 function s(text) {
@@ -121,6 +122,11 @@ async function buildEstimate(est) {
     page.drawText(repTxt, { x: W - MR - repW, y, size: 8.5, font, color: darkGray });
     y -= 18;
 
+    // Page 1 points to the cooling-off statement in 12 pt bold (O. Reg. 17/05 s. 35); drawn at the end,
+    // once we know which page it lands on.
+    const firstPage = page, rightsNoteY = y - 6;
+    y -= 22;
+
     // ── PREPARED FOR box ─────────────────────────────────────────────────────
     const boxH = 60;
     page.drawRectangle({ x: ML,     y: y - boxH,  width: CW,  height: boxH,  color: lightGray });
@@ -218,7 +224,7 @@ async function buildEstimate(est) {
         'This estimate is valid for 30 days from the date of issue.',
         depositSentence(est),
         planSentence(est),
-        '10 day cooling off period applies as per Ontario consumer protection.',
+        'You can cancel within 10 days of getting your copy of this agreement. See "' + CPA_RIGHTS_HEADING + '" at the end.',
         'Core Exteriors is fully insured and WSIB covered.',
     ].filter(Boolean);
     terms.forEach(t => {
@@ -247,6 +253,23 @@ async function buildEstimate(est) {
 
     // ── FOOTER ───────────────────────────────────────────────────────────────
     drawFooter(page);
+
+    // ── YOUR RIGHTS (own page: 12 pt bold heading, 10 pt text) ───────────────
+    page = doc.addPage([612, 792]);
+    page.drawRectangle({ x: 0, y: H - 40, width: W, height: 40, color: navy });
+    page.drawText('CORE EXTERIORS  -  ESTIMATE ' + docNum, { x: ML, y: H - 25, size: 11, font: bold, color: white });
+    y = H - 72;
+    page.drawText(CPA_RIGHTS_HEADING, { x: ML, y, size: 12, font: bold, color: black });
+    y -= 22;
+    CPA_RIGHTS.forEach(para => {
+        wrapText(para, font, 10, CW).forEach(line => {
+            page.drawText(line, { x: ML, y, size: 10, font, color: black });
+            y -= 13;
+        });
+        y -= 7;
+    });
+    drawFooter(page);
+    firstPage.drawText(`${CPA_RIGHTS_HEADING}: see page ${doc.getPageCount()}.`, { x: ML, y: rightsNoteY, size: 12, font: bold, color: black });
 
     return await doc.save();
 }

@@ -5,7 +5,6 @@
 // starts once the first visit has a date (the 1st of that month). Stripe is the truth for what was paid:
 // syncPlan reads it each time, so no extra webhook events are needed. Routes live in api/payment.js.
 const crypto = require('crypto');
-const Stripe = require('stripe');
 
 const SITE = 'https://corexteriors.ca';
 const HST_NO = '745847632 RT0001';
@@ -24,6 +23,7 @@ function newCode() {
 function stripeClient() {
     const k = (process.env.STRIPE_SECRET_KEY || '').trim();
     if (!k) throw oops(500, 'Stripe not configured.');
+    const Stripe = require('stripe'); // loaded here so the rules can be tested without the package
     return new Stripe(k);
 }
 
@@ -97,6 +97,7 @@ function workerView(p) {
     return {
         ...publicView(p), code: p.code, url: `${SITE}/plan/${p.code}`, cardSavedAt: p.cardSavedAt || null, agreedAt: p.agreedAt || null,
         creditedAt: p.creditedAt || null, payments: p.payments || [], owing: p.owing || null, endedAt: p.endedAt || null,
+        termEndsOn: p.termEndsOn || null, renewedFor: p.renewedFor || null,
     };
 }
 
@@ -200,7 +201,7 @@ async function startBilling(stripe, p, firstVisit) {
     const schedule = await stripe.subscriptionSchedules.create({
         customer: p.customerId,
         start_date: start.at,
-        end_behavior: 'release', // after 12 months it carries on at the same price
+        end_behavior: 'cancel', // opt-in renewal (Luke 2026-12-18): no yes, billing stops at 12 months
         metadata: { planCode: p.code },
         phases: [{
             items: [await item('care', names, p.monthlyCents), await item('hst', `HST 13% (${HST_NO})`, p.hstCents)],
@@ -213,6 +214,38 @@ async function startBilling(stripe, p, firstVisit) {
     p.scheduleId = schedule.id;
     p.startsOn = start.day;
     p.status = 'scheduled';
+}
+
+/**
+ * Renewal is opt-in (Luke 2026-12-18). Every schedule ends billing at the end of its last 12-month phase
+ * ('cancel'), including any made before this rule. `renewFor` is the renewal date the CRM recorded the client's
+ * yes for; only that adds another 12 months, only once, and only when it is the date this schedule ends.
+ */
+async function keepOptIn(stripe, p, renewFor) {
+    if (!p.scheduleId) return;
+    let s = await stripe.subscriptionSchedules.retrieve(p.scheduleId);
+    if (!['not_started', 'active'].includes(s.status)) return;
+    if (s.end_behavior !== 'cancel') s = await stripe.subscriptionSchedules.update(p.scheduleId, { end_behavior: 'cancel' });
+    const last = s.phases[s.phases.length - 1];
+    p.termEndsOn = torontoDay(new Date(last.end_date * 1000));
+    const day = ymd(renewFor);
+    if (!day || p.renewedFor === day || Math.abs(Date.parse(day) - Date.parse(p.termEndsOn)) > 4 * 86400000) return;
+    const phase = (ph) => ({
+        items: ph.items.map((i) => ({ price: idOf(i.price), quantity: i.quantity || 1 })),
+        start_date: ph.start_date, end_date: ph.end_date, proration_behavior: 'none', metadata: ph.metadata || {},
+    });
+    s = await stripe.subscriptionSchedules.update(p.scheduleId, {
+        end_behavior: 'cancel',
+        proration_behavior: 'none',
+        phases: [...s.phases.filter((ph) => ph.end_date * 1000 > Date.now()).map(phase), {
+            items: last.items.map((i) => ({ price: idOf(i.price), quantity: i.quantity || 1 })),
+            duration: { interval: 'month', interval_count: 12 },
+            proration_behavior: 'none',
+            metadata: { ...(last.metadata || {}), renewedFor: day },
+        }],
+    }, { idempotencyKey: `plan-renew-${p.code}-${day}` });
+    p.renewedFor = day;
+    p.termEndsOn = torontoDay(new Date(s.phases[s.phases.length - 1].end_date * 1000));
 }
 
 /** Status, payments and anything owing, straight from Stripe. */
@@ -258,6 +291,7 @@ async function syncPlan(kv, code, want = {}) {
         const visit = ymd(want.firstVisit);
         await readStripe(stripe, p);
         if (visit && p.status !== 'ended') await startBilling(stripe, p, visit);
+        if (p.status !== 'ended') await keepOptIn(stripe, p, want.renewFor);
     });
 }
 
@@ -282,4 +316,4 @@ async function onCardSaved(kv, code) {
     });
 }
 
-module.exports = { createPlan, getPlan, voidPlan, startCardSetup, syncPlan, viewPlan, onCardSaved, workerView, firstCharge };
+module.exports = { keepOptIn, createPlan, getPlan, voidPlan, startCardSetup, syncPlan, viewPlan, onCardSaved, workerView, firstCharge };

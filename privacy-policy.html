@@ -2,6 +2,9 @@
 <html lang="en">
 
 <head>
+    <!-- Cookie notice and off switch: must stay above the Google and Meta code -->
+    <script src="/cookies.js?v=1"></script>
+
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-E2LSN9ENFB"></script>
     <script>
@@ -29,9 +32,9 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Montserrat:wght@700;800&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=18">
+    <link rel="stylesheet" href="styles.css?v=21">
     <link rel="icon" type="image/png" href="https://pub-0c3adb3379354c6ca30653364ff800d8.r2.dev/logo-mark.png">
   <!-- Nextdoor Pixel Code -->
   <script type='text/javascript'>
@@ -89,9 +92,7 @@
 
         <nav class="main-nav">
             <div class="nav-container">
-                <a href="index.html" class="logo">
-                    <picture><source srcset="https://pub-0c3adb3379354c6ca30653364ff800d8.r2.dev/logo-letter.webp" type="image/webp"><img src="https://pub-0c3adb3379354c6ca30653364ff800d8.r2.dev/logo-letter.png" alt="Core Exteriors" class="logo-image"></picture>
-                </a>
+                <a href="index.html" class="logo home-wordmark notranslate" translate="no" aria-label="Core Exteriors home"><span>CORE</span> <span class="ext">EXTERIORS</span></a>
                 <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle menu">
                     <span class="hamburger"></span>
                 </button>
@@ -110,7 +111,7 @@
     <section class="legal-page">
         <div class="legal-container">
             <h1>Privacy Policy</h1>
-            <p class="last-updated">Last Updated: January 17, 2026</p>
+            <p class="last-updated">Last Updated: December 18, 2026</p>
 
             <h2>1. Introduction</h2>
             <p>Core Exteriors ("we," "our," or "us") is committed to protecting your privacy. This Privacy Policy
@@ -122,6 +123,7 @@
             <p>We may collect personal information that you voluntarily provide when you:</p>
             <ul>
                 <li>Fill out our quote request form (name, phone number, email address)</li>
+                <li>Leave your email address in the pop-up on our website</li>
                 <li>Contact us via email or phone</li>
                 <li>Subscribe to our newsletter</li>
             </ul>
@@ -150,6 +152,7 @@
                 only:</p>
             <ul>
                 <li>With service providers who assist our operations (e.g., email services)</li>
+                <li>With Google, Meta and Nextdoor, through the cookies described in section 7</li>
                 <li>To comply with legal requirements</li>
                 <li>To protect our rights and safety</li>
             </ul>
@@ -176,9 +179,18 @@
             <p>To exercise these rights, contact us at <a href="mailto:corexteriors@gmail.com">corexteriors@gmail.com</a>.
             </p>
 
-            <h2>7. Cookies</h2>
-            <p>Our website may use cookies to enhance your browsing experience. You can disable cookies in your browser
-                settings, though some features may not function properly.</p>
+            <h2 id="cookies">7. Cookies</h2>
+            <p>Our website uses cookies from three companies:</p>
+            <ul>
+                <li><strong>Google Analytics</strong> counts visits and shows us which pages people use.</li>
+                <li><strong>Meta Pixel</strong> (Facebook and Instagram) tells us which ads led to a visit or a request, and lets
+                    us show our ads to people who have visited our website.</li>
+                <li><strong>Nextdoor Pixel</strong> does the same for our ads on Nextdoor.</li>
+            </ul>
+            <p>These companies receive information such as your IP address, browser, device and the pages you visit, and may
+                store it outside Canada. You can turn these cookies off here at any time. Our website works the same without them.</p>
+            <p><strong id="cookieState"></strong></p>
+            <p><button type="button" data-cookies="off">Turn cookies off</button> <button type="button" data-cookies="on">Turn cookies on</button></p>
 
             <h2>8. Third-Party Links</h2>
             <p>Our website may contain links to third-party sites. We are not responsible for the privacy practices of
