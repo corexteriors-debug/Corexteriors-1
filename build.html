@@ -826,6 +826,11 @@
 
       const $ = (id) => document.getElementById(id);
 
+      // Survives the one-minute refresh, so a redraw keeps the visitor's filter.
+      const view = { status: "all", phase: "" };
+      const REFRESH_MS = 60 * 1000;
+      let lastBoard = "";
+
       function formatUpdated(iso) {
         try {
           const d = new Date(iso);
@@ -958,8 +963,8 @@
         const phases = [...document.querySelectorAll(".phase")];
         const note = $("board-note");
         const empty = $("items-empty");
-        let statusFilter = "all";
-        let phaseFilter = "";
+        let statusFilter = view.status;
+        let phaseFilter = (data.phases || []).some((p) => p.id === view.phase) ? view.phase : "";
 
         function setNote(visibleCount) {
           if (!note) return;
@@ -979,6 +984,8 @@
         }
 
         function applyFilters() {
+          view.status = statusFilter;
+          view.phase = phaseFilter;
           let visibleCount = 0;
           items.forEach((el) => {
             const okStatus = statusFilter === "all" || el.dataset.status === statusFilter;
@@ -1086,6 +1093,13 @@
             }
           });
         });
+
+        phases.forEach((p) => {
+          const on = p.dataset.phase === phaseFilter;
+          p.classList.toggle("active", on);
+          p.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        setStatusFilter(statusFilter);
       }
 
       function observeReveal() {
@@ -1161,7 +1175,29 @@
           return;
         }
         if (!r.ok) throw new Error("Could not load build board");
-        render(await r.json());
+        const data = await r.json();
+        $("error").style.display = "none";
+        // Only redraw when the board itself changed; otherwise just move the time.
+        const { updatedAt, ...content } = data;
+        const print = JSON.stringify(content);
+        if (print === lastBoard) {
+          $("updated").textContent = "Updated " + formatUpdated(updatedAt);
+          return;
+        }
+        const open = document.querySelector(".item.open");
+        const openId = open ? open.dataset.id : "";
+        render(data);
+        lastBoard = print;
+        if (openId) {
+          const again = [...document.querySelectorAll(".item")].find((el) => el.dataset.id === openId);
+          if (again) again.click();
+        }
+      }
+
+      // A failed refresh keeps the last board and its time on screen, and the next one tries again.
+      function refresh() {
+        if (!authToken || document.hidden || !$("app").classList.contains("visible")) return;
+        loadBoard().catch(() => {});
       }
 
       async function boot() {
@@ -1213,6 +1249,9 @@
         clearSession();
         showLogin();
       });
+
+      setInterval(refresh, REFRESH_MS);
+      document.addEventListener("visibilitychange", refresh);
 
       boot();
     })();

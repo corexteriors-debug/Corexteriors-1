@@ -3,9 +3,12 @@
 // The CRM itself lives on Luke's Mac (core-exteriors-agents, scripts/tools/crm.mjs). The Mac's
 // watcher pushes a read-only snapshot here every few minutes, pulls the changes Luke made in the
 // dashboard, applies them through crm.mjs, and pushes again. "Ask an agent" questions queue the
-// same way and run on the Mac. Nothing here sends, posts or charges anything. 'call-ring' is Luke's
-// "ring me now" on a call task; the Mac checks it again (and refuses one older than 10 minutes), rings
-// his cell, and he presses 1 to reach the client.
+// same way and run on the Mac. Nothing here posts or charges anything. 'text-approve' is Luke's OK on
+// one text and 'text-write' is one he wrote himself; the Mac checks it again and sends it.
+// 'missed-call' is Luke's on/off switch for the missed-call text (wording B only); the Mac's texts.mjs
+// keeps it and only it texts.
+// 'call-ring' is Luke's "ring me now" on a call task; the Mac checks it again (and refuses one older
+// than 10 minutes), rings his cell, and he presses 1 to reach the client.
 //
 // Routed from api/quick-leads.js (?kind=crm) so the Vercel function count stays at 12.
 //
@@ -13,12 +16,14 @@
 //   crm:snapshot          the latest snapshot from the Mac (+ syncedAt)
 //   crm:ops   (hash)      id -> { id, op, body, at }   changes waiting for the Mac
 //   crm:results (list)    newest-first outcomes of applied changes (last 50)
-//   crm:asks  (hash)      id -> { id, agent, message, sessionId, status, reply, at, doneAt }
+//   crm:asks  (hash)      id -> { id, agent, message, sessionId, status, reply, doing, at, doneAt }
+//                         while status is 'working', reply is the answer so far and doing the current step
+//   crm:viewing           set for 2 minutes while the dashboard's CRM is open, so the Mac looks more often
 //
 // Auth: the admin dashboard token, or the Mac worker secret (MEASURE_WORKER_SECRET).
 const { isWorker } = require('./_measure');
 
-const OPS = ['move', 'lead', 'contact-upsert', 'opp-set', 'note', 'task-add', 'task-done', 'post-add', 'post-set', 'tag', 'dnd', 'call-ring', 'call-cancel'];
+const OPS = ['move', 'lead', 'contact-upsert', 'opp-set', 'note', 'task-add', 'task-done', 'post-add', 'post-set', 'tag', 'dnd', 'contact-private', 'offer-add', 'offer-set', 'text-approve', 'text-write', 'text-cancel', 'missed-call', 'call-ring', 'call-cancel'];
 const AGENTS = ['chief', 'sales', 'books', 'office', 'crew', 'studio', 'presence', 'research'];
 const MAX_SNAPSHOT = 900_000;
 const MAX_ASKS = 40;
@@ -45,9 +50,10 @@ async function handleCrm(req, res, { kv }) {
     // ── Mac worker ─────────────────────────────────────────────
     if (worker) {
         if (req.method === 'GET' && action === 'pull') {
-            const [ops, asks] = await Promise.all([kv.hgetall('crm:ops'), kv.hgetall('crm:asks')]);
+            const [ops, asks, viewing] = await Promise.all([kv.hgetall('crm:ops'), kv.hgetall('crm:asks'), kv.get('crm:viewing')]);
             return res.status(200).json({
                 success: true,
+                viewing: Boolean(viewing),
                 ops: values(ops).sort((a, b) => String(a.at).localeCompare(String(b.at))),
                 asks: values(asks).filter((a) => a.status === 'queued').sort((a, b) => String(a.at).localeCompare(String(b.at))),
             });
@@ -79,12 +85,15 @@ async function handleCrm(req, res, { kv }) {
             const ask = id ? await kv.hget('crm:asks', id) : null;
             if (!ask) return res.status(404).json({ error: 'No such question' });
             const status = ['working', 'done', 'error'].includes(req.body.status) ? req.body.status : 'done';
+            // A late progress update never overwrites a finished answer.
+            if (status === 'working' && ['done', 'error'].includes(ask.status)) return res.status(200).json({ success: true, ignored: true });
             await kv.hset('crm:asks', {
                 [id]: {
                     ...ask, status,
+                    doing: status === 'working' ? String(req.body.doing || '').slice(0, 200) : '',
                     reply: String(req.body.reply || '').slice(0, 20000),
                     sessionId: String(req.body.sessionId || ask.sessionId || '').slice(0, 64),
-                    ...(status === 'working' ? { startedAt: new Date().toISOString() } : { doneAt: new Date().toISOString() }),
+                    ...(status === 'working' ? { startedAt: ask.startedAt || new Date().toISOString() } : { doneAt: new Date().toISOString() }),
                 },
             });
             return res.status(200).json({ success: true });
@@ -93,7 +102,14 @@ async function handleCrm(req, res, { kv }) {
     }
 
     // ── Manager dashboard ──────────────────────────────────────
+    // One question's progress. The open chat asks every second, so this stays small.
+    if (req.method === 'GET' && action === 'ask-status') {
+        const ask = await kv.hget('crm:asks', String(req.query?.id || '').slice(0, 80));
+        if (!ask) return res.status(404).json({ error: 'No such question' });
+        return res.status(200).json({ success: true, ask });
+    }
     if (req.method === 'GET') {
+        await kv.set('crm:viewing', 1, { ex: 120 });
         const [snapshot, ops, asks, results] = await Promise.all([
             kv.get('crm:snapshot'), kv.hgetall('crm:ops'), kv.hgetall('crm:asks'), kv.lrange('crm:results', 0, 19),
         ]);
@@ -107,8 +123,14 @@ async function handleCrm(req, res, { kv }) {
     }
     if (req.method === 'POST' && action === 'queue') {
         const op = String(req.body?.op || '');
-        const body = req.body?.body && typeof req.body.body === 'object' ? req.body.body : {};
+        let body = req.body?.body && typeof req.body.body === 'object' ? req.body.body : {};
         if (!OPS.includes(op)) return res.status(400).json({ error: 'Unknown change' });
+        // The missed-call switch takes exactly on + Luke's wording B, or off.
+        if (op === 'missed-call') {
+            if (body.on === true && body.wording === 'B') body = { on: true, wording: 'B' };
+            else if (body.on === false) body = { on: false };
+            else return res.status(400).json({ error: 'The missed-call switch is on with wording B, or off.' });
+        }
         if (JSON.stringify(body).length > 20000) return res.status(413).json({ error: 'Too large' });
         const entry = { id: rid('op'), op, body, at: new Date().toISOString() };
         await kv.hset('crm:ops', { [entry.id]: entry });

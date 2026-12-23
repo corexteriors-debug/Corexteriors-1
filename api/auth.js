@@ -1,11 +1,9 @@
-const fs = require('fs');
-const path = require('path');
+const crypto = require('crypto');
 const { kv } = require('@vercel/kv');
+const { isWorker } = require('./_measure');
 
-function readBoard() {
-    const file = path.join(__dirname, '_build-status.json');
-    return JSON.parse(fs.readFileSync(file, 'utf8'));
-}
+// The /build page's data. It lives in KV, sent from Luke's Mac, and never in this repo: the repo is public.
+const BOARD = 'build:board';
 
 module.exports = async function handler(req, res) {
     // CORS headers
@@ -34,7 +32,9 @@ module.exports = async function handler(req, res) {
                 return res.status(403).json({ error: 'Agentic or admin access required' });
             }
             try {
-                return res.status(200).json(readBoard());
+                const board = await kv.get(BOARD);
+                if (!board) return res.status(404).json({ error: 'No build board yet' });
+                return res.status(200).json(board);
             } catch (err) {
                 console.error('build board read error:', err);
                 return res.status(500).json({ error: 'Could not load build board' });
@@ -42,6 +42,14 @@ module.exports = async function handler(req, res) {
         }
 
         return res.status(200).json({ success: true, role: tokenData.role, repName: tokenData.repName || '' });
+    }
+
+    if (req.method === 'POST' && String(req.query?.board || '') === '1') {
+        if (!isWorker(req)) return res.status(401).json({ error: 'Unauthorized' });
+        const board = req.body?.board;
+        if (!board || !Array.isArray(board.items) || JSON.stringify(board).length > 200000) return res.status(400).json({ error: 'Bad board' });
+        await kv.set(BOARD, board);
+        return res.status(200).json({ success: true });
     }
 
     if (req.method !== 'POST') {
@@ -55,8 +63,10 @@ module.exports = async function handler(req, res) {
             return res.status(400).json({ error: 'Password and role are required' });
         }
 
-        const SALES_PASSWORD = process.env.SALES_PASSWORD || 'coresales2026';
-        const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'coreadmin2026';
+        // No built-in passwords: this repo is public. A role whose password isn't set in Vercel can't sign in.
+        const SALES_PASSWORD = (process.env.SALES_PASSWORD || '').trim();
+        const ADMIN_PASSWORD = (process.env.ADMIN_PASSWORD || '').trim();
+        const newToken = (r) => r + '_' + crypto.randomBytes(24).toString('base64url');
         // Dedicated investor/agentic password when set; otherwise manager password unlocks it.
         const AGENTIC_PASSWORD = (process.env.AGENTIC_PASSWORD || '').trim();
 
@@ -64,22 +74,22 @@ module.exports = async function handler(req, res) {
         let token = '';
         let issuedRole = role;
 
-        if (role === 'sales' && password === SALES_PASSWORD) {
+        if (role === 'sales' && SALES_PASSWORD && password === SALES_PASSWORD) {
             authenticated = true;
-            token = 'sales_' + Buffer.from(Date.now().toString() + '_sales').toString('base64');
+            token = newToken('sales');
             await kv.set(`token:${token}`, { role: 'sales', repName: repName || '', created: Date.now() }, { ex: 604800 });
-        } else if (role === 'admin' && password === ADMIN_PASSWORD) {
+        } else if (role === 'admin' && ADMIN_PASSWORD && password === ADMIN_PASSWORD) {
             authenticated = true;
-            token = 'admin_' + Buffer.from(Date.now().toString() + '_admin').toString('base64');
+            token = newToken('admin');
             await kv.set(`token:${token}`, { role: 'admin', created: Date.now() }, { ex: 604800 });
         } else if (role === 'agentic') {
             const ok =
                 (AGENTIC_PASSWORD && password === AGENTIC_PASSWORD) ||
-                password === ADMIN_PASSWORD;
+                (ADMIN_PASSWORD && password === ADMIN_PASSWORD);
             if (ok) {
                 authenticated = true;
                 issuedRole = AGENTIC_PASSWORD && password === AGENTIC_PASSWORD ? 'agentic' : 'admin';
-                token = issuedRole + '_' + Buffer.from(Date.now().toString() + '_' + issuedRole).toString('base64');
+                token = newToken(issuedRole);
                 await kv.set(`token:${token}`, { role: issuedRole, created: Date.now() }, { ex: 604800 });
             }
         }

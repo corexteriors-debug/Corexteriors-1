@@ -2,6 +2,9 @@
 <html lang="en">
 
 <head>
+    <!-- Cookie notice and off switch: must stay above the Google and Meta code -->
+    <script src="/cookies.js?v=1"></script>
+
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-E2LSN9ENFB"></script>
     <script>
@@ -46,9 +49,9 @@
     <!-- Fonts & Styles -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Montserrat:wght@700;800&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=18">
+    <link rel="stylesheet" href="styles.css?v=21">
 
     <style>
         /* Gallery-specific styles */
@@ -567,9 +570,7 @@
 
         <nav class="main-nav">
             <div class="nav-container">
-                <a href="index.html" class="logo">
-                    <picture><source srcset="https://pub-0c3adb3379354c6ca30653364ff800d8.r2.dev/logo-letter.webp" type="image/webp"><img src="https://pub-0c3adb3379354c6ca30653364ff800d8.r2.dev/logo-letter.png" alt="Core Exteriors" class="logo-image"></picture>
-                </a>
+                <a href="index.html" class="logo home-wordmark notranslate" translate="no" aria-label="Core Exteriors home"><span>CORE</span> <span class="ext">EXTERIORS</span></a>
 
                 <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle menu">
                     <span class="hamburger"></span>
@@ -889,14 +890,14 @@
             <p class="gallery-section-subtitle" style="text-align:center;color:#6C757D;margin-top:-18px;margin-bottom:30px;font-size:.97rem;">Insured, WSIB-cleared and in branded trucks on every job</p>
             <div class="hardscape-grid">
                 <div class="hardscape-card wide">
-                    <img src="images/gallery/crew-fleet-trucks.jpg?v=2" loading="lazy" alt="Two Core Exteriors trucks with company branding and ladder racks" data-label="Core Exteriors Fleet">
+                    <img src="images/gallery/crew-fleet-trucks.jpg?v=3" loading="lazy" alt="Two Core Exteriors trucks in navy camo wraps with ladder racks" data-label="Core Exteriors Fleet">
                     <div class="hardscape-overlay">
                         <div class="hardscape-location">Crew</div>
                         <div class="hardscape-title">Core Exteriors Fleet</div>
                     </div>
                 </div>
                 <div class="hardscape-card">
-                    <img src="images/gallery/crew-team.jpg?v=2" loading="lazy" alt="Four Core Exteriors crew members in matching navy company polos" data-label="The Core Exteriors Team" style="object-position:50% 45%">
+                    <img src="images/gallery/crew-team.jpg?v=3" loading="lazy" alt="Four Core Exteriors crew members in matching navy company polos" data-label="The Core Exteriors Team" style="object-position:50% 45%">
                     <div class="hardscape-overlay">
                         <div class="hardscape-location">Crew</div>
                         <div class="hardscape-title">The Core Exteriors Team</div>
@@ -989,6 +990,7 @@
     </footer>
 
     <script src="script.js?v=4"></script>
+    <script src="/seasonal.js?v=2" defer></script>
 
     <script>
         // Filter button functionality
