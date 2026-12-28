@@ -9,7 +9,7 @@ Website, staff portals and serverless API for Core Exteriors Ltd., an exterior m
 
 ## Before you change anything
 
-- **This repo is public, and the site is served from its root.** A pushed file can be read on GitHub, and most can also be opened at `corexteriors.ca/<path>` unless `.vercelignore` lists them. Never commit passwords, keys, webhook or sheet links, client details, internal costs or private notes, in docs and tests too. Use made-up names in tests.
+- **This repo is public, and the site is served from its root.** A pushed file can be read on GitHub, and can also be opened at `corexteriors.ca/<path>` unless `.vercelignore` skips it (it skips `*.md`, `*.sql`, `docs/` and `test/`, among others). Never commit passwords, keys, webhook or sheet links, client details, internal costs or private notes, in docs and tests too. Use made-up names in tests.
 - **A push to any branch is publishing. A push or merge to `main` goes live.** Get Luke's yes first, each time.
 - **Several sessions share the main checkout.** Work in your own worktree, stage only your own files, and don't switch its branch, stash or reset:
 
@@ -44,7 +44,7 @@ Plain HTML, CSS and JavaScript at the repo root. No framework and no build step.
 | `scripts/` | One-time Google Drive setup |
 | `workers/` | Cloudflare Workers for the lead finder. Deployed in Cloudflare, not by Vercel |
 | `docs/superpowers/` | Old plans and specs. History, not current instructions |
-| `crm/`, `london-lead-finder-main/`, `Commerical outreach n8n/`, `Bussiness stuff/` | Older separate projects and files. The live site does not use them |
+| `crm/`, `london-lead-finder-main/` | Older separate projects. The live site does not use them |
 
 ## API
 
