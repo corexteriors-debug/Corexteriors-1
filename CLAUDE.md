@@ -1,107 +1,101 @@
-# Core Exteriors — Claude Code Project Guide
+# corexteriors.ca: project guide
 
-## Business
-- **Company**: Core Exteriors — exterior maintenance (pressure washing, gutter cleaning, deck restoration, soft wash, window cleaning, siding cleaning, hardscaping)
-- **Service area**: London, Ontario + surrounding (St. Thomas, Strathroy, Dorchester)
-- **Website**: corexteriors.ca
-- **GitHub**: https://github.com/oblokulov/Corexteriors
+Website, staff portals and serverless API for Core Exteriors Ltd., an exterior maintenance company in London, Ontario.
+
+- **Live site:** https://corexteriors.ca
+- **GitHub:** `corexteriors-debug/Corexteriors-1`, default branch `main`
+- **Hosting:** Vercel project `corexteriors-main` (Hobby plan). It deploys from GitHub.
+
+## Before you change anything
+
+- **This repo is public, and the site is served from its root.** A pushed file can be read on GitHub, and most can also be opened at `corexteriors.ca/<path>` unless `.vercelignore` lists them. Never commit passwords, keys, webhook or sheet links, client details, internal costs or private notes, in docs and tests too. Use made-up names in tests.
+- **A push to any branch is publishing. A push or merge to `main` goes live.** Get Luke's yes first, each time.
+- **Several sessions share the main checkout.** Work in your own worktree, stage only your own files, and don't switch its branch, stash or reset:
+
+  ```bash
+  git fetch origin
+  git worktree add -b <branch> ../corexteriors-website-<topic> origin/main
+  ```
+
+- Commit as the `corexteriors-debug` GitHub account's email. Check `git config user.email` first: if it is blank, git makes up an address that GitHub can't match to anyone.
+
+## Layout
+
+Plain HTML, CSS and JavaScript at the repo root. No framework and no build step. There is no `src/` folder.
+
+| Path | What it is |
+|---|---|
+| `index.html`, `commercial.html`, `care.html`, `winter-services.html`, `gallery.html`, `contact.html` | Main public pages |
+| `*-london-ontario.html` | Service pages (deck, gutters, siding, windows, hardscape) |
+| `blog.html`, `blog/` | Blog index and posts |
+| `privacy-policy.html`, `terms-of-service.html` | Legal pages |
+| `pay.html`, `plan.html`, `care-offer.html`, `review.html` | Pages clients reach from a link |
+| `portals.html` | Links to the staff portals |
+| `sales.html`, `admin.html`, `labour.html`, `build.html` | Staff portals: sales, manager dashboard, crew, progress board |
+| `admin-login.html`, `admin-dashboard.html`, `admin-config.js`, `crm-service.js` | Older admin screens. The manager dashboard is `admin.html` |
+| `outreach-finder.html` | Internal lead finder page; calls the Workers in `workers/` |
+| `crm-app.js` | The CRM tab in `admin.html`. The agents' local chat server also serves this file, so a change shows up in both |
+| `styles.css`, `script.js`, `cookies.js`, `photo-hero.*`, `season-offer.js`, `seasonal.js`, `deposit-rules.js` | Shared styles and scripts |
+| `api/` | Vercel serverless functions (below) |
+| `test/` | Tests, no network needed |
+| `images/` | Only some folders deploy; `.vercelignore` lists what is skipped. Many site images come from Cloudflare R2 (`pub-….r2.dev`) |
+| `brochures/` | Brochure PDFs that `api/_brochures.js` fills in |
+| `scripts/` | One-time Google Drive setup |
+| `workers/` | Cloudflare Workers for the lead finder. Deployed in Cloudflare, not by Vercel |
+| `docs/superpowers/` | Old plans and specs. History, not current instructions |
+| `crm/`, `london-lead-finder-main/`, `Commerical outreach n8n/`, `Bussiness stuff/` | Older separate projects and files. The live site does not use them |
+
+## API
+
+- Files starting with `_` are helpers, not routes. The Hobby plan allows **12 functions and `api/` is at the cap**, so add a new action to an existing route instead of a new file.
+- Routes: `auth`, `calendar`, `contact`, `followup`, `invoice`, `labour`, `labour-photo`, `leads`, `payment`, `quick-leads`, `remind`, `stripe-webhook`.
+- Some routes do several jobs:
+  - `payment?action=`: pay links, checkout and CORE Care plans (`_paylink.js`, `_plan.js`)
+  - `quick-leads?kind=crm`: CRM sync with the agents' Mac (`_crm.js`)
+  - `leads?action=measure…`: the "measure from address" queue (`_measure.js`)
+  - `auth?board=1`: data for `build.html`
+- Data lives in Vercel KV, photos in Vercel Blob and Google Drive. Payments are Stripe, email is Gmail through nodemailer, and PDFs use pdf-lib.
+- Settings are environment variables in Vercel; the code reads them as `process.env.NAME`. `.env.example` lists only some of them. Never add a fallback value for a secret.
+- `vercel.json` holds clean URLs, redirects, `/pay/:code` and `/plan/:code`, cache headers and two daily cron jobs (12:00 and 13:00 UTC, both `api/remind.js`).
+
+## Test
+
+```bash
+node --test test/*.test.js
+```
+
+Needs no `npm install`; the tests use fake mail and storage. `npm test` is not set up and always fails.
+
+## Preview
+
+```bash
+npx --yes serve@14.2.4 . -l 3000
+```
+
+Open http://localhost:3000. This shows pages with clean URLs, but not `/api/*`, `/pay/<code>` or `/plan/<code>`, so forms, sign-in and portal data don't work there. Check page changes at phone and desktop width.
+
+Every pushed branch also gets a Vercel preview link, but that push is public.
 
 ## Deploy
-```bash
-cd /c/Users/Mirkomil/Documents/corexteriors-main/src && vercel --prod
-```
-- Deploy root is `src/` — always run vercel from here
-- `cleanUrls: true` — `.html` files served without extension (e.g. `/blog/slug`)
-- Local dev: `npx live-server` from `src/`
 
-## Project Structure
-```
-src/
-├── index.html                  # Homepage (LocalBusiness schema present)
-├── blog.html                   # Blog index with cards
-├── blog/                       # Individual SEO blog posts
-├── sales.html                  # Internal sales tool (job details fields)
-├── admin.html                  # Admin dashboard (renders leads + jobDetails)
-├── admin-login.html            # Auth for admin
-├── admin-dashboard.html        # Extended dashboard view
-├── crm/                        # Next.js CRM app (separate)
-├── api/                        # Vercel serverless functions
-│   ├── leads.js                # Save leads to Vercel KV (includes jobDetails)
-│   ├── _contractPdf.js         # Generate contract PDF with JOB SCOPE section
-│   ├── _contractDocx.js        # Generate contract DOCX
-│   ├── contract.js             # Contract endpoint
-│   ├── invoice.js              # Invoice generation
-│   ├── payment.js              # Stripe payment
-│   ├── stripe-webhook.js       # Stripe webhook handler
-│   ├── calendar.js             # Google Calendar integration
-│   ├── contact.js              # Contact form handler
-│   ├── followup.js             # Follow-up logic
-│   ├── remind.js               # Daily reminder cron (runs 1pm UTC)
-│   ├── quick-leads.js          # Quick lead capture
-│   └── auth.js                 # Authentication
-├── styles.css                  # Global styles
-├── script.js                   # Global JS
-├── Bussiness stuff/            # Business docs, contracts, templates
-├── Commerical outreach n8n/    # n8n automation workflows (JSON exports)
-└── london-lead-finder-main/    # Lead finder tool
-```
+1. Run the tests and look at the change in the preview.
+2. Get Luke's yes.
+3. Merge to `main` and push. Vercel deploys it by itself; don't run `vercel --prod`. If the SSH key on this Mac can't push, use the GitHub CLI login:
 
-## Blog Posts (src/blog/)
-- `signs-deck-needs-restoration-spring.html`
-- `gutter-cleaning-frequency-london-ontario.html`
-- `soft-wash-vs-pressure-wash.html`
-- `wsib-compliant-contractors-ontario.html`
-- `spring-exterior-maintenance-checklist-london-ontario.html`
-- `how-we-price-below-franchise-competitors.html`
-- `exterior-cleaning-dorchester-ontario.html`
-- `gutter-cleaning-strathroy-ontario.html`
-- `pressure-washing-st-thomas-ontario.html`
+   ```bash
+   git -c credential.helper= -c credential.helper='!gh auth git-credential' push https://github.com/corexteriors-debug/Corexteriors-1.git main
+   ```
 
-## Service Pages
-- `deck-restoration-london-ontario.html`
-- `gutter-cleaning-london-ontario.html`
-- `siding-cleaning-london-ontario.html`
-- `window-cleaning-london-ontario.html`
-- `hardscape-optimization-london-ontario.html`
+4. Open the live page in a browser and check it.
 
-## SEO — Done
-- Blog split into individual pages with unique URLs, title tags, meta, canonical, JSON-LD
-- BlogPosting + BreadcrumbList schema on each post
-- LocalBusiness schema on index.html
-- Image alt text on blog cards and post pages
-- Location-specific posts for Dorchester, Strathroy, St. Thomas
+**Caching:** images, CSS and JS are cached for a year, even a 404.
 
-## SEO — Pending
-- Blog topic ideas (20 high-intent topics)
-- Content calendar April–September 2026
-- Internal linking strategy
-- Google Business Profile optimization tips
-- Backlink outreach templates
+- Changed a CSS, JS or image file? Raise its `?v=N` everywhere it is used.
+- New image? Push the image first, wait until it loads on the live site, then push the page that uses it.
+- `.vercelignore` does not honour `!` exceptions. List what to skip by name.
 
-## Tech Stack
-- Static HTML/CSS/JS — no framework on frontend
-- Vercel for hosting + serverless functions
-- Vercel KV for lead storage
-- Stripe for payments
-- Google Calendar API for scheduling
-- pdf-lib + docxtemplater for contract/invoice PDF generation
-- n8n for automation workflows
+## Style
 
-## Key Patterns
-- All API routes are in `src/api/` as Vercel serverless functions
-- Lead data includes `jobDetails` field (chips rendered in admin)
-- Contract PDF (`_contractPdf.js`) and DOCX (`_contractDocx.js`) both have JOB SCOPE section built from jobDetails
-- DOCX contract uses `CONTRACT_TEMPLATE.docx` + docxtemplater + signature image embedding
-- Admin is password-protected via `auth.js`
-- www → non-www redirect configured in vercel.json
-- Daily reminder cron: `api/remind.js` runs at 1pm UTC via Vercel Cron, emails clients scheduled for tomorrow
-- Cron protected by `CRON_SECRET` env var (Bearer token)
-- Stripe payments + webhook handler in `api/payment.js` + `api/stripe-webhook.js`
-- Branded pay links: `corexteriors.ca/pay/<code>` (`pay.html`, rewrite in `vercel.json`) backed by KV `paylink:<code>` (`api/_paylink.js`). Links never expire; each "Pay by card" click opens a fresh Checkout session and the webhook marks the link paid. Routes live in `api/payment.js` (`?action=link|checkout|void`) because the Hobby plan caps us at 12 functions.
-- Google Calendar auto-updates when admin reschedules a job (`api/calendar.js`)
-
-## Git / GitHub
-- Repo: `https://github.com/oblokulov/Corexteriors`
-- Branch: `main`
-- Push: `git add <files> && git commit -m "message" && git push origin main`
-- `node_modules/` is gitignored — never commit it
+- One navy, `#002147`, with gold `#C9A84C` and neutral greys. No other blues.
+- Speed comes first. Time any new effect on the live pages, `commercial.html` included.
+- New blog post: copy a recent one in `blog/`, keep its title, description, canonical link and JSON-LD, then add a card in `blog.html`. `sitemap.xml` has no blog entries yet.
