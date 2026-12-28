@@ -100,7 +100,7 @@ Every pushed branch also gets a Vercel preview link, but that push is public.
 
 ## What the site may claim
 
-$5M liability insurance, WSIB compliant, HST 13%. No invented reviews, prices or service areas. If a fact isn't already on the site, ask Luke.
+$5M liability insurance, WSIB compliant, started in 2023, HST 13%. No invented reviews, prices or service areas. If a fact isn't already on the site, ask Luke.
 
 ## Style
 
