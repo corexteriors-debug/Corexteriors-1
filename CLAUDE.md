@@ -3,8 +3,9 @@
 Website, staff portals and serverless API for Core Exteriors Ltd., an exterior maintenance company in London, Ontario.
 
 - **Live site:** https://corexteriors.ca
-- **GitHub:** `corexteriors-debug/Corexteriors-1`, default branch `main`
+- **GitHub:** `corexteriors-debug/Corexteriors-1`, default branch `main`. `package.json` still names an older repo; ignore it.
 - **Hosting:** Vercel project `corexteriors-main` (Hobby plan). It deploys from GitHub.
+- **Sister repo:** `core-exteriors-agents` holds the CRM data and the agents. Check both sides before changing `crm-app.js`, `api/_crm.js` or `api/_measure.js`.
 
 ## Before you change anything
 
@@ -56,7 +57,10 @@ Plain HTML, CSS and JavaScript at the repo root. No framework and no build step.
   - `auth?board=1`: data for `build.html`
 - Data lives in Vercel KV, photos in Vercel Blob and Google Drive. Payments are Stripe, email is Gmail through nodemailer, and PDFs use pdf-lib.
 - Settings are environment variables in Vercel; the code reads them as `process.env.NAME`. `.env.example` lists only some of them. Never add a fallback value for a secret.
-- `vercel.json` holds clean URLs, redirects, `/pay/:code` and `/plan/:code`, cache headers and two daily cron jobs (12:00 and 13:00 UTC, both `api/remind.js`).
+- `vercel.json` holds clean URLs, redirects, `/pay/:code` and `/plan/:code`, cache headers and two daily cron jobs on `api/remind.js`: the Facebook lead sync at 12:00 UTC and client reminders at 13:00 UTC, using `CRON_SECRET`. www redirects to non-www.
+- Link to `/blog/slug`, not `/blog/slug.html`.
+- Pay links (`/pay/<code>`) never expire. Each "Pay by card" click opens a new Stripe Checkout session, and the webhook marks the link paid.
+- CORE Care: don't send clients a care, plan or card link, or change the terms, without Luke's OK.
 
 ## Test
 
@@ -94,8 +98,12 @@ Every pushed branch also gets a Vercel preview link, but that push is public.
 - New image? Push the image first, wait until it loads on the live site, then push the page that uses it.
 - `.vercelignore` does not honour `!` exceptions. List what to skip by name.
 
+## What the site may claim
+
+$5M liability insurance, WSIB compliant, HST 13%. No invented reviews, prices or service areas. If a fact isn't already on the site, ask Luke.
+
 ## Style
 
-- One navy, `#002147`, with gold `#C9A84C` and neutral greys. No other blues.
+- One navy, `#002147`, with gold `#C9A84C` and neutral greys. No other blues. The CORE Care pages and `api/_thanks.js` still use `#1B3A6B`; don't copy it into new work.
 - Speed comes first. Time any new effect on the live pages, `commercial.html` included.
 - New blog post: copy a recent one in `blog/`, keep its title, description, canonical link and JSON-LD, then add a card in `blog.html`. `sitemap.xml` has no blog entries yet.
