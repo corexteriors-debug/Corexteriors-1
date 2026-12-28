@@ -4,8 +4,6 @@
  * Handles authentication, lead fetching, and status updates
  */
 
-const ADMIN_PASSWORD_HASH = 'core2026'; // Simple password for now
-
 class CRMService {
     constructor() {
         this.apiBaseUrl = null;
@@ -118,10 +116,7 @@ class CRMService {
      * Simple password check for admin login
      */
     login(password) {
-        if (password === ADMIN_PASSWORD_HASH) {
-            sessionStorage.setItem('core_admin_auth', 'true');
-            return true;
-        }
+        // This old sign-in is retired. Staff sign in at /admin.
         return false;
     }
 

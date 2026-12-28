@@ -143,3 +143,9 @@ README.md
 # scroll-film source videos (the site uses the extracted frames)
 images/scroll/*.mp4
 scripts/frames/
+
+# Internal notes, database layout and tests: never served on the site
+*.md
+*.sql
+/docs/
+/test/

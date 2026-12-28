@@ -77,7 +77,7 @@ test('a large or unusual home gets one short visit line', () => {
 
 test('a normal quote thank-you stays a founder note and does not offer the CORE Care month', () => {
     const mail = thanksMail({
-        name: 'Justin Bardawill',
+        name: 'Sam Tester',
         serviceLabel: 'Gutter Cleaning',
         source: 'index.html',
         serviceList: ['gutters'],
