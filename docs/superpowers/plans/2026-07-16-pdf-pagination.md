@@ -315,7 +315,7 @@ Replace with:
     function drawFooter(pg) {
         pg.drawRectangle({ x: 0, y: 0,  width: W, height: 44, color: navy });
         pg.drawRectangle({ x: 0, y: 44, width: W, height: 4,  color: orange });
-        const footerTxt = 'Core Exteriors  •  HST# 745847632 RT0001  •  203 Cambridge St, London, ON N6H 1N6  •  519-712-1431  •  corexteriors.ca';
+        const footerTxt = 'Core Exteriors  •  HST# 774718373 RT0001  •  203 Cambridge St, London, ON N6H 1N6  •  519-712-1431  •  corexteriors.ca';
         const ftw = font.widthOfTextAtSize(footerTxt, 7.5);
         pg.drawText(footerTxt, { x: (W - ftw) / 2, y: 16, size: 7.5, font, color: rgb(0.55, 0.63, 0.74) });
     }
@@ -405,7 +405,7 @@ Find:
     // ── FOOTER ───────────────────────────────────────────────────────────────
     page.drawRectangle({ x: 0, y: 0,  width: W, height: 44, color: navy });
     page.drawRectangle({ x: 0, y: 44, width: W, height: 4,  color: orange });
-    const footerTxt = 'Core Exteriors  •  HST# 745847632 RT0001  •  203 Cambridge St, London, ON N6H 1N6  •  519-712-1431  •  corexteriors.ca';
+    const footerTxt = 'Core Exteriors  •  HST# 774718373 RT0001  •  203 Cambridge St, London, ON N6H 1N6  •  519-712-1431  •  corexteriors.ca';
     const ftw = font.widthOfTextAtSize(footerTxt, 7.5);
     page.drawText(footerTxt, { x: (W - ftw) / 2, y: 16, size: 7.5, font, color: rgb(0.55, 0.63, 0.74) });
 

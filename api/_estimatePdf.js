@@ -306,7 +306,7 @@ async function buildInvoice(est, signatureData = null) {
     function drawFooter(pg) {
         pg.drawRectangle({ x: 0, y: 0,  width: W, height: 44, color: navy });
         pg.drawRectangle({ x: 0, y: 44, width: W, height: 4,  color: orange });
-        const footerTxt = 'Core Exteriors  •  HST# 745847632 RT0001  •  203 Cambridge St, London, ON N6H 1N6  •  519-712-1431  •  corexteriors.ca';
+        const footerTxt = 'Core Exteriors  •  HST# 774718373 RT0001  •  203 Cambridge St, London, ON N6H 1N6  •  519-712-1431  •  corexteriors.ca';
         const ftw = font.widthOfTextAtSize(footerTxt, 7.5);
         pg.drawText(footerTxt, { x: (W - ftw) / 2, y: 16, size: 7.5, font, color: rgb(0.55, 0.63, 0.74) });
     }
@@ -399,7 +399,7 @@ async function buildInvoice(est, signatureData = null) {
     page.drawText('Core Exteriors',                                     { x: rX + 14, y: y - 31, size: 12,  font: bold, color: navy });
     page.drawText('Rep: ' + s(est.salesRep || 'Core Exteriors Team'),   { x: rX + 14, y: y - 48, size: 8.5, font,       color: darkGray });
     page.drawText('519-712-1431  |  corexteriors.ca',                   { x: rX + 14, y: y - 63, size: 8.5, font,       color: darkGray });
-    page.drawText('HST# 745847632 RT0001',                              { x: rX + 14, y: y - 78, size: 8.5, font: bold, color: navy });
+    page.drawText('HST# 774718373 RT0001',                              { x: rX + 14, y: y - 78, size: 8.5, font: bold, color: navy });
 
     y -= boxH + 20;
 

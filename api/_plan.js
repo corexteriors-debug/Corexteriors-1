@@ -7,7 +7,7 @@
 const crypto = require('crypto');
 
 const SITE = 'https://corexteriors.ca';
-const HST_NO = '745847632 RT0001';
+const HST_NO = '774718373 RT0001';
 const key = (code) => `plan:${code}`;
 const refKey = (ref) => `planref:${ref}`;
 const clip = (v, max) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max);
