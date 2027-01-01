@@ -417,6 +417,10 @@
         .commercial-band-photo figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 18px 14px; font-size: .85rem; color: #fff; background: linear-gradient(transparent, rgba(0, 33, 71, .9)); }
         @media (max-width: 860px) { .commercial-band-inner { grid-template-columns: 1fr !important; } .commercial-band-photo { aspect-ratio: 4 / 3; } }
         .service-card.static:hover { transform: none; }
+        /* Cards with their own service page open it */
+        a.service-card.linked { display: block; cursor: pointer; color: inherit; text-decoration: none; }
+        a.service-card.linked:focus-visible { outline: 3px solid #C9A84C; outline-offset: 3px; }
+        .service-inline-link { color: #002147; text-decoration: underline; text-underline-offset: 2px; }
         .services-also { text-align: center; color: #6C757D; margin: 28px auto 0; max-width: 620px; font-size: .98rem; }
         .commercial-band { background: #002147; color: #fff; padding: 84px 24px; }
         .commercial-band-inner { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 1.1fr 1fr; gap: 56px; align-items: center; }
@@ -921,33 +925,33 @@
                     <p class="service-description">Same or next day response. Brick, concrete, metal and painted surfaces.</p>
                 </div>
 
-                <div class="service-card static">
+                <a href="window-cleaning-london-ontario" class="service-card static linked">
                     <div class="service-photo"><img src="images/work/window-cleaning-pole.jpg?v=2" alt="Crew cleaning windows on a four storey building with a water-fed pole" loading="lazy" decoding="async"></div>
                     <h3 class="service-title">Window Cleaning</h3>
                     <p class="service-description">Pure water system for storefronts and buildings up to 5 stories, plus homes.</p>
-                </div>
+                </a>
 
-                <div class="service-card static">
+                <a href="winter-services" class="service-card static linked">
                     <div class="service-photo"><img src="images/work/snow-crew.jpg?v=2" alt="Plow truck and tractor snow blower clearing a residential street" loading="lazy" decoding="async" style="object-position:58% 60%"></div>
                     <h3 class="service-title">Snow Removal and Salting</h3>
                     <p class="service-description">24/7 monitoring. Lots, walkways and entrances cleared and salted every storm.</p>
-                </div>
+                </a>
 
-                <div class="service-card static">
+                <a href="hardscape-optimization-london-ontario" class="service-card static linked">
                     <div class="service-photo"><img src="images/work/driveway-relay-after.jpg?v=2" alt="Re-laid interlock driveway in front of a two-car garage" loading="lazy" decoding="async"></div>
                     <h3 class="service-title">Interlock</h3>
                     <p class="service-description">Full releveling or polymeric sand top-up to eliminate weeds for good.</p>
-                </div>
+                </a>
 
-                <div class="service-card static">
+                <a href="deck-restoration-london-ontario" class="service-card static linked">
                     <div class="service-photo"><img src="images/work/deck-restored.jpg?v=2" alt="Restored and freshly stained wood deck" loading="lazy" decoding="async"></div>
                     <h3 class="service-title">Deck Restoration</h3>
                     <p class="service-description">Pressure wash, sand, repair and stain. We also build decks from scratch.</p>
-                </div>
+                </a>
 
             </div>
 
-            <p class="services-also">Also available: exterior painting, gutter cleaning, fall cleanup and landscaping. Just mention it in your quote.</p>
+            <p class="services-also">Also available: exterior painting, <a href="siding-cleaning-london-ontario" class="service-inline-link">siding cleaning</a>, <a href="gutter-cleaning-london-ontario" class="service-inline-link">gutter cleaning</a>, fall cleanup and landscaping. Just mention it in your quote.</p>
 
             <div class="services-cta">
                 <a href="contact.html" class="cta-button">GET A FREE ESTIMATE</a>
