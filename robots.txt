@@ -1,26 +1,30 @@
-# Core Exteriors - Robots.txt
-# https://corexteriors.ca
+# Core Exteriors, https://corexteriors.ca
 
+# Every crawler
 User-agent: *
-Allow: /
-
-# Sitemap
-Sitemap: https://corexteriors.ca/sitemap.xml
-
-# Block common admin/dev paths (if any exist in future)
 Disallow: /admin/
 Disallow: /private/
 Disallow: /*.json$
+Allow: /
 
-# Allow all search engine crawlers
+# Search engines and AI assistants, welcome by name. A crawler that finds its
+# own name reads only this group, so the blocks above are repeated here.
 User-agent: Googlebot
+User-agent: Google-Extended
+User-agent: bingbot
+User-agent: Applebot
+User-agent: Applebot-Extended
+User-agent: OAI-SearchBot
+User-agent: GPTBot
+User-agent: ChatGPT-User
+User-agent: Claude-SearchBot
+User-agent: ClaudeBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+Disallow: /admin/
+Disallow: /private/
+Disallow: /*.json$
 Allow: /
 
-User-agent: Bingbot
-Allow: /
-
-User-agent: Slurp
-Allow: /
-
-# Crawl delay to be polite
-Crawl-delay: 1
+Sitemap: https://corexteriors.ca/sitemap.xml
