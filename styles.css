@@ -1545,6 +1545,21 @@ img {
     color: var(--sky-blue);
 }
 
+.footer-contact p svg {
+    width: 18px;
+    height: 18px;
+    vertical-align: -3px;
+}
+
+.areas-list li a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.areas-list li a:hover {
+    color: var(--gold);
+}
+
 .areas-list {
     display: flex;
     flex-direction: column;

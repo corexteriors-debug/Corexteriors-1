@@ -9,7 +9,8 @@ const STAFF = ['admin.html', 'admin-login.html', 'admin-dashboard.html', 'sales.
 
 // Services with a page of their own. The home page must link to each one.
 const SERVICE_PAGES = ['deck-restoration-london-ontario.html', 'gutter-cleaning-london-ontario.html', 'hardscape-optimization-london-ontario.html',
-    'siding-cleaning-london-ontario.html', 'window-cleaning-london-ontario.html', 'winter-services.html'];
+    'siding-cleaning-london-ontario.html', 'window-cleaning-london-ontario.html', 'winter-services.html',
+    'pressure-washing-london-ontario.html', 'graffiti-removal-london-ontario.html', 'roof-cleaning-london-ontario.html'];
 
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 
