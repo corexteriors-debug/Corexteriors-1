@@ -149,3 +149,6 @@ scripts/frames/
 *.sql
 /docs/
 /test/
+
+# Run by hand, not part of the site
+/scripts/indexnow.mjs
