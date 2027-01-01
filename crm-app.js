@@ -127,7 +127,7 @@
 
   .rows { display: flex; flex-direction: column; }
   .r { display: flex; gap: 12px; align-items: flex-start; padding: 11px 18px; border-top: 1px solid var(--line); color: inherit; }
-  .r .grow { flex: 1; min-width: 0; }
+  .r .grow { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .r .t { font-weight: 500; }
   .r .s { color: var(--muted); font-size: 12px; }
   pre { white-space: pre-wrap; font: inherit; color: var(--ink-2); margin: 6px 0 0; font-size: 13px; }
@@ -224,6 +224,8 @@
   .bubble .h { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
   .bubble pre { margin: 6px 0 0; color: var(--ink); }
   details summary { cursor: pointer; color: var(--muted); font-size: 12px; }
+  .voice .tx { margin-top: 6px; padding: 8px 12px; border-left: 2px solid var(--goldline); background: var(--soft); border-radius: 0 6px 6px 0; font-size: 13px; color: var(--ink-2); max-height: 320px; overflow: auto; }
+  .voice .tx p { margin: 0 0 4px; white-space: pre-wrap; } .voice .tx b { color: var(--ink); font-weight: 600; margin-right: 4px; }
 
   .drawer, .agent { position: fixed; top: 0; right: 0; height: 100vh; width: min(500px, 100vw); background: var(--solid); color: var(--ink); border-left: 1px solid var(--line); box-shadow: -12px 0 32px rgba(0,0,0,.18); z-index: 2000; transform: translateX(105%); transition: transform .2s ease; display: flex; flex-direction: column; }
   .drawer.open, .agent.open { transform: none; }
@@ -412,11 +414,40 @@
   const OFFER_KIND = { discount: "Discount code", referral: "Referral reward", seasonal: "Seasonal deal", other: "Offer" };
   const n1 = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 
+  const prettyPhone = (p) => { const m = String(p || "").replace(/[\s().-]/g, "").match(/^\+?1?(\d{3})(\d{3})(\d{4})$/); return m ? m.slice(1).join("-") : String(p || ""); };
+
   /** Should the screen offer Call? Calling is on, and nothing says no: the Mac's list, do not contact, or "don't call me".
    *  c is missing on a call task for a number that isn't a contact yet; the Mac still checks that one. */
   function mayCall(data, c) {
     if (!data.calling?.on) return false;
     return !c || !(c.dnd || c.noCall || data.calling.no?.[c.id] || String(c.id).startsWith("pending-"));
+  }
+
+  // Messages the phone assistant took when Luke missed a call (snapshot.voice, from crm-dashboard.mjs).
+  // Read-only: nothing here turns it on or off. Everything a caller said is untrusted, so all of it goes through esc().
+  // Returns "" when there are no calls, so the panel doesn't show at all.
+  const CALL_KIND = { new_job: "New job", existing_client: "Existing client", other: "Other", spam: "Spam" };
+  function voicePanel(voice, { more = (items) => items.join(""), hasContact = () => false } = {}) {
+    const calls = Array.isArray(voice?.calls) ? voice.calls.filter((c) => c && typeof c === "object") : [];
+    if (!calls.length) return "";
+    const row = (c) => {
+      const num = prettyPhone(c.phone), who = prettyPhone(c.name) || num || "Unknown caller"; // the Mac uses the number as the name when none was given
+      const tel = String(c.phone || "").replace(/[^\d+]/g, "");
+      const link = hasContact(c.contactId);
+      const lines = Array.isArray(c.transcript) ? c.transcript.filter((l) => l && l.text) : [];
+      const facts = [
+        c.address && `<div class="s">Address: ${esc(c.address)}</div>`,
+        c.callbackTime && `<div class="s">Best time to call back: ${esc(c.callbackTime)}</div>`,
+      ].filter(Boolean).join("");
+      return `<div class="r call"><span class="pill">call</span><div class="grow ${link ? "clickable" : ""}" ${link ? `data-contact="${esc(c.contactId)}"` : ""}>
+        <div class="t">${esc(who)}${c.kind && CALL_KIND[c.kind] ? ` <span class="pill">${CALL_KIND[c.kind]}</span>` : ""}${link ? "" : ` <span class="pill">not in CRM</span>`}</div>
+        <div class="s">${[num && num !== who ? (tel ? `<a href="tel:${esc(tel)}">${esc(num)}</a>` : esc(num)) : "", c.at ? esc(ftime(c.at)) : ""].filter(Boolean).join(" · ")}</div>
+        ${c.service || c.details ? `<pre>${esc([c.service, c.details].filter(Boolean).join(": "))}</pre>` : `<div class="s">${lines.some((l) => l.who === "caller") ? "Hung up before finishing the message. What they said is in the transcript." : "No message left."}</div>`}
+        ${facts}
+        ${lines.length ? `<details data-tx="${esc(c.sid)}"><summary>Transcript (${n1(lines.length, "line")})</summary><div class="tx">${lines.map((l) => `<p><b>${l.who === "caller" ? "Caller" : "Assistant"}</b> ${esc(l.text)}</p>`).join("")}</div></details>` : ""}</div></div>`;
+    };
+    return `<section class="panel voice"><h2>Phone messages <small>${voice.on ? "taken when you miss a call" : "phone assistant is off"}</small></h2>
+      <div class="rows">${more(calls.map(row), "voice")}</div></section>`;
   }
 
   function mount(host, opts = {}) {
@@ -536,7 +567,10 @@
       if (!force && (typing || qs("dialog[open]"))) return;
       nav(); syncbar();
       el("title").textContent = mode === "full" ? NAV.find((n) => n[0] === view)[1] : "CRM";
+      const reading = [...shadow.querySelectorAll("details[data-tx][open]")].map((d) => [d.dataset.tx, d.querySelector(".tx")?.scrollTop || 0]);
       el("view").innerHTML = VIEWS[view]();
+      // The page redraws every minute: a transcript being read stays open, where it was.
+      for (const d of shadow.querySelectorAll("details[data-tx]")) { const was = reading.find(([id]) => id === d.dataset.tx); if (was) { d.open = true; d.querySelector(".tx").scrollTop = was[1]; } }
       const th = qs(".thread"); if (th) th.scrollTop = th.scrollHeight;
       if (openContact) drawer(openContact, !force);
     }
@@ -593,6 +627,7 @@
         </div>
         ${D.texting?.on && D.texting.error ? `<p class="note"><b>Texting isn't working:</b> ${esc(D.texting.error)}</p>` : ""}
         ${texts.length ? `<section class="panel"><h2>Texts to approve <small>${texts.length}</small></h2><div class="rows">${texts.map(draftRow).join("")}</div></section>` : ""}
+        ${voicePanel(D.voice, { more, hasContact: (id) => Boolean(id && contactById(id)) })}
         <p class="note">Last 30 days: ${r.leads ?? 0} new leads · ${r.winRate ?? 0}% win rate${r.medianHoursToQuote == null ? "" : ` · ${r.medianHoursToQuote} h from lead to quote`}</p>
         <div class="grid2">
           <section class="panel"><h2>Where your jobs stand <small>before HST</small></h2>${moneySteps()}</section>
@@ -892,7 +927,6 @@
     const allCalls = () => D.calling?.calls || [];
     const taskCall = (t) => allCalls().filter((k) => k.taskId === t.id).at(-1);
     const cardCall = (c) => allCalls().filter((k) => k.contactId === c.id).at(-1);
-    const prettyPhone = (p) => { const m = String(p || "").replace(/[\s().-]/g, "").match(/^\+?1?(\d{3})(\d{3})(\d{4})$/); return m ? m.slice(1).join("-") : String(p || ""); };
     /** Luke travels: a word of warning (never a block) when it's before 9am or after 9pm where his customers are. */
     function torontoNote(now = new Date()) {
       const at = (o) => new Intl.DateTimeFormat("en-US", { timeZone: "America/Toronto", ...o }).format(now);
@@ -1430,5 +1464,5 @@
     };
   }
 
-  window.CoreCRM = { mount, cloudAdapter, localAdapter };
+  window.CoreCRM = { mount, cloudAdapter, localAdapter, voicePanel };
 })();
