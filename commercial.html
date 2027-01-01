@@ -26,7 +26,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Commercial Exterior Maintenance | Core Exteriors</title>
     <meta name="title" content="Commercial Exterior Maintenance | Core Exteriors">
-    <meta name="description" content="Full-service commercial exterior maintenance for property managers across Southern Ontario. $5M insured, WSIB compliant, Working at Heights certified. Net 30 billing.">
+    <meta name="description" content="Exterior maintenance for property managers in London, Windsor, Kitchener-Waterloo and the GTA. $5M liability insurance, written quote in 48 hours.">
     <link rel="canonical" href="https://corexteriors.ca/commercial">
     <link rel="icon" type="image/png" href="https://pub-0c3adb3379354c6ca30653364ff800d8.r2.dev/logo-mark.png">
     <link rel="apple-touch-icon" href="https://pub-0c3adb3379354c6ca30653364ff800d8.r2.dev/logo-mark.png">
@@ -36,6 +36,12 @@
     <link rel="stylesheet" href="styles.css?v=22">
     <style>
         /* ── Commercial page extras ── */
+
+        /* Service-area links and the property manager FAQ */
+        .comm-areas a, .comm-faq .faq-answer a { color: #002147; text-decoration: underline; }
+        .comm-areas { margin-top: -1.5rem; }
+        .comm-faq .comm-section-title { margin-bottom: 1.75rem; }
+        .comm-faq .faq-item.active .faq-answer { max-height: 420px; }
 
         /* Properties grid */
         .comm-properties { padding: 5rem 1.5rem; background: #F4F4F4; }
@@ -564,26 +570,158 @@
        src="https://flask.nextdoor.com/pixel?pid=31c2eefe-76e4-49ae-a3f7-3f62a37f0e77&ev=PAGE_VIEW&noscript=1"/>
   </noscript>
   <!-- End Nextdoor Pixel Code -->
-    <!-- Schema: LocalBusiness (Commercial) -->
+    <!-- Schema: page, service and FAQ. The business itself is defined once, on the home page -->
     <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
     {
-      "@context": "https://schema.org",
-      "@type": "LocalBusiness",
-      "name": "Core Exteriors",
+      "@type": "WebPage",
+      "@id": "https://corexteriors.ca/commercial#page",
       "url": "https://corexteriors.ca/commercial",
-      "telephone": "+15197121431",
-      "email": "corexteriors@gmail.com",
-      "description": "Full-service commercial exterior maintenance for property managers across Southern Ontario. $5M insured, WSIB compliant, Working at Heights certified.",
-      "address": {
-        "@type": "PostalAddress",
-        "streetAddress": "203 Cambridge St",
-        "addressLocality": "London",
-        "addressRegion": "ON",
-        "postalCode": "N6H 1N6",
-        "addressCountry": "CA"
+      "name": "Commercial Exterior Maintenance",
+      "description": "Exterior maintenance for property managers in London, Windsor, Kitchener-Waterloo and the GTA. $5M liability insurance, written quote in 48 hours.",
+      "about": {
+        "@id": "https://corexteriors.ca/#business"
       },
-      "areaServed": ["London", "St. Thomas", "Strathroy", "Dorchester", "Hamilton", "Sarnia", "Niagara Falls"]
+      "publisher": {
+        "@id": "https://corexteriors.ca/#business"
+      },
+      "dateModified": "2027-01-01",
+      "mainEntity": {
+        "@id": "https://corexteriors.ca/commercial#service"
+      }
+    },
+    {
+      "@type": "Service",
+      "@id": "https://corexteriors.ca/commercial#service",
+      "name": "Commercial Exterior Maintenance",
+      "serviceType": "Commercial exterior maintenance",
+      "url": "https://corexteriors.ca/commercial",
+      "description": "Exterior maintenance for property managers in London, Windsor, Kitchener-Waterloo and the GTA. $5M liability insurance, written quote in 48 hours.",
+      "provider": {
+        "@id": "https://corexteriors.ca/#business"
+      },
+      "areaServed": [
+        {
+          "@type": "City",
+          "name": "London"
+        },
+        {
+          "@type": "City",
+          "name": "St. Thomas"
+        },
+        {
+          "@type": "City",
+          "name": "Strathroy"
+        },
+        {
+          "@type": "City",
+          "name": "Dorchester"
+        },
+        {
+          "@type": "City",
+          "name": "Windsor"
+        },
+        {
+          "@type": "City",
+          "name": "Kitchener"
+        },
+        {
+          "@type": "City",
+          "name": "Waterloo"
+        },
+        {
+          "@type": "AdministrativeArea",
+          "name": "Greater Toronto Area"
+        }
+      ],
+      "audience": {
+        "@type": "Audience",
+        "audienceType": "Property managers and building owners"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://corexteriors.ca/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Commercial",
+          "item": "https://corexteriors.ca/commercial"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://corexteriors.ca/commercial#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does Core Exteriors do for property managers in London, Ontario?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Core Exteriors handles pressure washing, window and gutter cleaning, graffiti removal, interlock repair, leaf cleanup and snow clearing for plazas, condos, offices and industrial sites. You deal with one company for the whole exterior."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can you look after properties in more than one city?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Core Exteriors is based in London and serves St. Thomas, Strathroy, Dorchester, Windsor, Kitchener-Waterloo and the Greater Toronto Area. We have done commercial work in London, Strathroy, Windsor, Kitchener and Brampton."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What paperwork do we get before work starts?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "You get a certificate for our $5 million liability insurance before the first day of work, and a WSIB clearance certificate on request. We can also name your organization as an additional insured on request."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How high can you clean windows?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Core Exteriors cleans windows up to five storeys from the ground, using water-fed poles and purified water. Tell us the height and the access around the building, and we will check both at the site walkthrough."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do quotes and payment work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "We walk the site for free, then send an itemized written quote within 48 hours. Payment terms are Net 30. Contract work can be billed monthly or quarterly, and one-off jobs are billed per job."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do we have to sign a contract?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. You can call us for single jobs with no ongoing contract, or set up scheduled service weekly, every two weeks, monthly or by season."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do you clear snow at commercial properties?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Core Exteriors offers snow clearing and salting for parking lots, fire routes, walkways and accessible entrances, at a seasonal flat rate or per visit."
+          }
+        }
+      ]
     }
+  ]
+}
     </script>
     <link rel="stylesheet" href="photo-hero.css?v=4">
 </head>
@@ -697,7 +835,8 @@
         <div class="comm-properties-inner">
             <p class="comm-section-label">Properties We Serve</p>
             <h2 class="comm-section-title">Built for Property Managers &amp; Building Owners</h2>
-            <p class="comm-section-sub">We work with all types of commercial and multi-residential properties across Southern Ontario.</p>
+            <p class="comm-section-sub">Core Exteriors handles exterior maintenance for commercial and multi-residential properties in London, Ontario, from pressure washing and windows to graffiti removal and snow. Book a free site walkthrough and you get an itemized written quote within 48 hours.</p>
+            <p class="comm-section-sub comm-areas">We serve London, St. Thomas, Strathroy, Dorchester, <a href="/exterior-maintenance-windsor-ontario">Windsor</a>, <a href="/exterior-maintenance-kitchener-waterloo">Kitchener-Waterloo</a> and the <a href="/exterior-maintenance-gta">Greater Toronto Area</a>, and other Ontario towns on request. <a href="/service-areas">See all service areas</a>.</p>
             <div class="prop-grid">
                 <div class="prop-card"><span class="prop-dot"></span>High-rise &amp; mid-rise residential</div>
                 <div class="prop-card"><span class="prop-dot"></span>Retail plazas &amp; shopping centres</div>
@@ -1212,6 +1351,44 @@
             </div>
             <div class="gallery-cta">
                 <a href="gallery.html" class="cta-button-large">View Full Gallery</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Property manager FAQ (the same text is in the FAQ schema in the head: change both) -->
+    <section class="faq comm-faq" id="faq">
+        <div class="faq-container">
+            <p class="comm-section-label">Common Questions</p>
+            <h2 class="comm-section-title">Questions From Property Managers</h2>
+            <div class="faq-grid">
+                <div class="faq-item">
+                    <button class="faq-question" aria-expanded="false"><span>What does Core Exteriors do for property managers in London, Ontario?</span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z" /></svg></button>
+                    <div class="faq-answer"><p>Core Exteriors handles pressure washing, window and gutter cleaning, graffiti removal, interlock repair, leaf cleanup and snow clearing for plazas, condos, offices and industrial sites. You deal with one company for the whole exterior.</p></div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" aria-expanded="false"><span>Can you look after properties in more than one city?</span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z" /></svg></button>
+                    <div class="faq-answer"><p>Yes. Core Exteriors is based in London and serves St. Thomas, Strathroy, Dorchester, <a href="/exterior-maintenance-windsor-ontario">Windsor</a>, <a href="/exterior-maintenance-kitchener-waterloo">Kitchener-Waterloo</a> and the <a href="/exterior-maintenance-gta">Greater Toronto Area</a>. We have done commercial work in London, Strathroy, Windsor, Kitchener and Brampton.</p></div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" aria-expanded="false"><span>What paperwork do we get before work starts?</span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z" /></svg></button>
+                    <div class="faq-answer"><p>You get a certificate for our $5 million liability insurance before the first day of work, and a WSIB clearance certificate on request. We can also name your organization as an additional insured on request.</p></div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" aria-expanded="false"><span>How high can you clean windows?</span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z" /></svg></button>
+                    <div class="faq-answer"><p>Core Exteriors cleans windows up to five storeys from the ground, using water-fed poles and purified water. Tell us the height and the access around the building, and we will check both at the site walkthrough.</p></div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" aria-expanded="false"><span>How do quotes and payment work?</span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z" /></svg></button>
+                    <div class="faq-answer"><p>We walk the site for free, then send an itemized written quote within 48 hours. Payment terms are Net 30. Contract work can be billed monthly or quarterly, and one-off jobs are billed per job.</p></div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" aria-expanded="false"><span>Do we have to sign a contract?</span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z" /></svg></button>
+                    <div class="faq-answer"><p>No. You can call us for single jobs with no ongoing contract, or set up scheduled service weekly, every two weeks, monthly or by season.</p></div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" aria-expanded="false"><span>Do you clear snow at commercial properties?</span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z" /></svg></button>
+                    <div class="faq-answer"><p>Yes. Core Exteriors offers <a href="/winter-services">snow clearing and salting</a> for parking lots, fire routes, walkways and accessible entrances, at a seasonal flat rate or per visit.</p></div>
+                </div>
             </div>
         </div>
     </section>
