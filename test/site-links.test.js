@@ -160,6 +160,15 @@ test('from the home page, every service with its own page is one tap away', () =
     assert.deepStrictEqual(homeProblems(read('index.html')), []);
 });
 
+// Service pages linked as .html still work, but each tap costs a redirect.
+const slowServiceLinks = (pages) => pages.flatMap(([page, html]) => refsOf(html)
+    .filter((v) => SERVICE_PAGES.includes(v.split(/[?#]/)[0].split('/').pop())).map((v) => page + ': ' + v));
+
+test('service pages are linked at their clean address', () => {
+    assert.deepStrictEqual(slowServiceLinks(allPages().map((f) => [f, read(f)])), []);
+    assert.strictEqual(slowServiceLinks([['x', '<a href="../gutter-cleaning-london-ontario.html">x</a><a href="/care.html">ok</a>']]).length, 1);
+});
+
 test('the checks catch what the old pages got wrong', () => {
     // Throwaway page: a dead link, a dead image, a missing anchor, a skipped (not deployed) image, and two good links.
     const page = '<a href="no-such-page.html">x</a><img src="images/none.jpg"><a href="index.html#no-such-id">y</a>' +
