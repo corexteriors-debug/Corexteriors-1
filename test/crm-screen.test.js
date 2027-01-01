@@ -40,7 +40,60 @@ test('the site accepts the new changes and still refuses unknown ones', async ()
         await handleCrm({ method: 'POST', query: { action: 'queue' }, body: { op, body: {} }, headers: { authorization: 'Bearer t' } }, res, { kv });
         return status;
     };
-    for (const op of ['contact-private', 'offer-add', 'offer-set', 'contact-upsert']) assert.equal(await send(op), 200, op);
+    for (const op of ['contact-private', 'offer-add', 'offer-set', 'contact-upsert', 'call-ring', 'call-cancel']) assert.equal(await send(op), 200, op);
     assert.equal(await send('delete-everything'), 400);
-    assert.equal(queued.length, 4);
+    assert.equal(queued.length, 6);
+});
+
+test('Call shows as asked for straight away, on the card and its task, and can be taken back', async () => {
+    const snap = { calling: { on: true, calls: [], no: {} }, tasks: [{ id: 't-1', type: 'call', contactId: 'c-1', title: 'Call Sam' }] };
+    const card = await loadWith([{ id: '1', op: 'call-ring', at: '2027-01-04T15:00:00Z', body: { contact: 'c-1' } }], snap);
+    assert.deepEqual([card.calling.calls[0].contactId, card.calling.calls[0].status], ['c-1', 'requested']);
+    const task = await loadWith([{ id: '1', op: 'call-ring', at: '2027-01-04T15:00:00Z', body: { task: 't-1' } }], structuredClone(snap));
+    assert.deepEqual([task.calling.calls.at(-1).taskId, task.calling.calls.at(-1).contactId], ['t-1', 'c-1']);
+    const back = await loadWith([{ id: '1', op: 'call-ring', body: { contact: 'c-1' } }, { id: '2', op: 'call-cancel', body: { ref: 'c-1' } }], { calling: { on: true, calls: [] } });
+    assert.equal(back.calling.calls[0].status, 'cancelled');
+    const off = await loadWith([{ id: '1', op: 'call-ring', body: { contact: 'c-1' } }]); // an older Mac that knows nothing about calls
+    assert.equal(off.calling, undefined);
+});
+
+// Draws the real screen into stand-in elements and returns the HTML of one customer's card (their call task is on it).
+async function cardHtml(calling, contact = {}) {
+    const made = new Map();
+    const fake = (key) => {
+        if (made.has(key)) return made.get(key);
+        const own = { innerHTML: '', value: '', textContent: '', style: {}, dataset: {}, classList: { add() {}, remove() {}, toggle() {}, contains: () => false }, querySelectorAll: () => [], querySelector: (q) => fake(q), closest: () => null };
+        const e = new Proxy(own, { get: (o, k) => (k in o ? o[k] : typeof k === 'string' ? () => {} : undefined), set: (o, k, v) => { o[k] = v; return true; } });
+        made.set(key, e);
+        return e;
+    };
+    const keep = Object.fromEntries(['document', 'location', 'history', 'matchMedia', 'localStorage', 'addEventListener', 'setInterval'].map((k) => [k, Object.getOwnPropertyDescriptor(globalThis, k)]));
+    const set = (k, value) => Object.defineProperty(globalThis, k, { value, configurable: true, writable: true });
+    set('document', fake('document')); set('location', { hash: '', href: '' }); set('history', { replaceState() {} });
+    set('matchMedia', () => ({ matches: false })); set('localStorage', { getItem: () => null, setItem() {} }); set('addEventListener', () => {}); set('setInterval', () => 0);
+    try {
+        const t = '2027-01-04T15:00:00Z', c = { id: 'c-1', name: 'Sam', phone: '519-555-0100', tags: [], createdAt: t, ...contact };
+        const snap = { contacts: [c], opps: [], stages: ['New'], tasks: [{ id: 't-1', type: 'call', title: 'Call Sam', contactId: 'c-1', due: '2027-01-04', done: false, createdAt: t }], activity: [], posts: [], drafts: [], offers: [], campaigns: [], calling };
+        const host = fake('host'); host.shadowRoot = fake('shadow');
+        const crm = window.CoreCRM.mount(host, { mode: 'embedded', theme: 'light', adapter: { load: async () => snap, act: async () => ({ ok: true }) } });
+        await crm.reload();
+        crm.openContact('c-1');
+        return fake('[data-el="drawer"]').innerHTML;
+    } finally { for (const [k, d] of Object.entries(keep)) d ? Object.defineProperty(globalThis, k, d) : delete globalThis[k]; }
+}
+
+test('Call shows on the card and its call task only when calling is on and nothing says no', async () => {
+    const done = { id: 'k-1', contactId: 'c-1', taskId: 't-1', status: 'done', outcome: 'talked', seconds: 120, at: '2027-01-04T15:00:00Z' };
+    const on = { on: true, no: {}, calls: [done] };
+    const shown = await cardHtml(on);
+    assert.match(shown, /data-call="c-1"/);
+    assert.match(shown, /data-call="t-1"/);
+    assert.match(shown, /Last call/);
+    const plain = await cardHtml(undefined);
+    assert.match(plain, /Call Sam/); // the card really was drawn
+    assert.equal(await cardHtml({ ...on, on: false }), plain); // off = nothing on the page changes, even with past calls
+    for (const [why, calling, contact] of [['the Mac says no', { ...on, no: { 'c-1': 'Cold prospect' } }, {}], ['do not contact', on, { dnd: true }], ['asked us not to call', on, { noCall: true }]])
+        assert.doesNotMatch(await cardHtml(calling, contact), /data-call=/, why);
+    assert.match(await cardHtml({ ...on, calls: [{ ...done, status: 'requested' }] }), /data-uncall="c-1"/); // can be taken back
+    assert.doesNotMatch(await cardHtml({ ...on, calls: [{ ...done, status: 'ringing' }] }), /data-uncall=/);
 });
