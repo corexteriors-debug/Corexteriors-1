@@ -969,7 +969,8 @@ img {
         visibility: visible;
     }
 
-    .cta-button {
+    /* Only the header button: the menu replaces it. Buttons in the page stay. */
+    header .cta-button {
         display: none;
     }
 
