@@ -97,3 +97,19 @@ test('Call shows on the card and its call task only when calling is on and nothi
     assert.match(await cardHtml({ ...on, calls: [{ ...done, status: 'requested' }] }), /data-uncall="c-1"/); // can be taken back
     assert.doesNotMatch(await cardHtml({ ...on, calls: [{ ...done, status: 'ringing' }] }), /data-uncall=/);
 });
+
+test('a call the Mac refused shows why, on the card it was pressed on, for half an hour', async () => {
+    process.env.ADMIN_PASSWORD = 'test-only'; process.env.MEASURE_WORKER_SECRET = 'worker-secret-for-tests-only';
+    const list = [], ops = { 'op-1': { id: 'op-1', op: 'call-ring', body: { contact: 'c-1' } }, 'op-2': { id: 'op-2', op: 'call-ring', body: { task: 't-1' } }, 'op-3': { id: 'op-3', op: 'note', body: { ref: 'c-1', text: 'x' } } };
+    const kv = { hget: async (k, id) => ops[id], hdel: async () => {}, lpush: async (k, v) => list.unshift(v), ltrim: async () => {} };
+    const res = { status() { return this; }, json() { return this; } };
+    await handleCrm({ method: 'POST', query: { action: 'ack' }, body: { done: Object.keys(ops).map((id) => ({ id, ok: false, error: 'Too early' })) }, headers: { authorization: 'Bearer worker-secret-for-tests-only' } }, res, { kv });
+    assert.deepEqual(list.map((r) => r.ref), [undefined, 't-1', 'c-1']);
+    const older = { id: 'k-1', contactId: 'c-1', status: 'done', at: '2026-12-01T00:00:00Z' };
+    const snap = { contacts: [{ id: 'c-1', name: 'Sam' }], opps: [], tasks: [{ id: 't-1', contactId: 'c-1' }], activity: [], posts: [], drafts: [], calling: { on: true, calls: [older] } };
+    const load = async (results) => { global.fetch = async () => ({ ok: true, json: async () => ({ success: true, snapshot: snap, pending: [], results }) }); return (await window.CoreCRM.cloudAdapter({ token: 'x' }).load()).calling.calls; };
+    const calls = await load(list);
+    assert.equal(calls[0].id, 'k-1');
+    assert.deepEqual(calls.slice(1).map((k) => [k.contactId, k.status, k.error]), [['c-1', 'held', 'Too early'], ['c-1', 'held', 'Too early']]);
+    assert.equal((await load(list.map((r) => ({ ...r, at: new Date(Date.now() - 31 * 60_000).toISOString() })))).length, 1);
+});

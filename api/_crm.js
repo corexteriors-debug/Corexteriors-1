@@ -73,7 +73,7 @@ async function handleCrm(req, res, { kv }) {
                 if (!id) continue;
                 const op = await kv.hget('crm:ops', id);
                 await kv.hdel('crm:ops', id);
-                await kv.lpush('crm:results', { id, op: op?.op || '', ok: Boolean(d.ok), error: String(d.error || '').slice(0, 300), summary: String(d.summary || '').slice(0, 200), at: new Date().toISOString() });
+                await kv.lpush('crm:results', { id, op: op?.op || '', ok: Boolean(d.ok), error: String(d.error || '').slice(0, 300), summary: String(d.summary || '').slice(0, 200), ...(op?.op === 'call-ring' ? { ref: String(op.body?.contact || op.body?.task || '').slice(0, 80) } : {}), at: new Date().toISOString() });
             }
             await kv.ltrim('crm:results', 0, 49);
             return res.status(200).json({ success: true, acked: done.length });

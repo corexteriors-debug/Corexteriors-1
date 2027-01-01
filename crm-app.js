@@ -497,7 +497,7 @@
     async function act(op, body = {}) {
       const out = await ad.act(op, body).catch((e) => ({ ok: false, error: e.message }));
       if (!out || !out.ok) { alert(out?.error || "That didn't work."); return null; }
-      if (out.queued) toast("Saved. Your Mac applies it within a minute.");
+      if (out.queued) toast(op === "call-ring" ? "Your cell rings in a few seconds" : "Saved. Your Mac applies it within a minute.");
       await load();
       return out;
     }
@@ -886,13 +886,19 @@
     // ---- calling (core-exteriors-agents docs/ops/calling.md) ----
     // Call = Luke's "ring me now", on a customer's card or a call task (op call-ring). The Mac rings his cell from
     // the business number; he presses 1 and it dials the client. The Mac checks every rule again (no cold calls,
-    // dnd, hours) and sends calling.no, the cards that shouldn't offer it, so this only shows the button.
+    // dnd) and sends calling.no, the cards that shouldn't offer it, so this only shows the button.
     const CALL_ACTIVE = ["requested", "dialing", "ringing"];
     const CALL_OUTCOME = { talked: "talked or left a voicemail", "no-answer": "no answer", "luke-missed": "your phone didn't pick up", "not-connected": "1 wasn't pressed" };
     const allCalls = () => D.calling?.calls || [];
     const taskCall = (t) => allCalls().filter((k) => k.taskId === t.id).at(-1);
     const cardCall = (c) => allCalls().filter((k) => k.contactId === c.id).at(-1);
     const prettyPhone = (p) => { const m = String(p || "").replace(/[\s().-]/g, "").match(/^\+?1?(\d{3})(\d{3})(\d{4})$/); return m ? m.slice(1).join("-") : String(p || ""); };
+    /** Luke travels: a word of warning (never a block) when it's before 9am or after 9pm where his customers are. */
+    function torontoNote(now = new Date()) {
+      const at = (o) => new Intl.DateTimeFormat("en-US", { timeZone: "America/Toronto", ...o }).format(now);
+      const h = Number(at({ hour: "numeric", hourCycle: "h23" }));
+      return h < 9 || h >= 21 ? `\n\nIt's ${at({ hour: "numeric", minute: "2-digit" })} in Toronto.` : "";
+    }
     function callLine(k) {
       if (!k || !D.calling?.on) return "";
       const mins = k.seconds ? ` · ${Math.max(1, Math.round(k.seconds / 60))} min` : "";
@@ -910,6 +916,18 @@
       if (k?.status === "requested") return `<button class="btn sm" data-uncall="${esc(ref)}">Don't ring</button>`;
       const busy = allCalls().some((x) => CALL_ACTIVE.includes(x.status));
       return `<button class="btn sm${primary ? " primary" : ""}" data-call="${esc(ref)}" ${busy ? `disabled title="A call is already going"` : ""}>Call</button>`;
+    }
+    /** After Call is pressed, keep the page current until that call is over or refused, instead of waiting for the next refresh. */
+    async function followCall(latest, before) {
+      for (let i = 0; i < 40; i++) {
+        await new Promise((r) => setTimeout(r, i < 8 ? 2000 : 5000));
+        if (!host.isConnected) return;
+        try { D = await ad.load(); opts.onData?.(D); render(false); } catch { continue; }
+        const k = latest();
+        if (!k || k.id === before || CALL_ACTIVE.includes(k.status)) continue;
+        if (["held", "failed"].includes(k.status)) alert(`Your phone didn't ring. ${k.error || ""}`.trim());
+        return;
+      }
     }
     const cardCallBtn = (c) => (c?.phone && mayCall(D, c) ? callBtn(c.id, cardCall(c)) : "");
     function callActs(t) {
@@ -1225,9 +1243,12 @@
         const tk = D.tasks.find((x) => x.id === a.call), c = contactById(tk ? tk.contactId : a.call) || {};
         if (!tk && !c.id) return;
         const shows = prettyPhone(D.calling?.shows);
-        if (!confirm(`Call ${c.name || tk.title}${c.phone && c.phone !== c.name ? ` (${prettyPhone(c.phone)})` : ""}?\n\nYour cell rings${D.sync ? " within about a minute" : " in a few seconds"}. Answer and press 1 to connect.${shows ? ` They'll see ${shows}.` : ""}`)) return;
+        if (!confirm(`Call ${c.name || tk.title}${c.phone && c.phone !== c.name ? ` (${prettyPhone(c.phone)})` : ""}?\n\nYour cell rings in a few seconds. Answer and press 1 to connect.${shows ? ` They'll see ${shows}.` : ""}${torontoNote()}`)) return;
+        const latest = () => { const t = tk && D.tasks.find((x) => x.id === tk.id); return t ? taskCall(t) : tk ? null : cardCall(c); };
+        const before = latest()?.id;
         const out = await act("call-ring", tk ? { task: tk.id } : { contact: c.id });
         if (out && !out.queued) toast(out.note || "Your cell rings in a few seconds");
+        if (out) followCall(latest, before);
         return;
       }
       if (a.uncall) { const out = await act("call-cancel", { ref: a.uncall }); if (out && !out.queued) toast("It won't ring"); return; }
@@ -1359,12 +1380,20 @@
       }
       return D;
     }
+    /** A Call the Mac said no to never becomes a call there, so its reason is shown from the results (for half an hour). */
+    function refusedCalls(D, results) {
+      if (!D.calling) return;
+      const no = results.filter((r) => r.op === "call-ring" && !r.ok && r.ref && Date.now() - Date.parse(r.at) < 30 * 60_000)
+        .map((r) => { const t = D.tasks.find((x) => x.id === r.ref); return { id: r.id, taskId: t ? t.id : null, contactId: t ? t.contactId : r.ref, status: "held", error: r.error, at: r.at }; });
+      if (no.length) D.calling.calls = [...(D.calling.calls || []), ...no].sort((a, b) => String(a.at).localeCompare(String(b.at)));
+    }
     return {
       async load() {
         const d = await call("GET");
         lastAsks = d.asks || [];
         if (!d.snapshot) return { message: "The CRM hasn't synced from your Mac yet. It appears here once the watcher on your Mac is updated and running." };
         const D = overlay(d.snapshot, d.pending || []);
+        refusedCalls(D, d.results || []);
         D.sync = { syncedAt: d.snapshot.syncedAt, pending: d.pending || [], results: d.results || [] };
         return D;
       },
