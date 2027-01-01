@@ -183,3 +183,9 @@ test('the checks catch what the old pages got wrong', () => {
     const oldHome = '<div class="service-card static"><h3 class="service-title">Snow Removal and Salting</h3></div><a href="care">CORE Care</a>';
     assert.strictEqual(homeProblems(oldHome).length, SERVICE_PAGES.length + 1);
 });
+
+test('every call link to our number has the +1, so it works from any phone', () => {
+    const links = allPages().flatMap((f) => [...read(f).matchAll(/href="tel:([^"]*)"/g)].map((m) => [f, m[1]])).filter(([, n]) => n.replace(/\D/g, '').endsWith('5197121431'));
+    assert.ok(links.length > 50);
+    assert.deepEqual(links.filter(([, n]) => n !== '+15197121431'), []);
+});
