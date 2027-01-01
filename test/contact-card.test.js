@@ -15,6 +15,8 @@ test('the card is a well-formed vCard 3.0', () => {
 });
 
 test('it saves as the company, with only the business number', () => {
+    // Nothing else may end up in a customer's phone.
+    assert.deepEqual(lines.map((l) => l.split(/[;:]/)[0]), ['BEGIN', 'VERSION', 'N', 'FN', 'ORG', 'X-ABShowAs', 'TEL', 'EMAIL', 'URL', 'PHOTO', 'END']);
     assert.deepEqual(field('FN'), ['Core Exteriors']);
     assert.deepEqual(field('ORG'), ['Core Exteriors']);
     assert.deepEqual(field('X-ABShowAs'), ['COMPANY']);
