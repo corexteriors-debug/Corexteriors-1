@@ -106,4 +106,4 @@ $5M liability insurance, WSIB compliant, started in 2023, HST 13%. No invented r
 
 - One navy, `#002147`, with gold `#C9A84C` and neutral greys. No other blues. The CORE Care pages and `api/_thanks.js` still use `#1B3A6B`; don't copy it into new work.
 - Speed comes first. Time any new effect on the live pages, `commercial.html` included.
-- New blog post: copy a recent one in `blog/`, keep its title, description, canonical link and JSON-LD, then add a card in `blog.html`. `sitemap.xml` has no blog entries yet.
+- New blog post: copy a recent one in `blog/`, keep its title, description, canonical link and JSON-LD, then add a card in `blog.html`. New public pages and blog posts must be added to `sitemap.xml` at their clean address; `test/site-links.test.js` checks it.
